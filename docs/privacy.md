@@ -1,41 +1,30 @@
-# Privacy, network and permissions
+# Privacy in Unstrap Personal
 
-What unstrap sends, what it asks Android for, and why. Your health data never leaves the phone.
+The personal fork uses the Android app ID `io.github.rushikeshg25.unstrap`. It has its own local database and signing key. It does not read the original app's private files.
 
-## Network use
+## What can leave the phone
 
-unstrap goes online for your Zepp account, for firmware and for workout maps only when you ask it to, and once a day to look for a new version of itself, which you can turn off. It never uploads health data.
+| When | Recipient and data |
+| --- | --- |
+| You enter your strap key manually | Bluetooth pairing uses the strap address and key. This path needs no network request from Unstrap. Keep the key private. |
+| You choose **Sign in with Zepp** | An embedded browser loads Zepp's sign-in site. The site can load its own resources. The app reads the session cookies and asks Zepp for linked devices using the app token and user ID. It can try several regional Zepp servers. The request includes app and OS versions, language, country, time zone and a request ID. |
+| You confirm **Pair this strap** | The app keeps the strap address, name and key on the phone. It does not save your Zepp account during pairing. The browser clears its cookies and site storage when the dialog closes. |
+| You separately save a Zepp account | The app stores the app token, user ID, regional server and, if supplied, the login token and expiry information in private app storage. Remove them from **Strap → Zepp account**. The upstream firmware installation feature remains disabled. The firmware code can renew a session and send strap identifiers, firmware and hardware details to Zepp if re-enabled. |
+| You show the street map or choose **Roads** | The map uses OpenFreeMap. Tile requests disclose the approximate area and your IP address. Matching the route to roads happens on the phone. Road tiles are cached for up to 30 days before refresh. Each newly opened workout map starts with the GPS line alone. Summary cards do not request tiles. |
+| You enable Health Connect or import from it | Android Health Connect receives the records you authorize, including detailed workout heart rate. Other apps can read those records if you grant them access. Automatic sync is optional. |
+| You save a backup or enable automatic backup | Android writes a ZIP containing health and settings data to the folder you select. A cloud-backed folder can sync it. The ZIP is unencrypted. It excludes pairing keys, Zepp credentials and automatic sync permissions. |
+| You share a workout card or GPX | The selected app receives the shared image or route file. A GPX may identify places you visit. |
+| You open an external help or store link | The browser or store handles the link. |
 
-- **Sign in with Zepp** opens Zepp's own sign-in page (watchface.zepp.com) in an in-app browser. unstrap never sees your password. After sign-in it reads the app token and user ID from the page's cookies. It then makes one request to Zepp's device list (`GET users/{userId}/devices` on `api-mifit*.zepp.com`) and shows you the strap's Bluetooth address and auth key to confirm. It saves the token and user ID for firmware checks and clears the Zepp cookies.
-- **Check for update** sends your Zepp token, user ID, and the strap's firmware version, hardware version and serial number to the update server you set. **Download** fetches the image from the URL that server returns.
-- **Workout maps** load map tiles from [OpenFreeMap](https://openfreemap.org) (`tiles.openfreemap.org`), only when you open the map of a GPS workout. No account, API key or cookies. Like any tile server it sees roughly where the map is and your IP address. **Route only** on the map page loads no tiles at all. Your route itself never leaves the phone unless you export it.
-- **Roads** on a workout's route map draws the route along the streets it took. For that, unstrap downloads the same OpenFreeMap tiles at street level for the area the route covers, keeps them on the phone for 30 days, and matches the route to their roads on the phone. The server sees the same as for the map, never the route. Choose **GPS** on the route map and none are fetched.
-- **GPX** on a GPS workout's route map hands a GPX file of the route to the app you pick in the share sheet. unstrap itself sends nothing.
-
-- **New versions of unstrap.** Once a day, when the phone has a network, unstrap reads the list of its releases from GitHub (`GET api.github.com/repos/sayed0am/unstrap/releases`), and again when you tap **Check now**. The request carries no account, token or ID, only unstrap's version in the user agent. Like any server, GitHub sees your IP address. When a newer release is out, a notification says so once. Turn it off with **Check every day** in **You → Updates**.
-- **Installing an update** downloads that release's APK from GitHub, only when you tap it. unstrap checks it against the SHA-256 GitHub lists for it, and that it's unstrap signed with the same key, before handing it to Android to install.
-
-You can skip the sign-in and paste the key and token by hand instead.
+The app does not poll GitHub or download or install app updates. It includes no author reporting endpoint, advertising SDK or analytics service in the reviewed source. The personal release disables the raw strap diagnostics buffer and removes Android log calls through R8. Debug builds can contain sensitive logs. Do not post them publicly.
 
 ## Permissions
 
-- **Nearby devices (Bluetooth)** to find and connect to the strap.
-- **Location** only if you turn on GPS for an outdoor workout, and only while that workout records. Never in the background otherwise. The route is used for distance, pace and the map, then discarded unless you choose **Keep route on this phone**. Without location, distance comes from the strap's steps (shown with ≈).
-- **Notifications** for the "Helio Strap" connection notification, health alerts, the off-body reminder and new versions of unstrap.
-- **Health Connect** read and write, only if you export to or restore from it.
-- **Phone state and notification access** only if you turn on phone alerts (see [Phone access](#phone-access)).
-- **Internet** only for the Zepp sign-in, firmware, workout maps and unstrap updates (see [Network use](#network-use)).
-- **Install unknown apps** only to install an unstrap update you tapped. Android asks you to allow it the first time.
-- **Keep strap connected in the background.** At the end of pairing, or from that row on the strap page, unstrap asks Android to link the strap to it as a companion device. Android shows its own prompt for that strap. It's a plain link, not Android's watch profile, so unstrap doesn't get access to calls, contacts or calendar. Once it's linked, Android leaves unstrap out of battery optimization and lets it reconnect from the background. On Android 12 and newer, Android also wakes unstrap when the strap comes into range, so it reconnects after the app is stopped or the phone restarts, without opening the app. Forget this strap removes the link. On phones without companion device support, or if you turn the prompt down, the row asks to turn off battery optimization for unstrap instead.
+- **Nearby devices** lets the app find and communicate with the strap. Android 11 also requires location access for Bluetooth scanning.
+- **Location** supports optional GPS during a workout. The connected-device and location foreground services keep a workout running when the screen turns off. The app does not request background location.
+- **Post notifications** lets the app show its own connection, workout and reminder notifications. It cannot listen to other apps' notifications or monitor phone calls. The strap no longer mirrors these alerts.
+- **Health Connect** read and write permissions cover the types listed in the [manifest](../app/src/main/AndroidManifest.xml). You control access in Android settings.
+- **Internet** supports the optional Zepp and map features. SDK components can also check network and Wi-Fi state. The shared HTTP client requires HTTPS and rejects redirects. Account requests accept only the [listed Zepp API origins](../app/src/main/kotlin/org/openstrap/app/firmware/ZeppApp.kt).
+- **Companion device**, **wake locks**, **battery optimization** and **boot** support Bluetooth reconnection and scheduled work. **Alarms and reminders** allows precise home-screen widget refreshes.
 
-## Phone access
-
-Both are off until you switch them on in **You → Alarms & alerts → Phone alerts**.
-
-- **Incoming calls** needs the phone-state permission. unstrap uses it only to know when a call is ringing, answered or over. It never reads numbers, contacts or the call log. During Do Not Disturb the strap buzzes only if Do Not Disturb lets calls from anyone through. Calls let through only as starred contacts or repeat callers ring the phone but not the strap, because telling them apart would need the caller's number.
-- **Notifications** needs notification access. unstrap looks only at whether a notification would make a sound (Do Not Disturb and silent apps are followed) and at its category. It never reads the title or text, stores nothing, and sends the strap only a buzz. It asks Android only for notifications that alert, plus conversations. You can narrow that further, or leave out apps, on the notification-access page.
-
-## Backup and restore
-
-- **You → Export CSV** saves a zip with one CSV per table. **Import CSV** restores it on this phone or a new one. Data the strap synced always wins. The backup only fills in the days before the phone's earliest record. Import after the strap's first sync on a new phone. A failed import changes nothing.
-- **Restore from Health Connect** brings back what unstrap wrote there, even after unstrap was uninstalled. Like the CSV import, it only fills gaps.
+Android cloud backup is disabled. Android device-to-device migration can still transfer app data. The local health database and settings rely on Android app storage protections. Use a device screen lock and keep exported copies private.

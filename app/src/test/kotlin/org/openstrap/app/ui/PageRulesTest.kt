@@ -24,7 +24,7 @@ class PageRulesTest {
 
     /** The page files, by their path from ui/. */
     private val pages = listOf(
-        "alarms/AlarmsScreen.kt", "alarms/PhoneAlertsScreen.kt", "device/DeviceScreen.kt", "device/GoalsSheet.kt",
+        "alarms/AlarmsScreen.kt", "device/DeviceScreen.kt", "device/GoalsSheet.kt",
         "device/ProfileScreen.kt", "device/YouPage.kt", "firmware/FirmwareScreen.kt", "glow/EditTodaySheet.kt",
         "glow/PageParts.kt", "zepp/ZeppSignIn.kt",
     )

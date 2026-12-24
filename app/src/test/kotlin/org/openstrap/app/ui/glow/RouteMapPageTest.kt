@@ -77,12 +77,13 @@ class RouteMapPageTest {
         assertFalse(model.isOpen(start))
     }
 
-    @Test fun `route only switches on and back`() {
+    @Test fun `route stays offline until show map and can switch back`() {
         page()
-        rules.compose.onNodeWithContentDescription(text(R.string.workout_live_map_route_only)).performClick()
         assertTrue(model.routeOnly)
         rules.compose.onNodeWithContentDescription(text(R.string.workout_live_map_show_map)).performClick()
         assertFalse(model.routeOnly)
+        rules.compose.onNodeWithContentDescription(text(R.string.workout_live_map_route_only)).performClick()
+        assertTrue(model.routeOnly)
     }
 
     @Test fun `fit route shows only after the map was panned`() {

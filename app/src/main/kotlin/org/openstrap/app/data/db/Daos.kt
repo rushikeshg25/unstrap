@@ -883,6 +883,22 @@ interface HealthDao : RangedReads {
  */
 @Suppress("TooManyFunctions") // As HealthDao: one function per query.
 interface RangedReads {
+    /** Only the saved part of a phone session. A trim keeps the original samples for Undo. */
+    @Query(
+        "SELECT hr.* FROM app_workout AS w JOIN app_workout_hr AS hr ON hr.workoutStart = w.start " +
+            "WHERE w.`end` >= :from AND w.start <= :to AND hr.timestamp BETWEEN :from AND :to " +
+            "AND hr.timestamp BETWEEN COALESCE(w.shownStart, w.start) AND w.`end` ORDER BY hr.workoutStart",
+    )
+    suspend fun phoneHrForExport(from: Long, to: Long): List<AppWorkoutHeartRate>
+
+    /** The strap stores recovery readings after the session. Export the workout itself. */
+    @Query(
+        "SELECT hr.* FROM workout AS w JOIN workout_hr AS hr ON hr.workoutStart = w.start " +
+            "WHERE w.`end` >= :from AND w.start <= :to AND hr.timestamp BETWEEN :from AND :to " +
+            "AND hr.timestamp BETWEEN w.start AND w.`end` ORDER BY hr.workoutStart",
+    )
+    suspend fun strapHrForExport(from: Long, to: Long): List<WorkoutHeartRate>
+
     /** Whether any workout is stored, strap or finished phone one, without reading them. */
     @Query("SELECT EXISTS(SELECT 1 FROM workout) OR EXISTS(SELECT 1 FROM app_workout WHERE `end` IS NOT NULL)")
     suspend fun anyWorkoutOnce(): Boolean

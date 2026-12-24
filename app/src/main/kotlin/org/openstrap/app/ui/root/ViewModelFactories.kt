@@ -11,7 +11,6 @@ import org.openstrap.app.data.Today
 import org.openstrap.app.data.WorkoutAnalysis
 import org.openstrap.app.export.AutoBackup
 import org.openstrap.app.ui.alarms.AlarmsViewModel
-import org.openstrap.app.ui.alarms.PhoneAlertsViewModel
 import org.openstrap.app.ui.dashboard.DayViewModel
 import org.openstrap.app.ui.device.DeviceViewModel
 import org.openstrap.app.ui.firmware.FirmwareViewModel
@@ -40,7 +39,7 @@ internal object ViewModelFactories {
     fun root(c: AppContainer, workouts: StateFlow<List<WorkoutAnalysis>>): ViewModelProvider.Factory = viewModelFactory {
         initializer {
             AppRootViewModel(
-                c.settings, c.health, c.database.healthDao(), c.strap, c.workout, c.rewards, c.healthConnect, c.updater, workouts,
+                c.settings, c.health, c.database.healthDao(), c.strap, c.workout, c.rewards, c.healthConnect, workouts,
             )
         }
     }
@@ -58,10 +57,6 @@ internal object ViewModelFactories {
 
     fun firmware(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
         initializer { FirmwareViewModel(c.strap, c.settings, c.app.cacheDir) { c.app.contentResolver.openInputStream(it) } }
-    }
-
-    fun phoneAlerts(c: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-        initializer { PhoneAlertsViewModel(c.phoneAlerts, c.settings) }
     }
 
     fun alarms(c: AppContainer): ViewModelProvider.Factory = viewModelFactory { initializer { AlarmsViewModel(c.strap) } }

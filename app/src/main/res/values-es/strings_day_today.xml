@@ -94,7 +94,6 @@
         <item quantity="other">hace %1$d días</item>
     </plurals>
     <string name="day_header_you">Tú</string>
-    <string name="day_header_you_update">Tú, hay una nueva versión lista</string>
     <string name="day_header_open_you">Abrir Tú</string>
     <string name="day_header_all_metrics">Todas las métricas</string>
     <string name="day_header_open_all_metrics">Abrir todas las métricas</string>

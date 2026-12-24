@@ -95,7 +95,7 @@ You need JDK 21 and the Android SDK. Build a demo copy that installs beside the 
 ```
 
 ```bash
-adb shell am start -n org.openstrap.app.demo/org.openstrap.app.MainActivity --ez demo_data true
+adb shell am start -n io.github.rushikeshg25.unstrap.demo/org.openstrap.app.MainActivity --ez demo_data true
 ```
 
 ## AI tools

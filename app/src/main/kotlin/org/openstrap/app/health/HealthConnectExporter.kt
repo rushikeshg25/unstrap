@@ -396,16 +396,28 @@ class HealthConnectExporter(
     internal suspend fun heartRate(from: Long, to: Long): List<Record> {
         val first = Math.floorDiv(from, 3600L) * 3600
         val last = (Math.floorDiv(to, 3600L) + 1) * 3600 - 1
-        val hr = dao.heartRateOnce(first, last) + dao.activityOnce(first, last)
-            .mapNotNull { m -> m.heartRate?.takeIf { it in HeartRate.VALID }?.let { HeartRateSample(m.timestamp, it) } }
-        return hr.distinctBy { it.timestamp }.sortedBy { it.timestamp }.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
+        // One reading per second. A live phone reading wins over its strap twin, then minute estimates fill gaps.
+        val phone = dao.phoneHrForExport(first, last)
+        val band = dao.strapHrForExport(first, last)
+        val history = dao.heartRateOnce(first, last)
+        val activity = dao.activityOnce(first, last)
+        val hr = sequence {
+            for (row in phone) if (!row.fromHistory) yield(HeartRateSample(row.timestamp, row.bpm))
+            for (row in band) yield(HeartRateSample(row.timestamp, row.bpm))
+            for (row in phone) if (row.fromHistory) yield(HeartRateSample(row.timestamp, row.bpm))
+            yieldAll(history)
+            for (row in activity) row.heartRate?.let { yield(HeartRateSample(row.timestamp, it)) }
+        }
+        val version = nowSeconds()
+        val readings = hr.filter { HeartRate.isValid(it.bpm) }.distinctBy { it.timestamp }.sortedBy { it.timestamp }
+        return readings.groupBy { it.timestamp / 3600 }.map { (hour, samples) ->
             val start = hour * 3600
             val end = samples.last().timestamp + 1 // not the end of the hour, which can be in the future
             HeartRateRecord(
                 startTime = Instant.ofEpochSecond(start), startZoneOffset = offset(start),
                 endTime = Instant.ofEpochSecond(end), endZoneOffset = offset(end),
                 samples = samples.map { HeartRateRecord.Sample(Instant.ofEpochSecond(it.timestamp), it.bpm.toLong()) },
-                metadata = meta("hr:$start"),
+                metadata = meta("hr:$start", version),
             )
         }
     }
@@ -685,8 +697,19 @@ internal interface RecordStore {
 internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pair<KClass<out Record>, TimeRangeFilter>>) {
     val old = replaced.map { (type, range) -> Triple(type, range, ownRecords(type, range)) }
     for ((type, range, own) in old) if (own == null) deleteRange(type, range)
-    // Health Connect caps the batch size per call.
-    records.chunked(HC_BATCH).forEach { insert(it) }
+    // Bound dense series as well as record count. A single hour can contain 3,600 samples.
+    var start = 0
+    var samples = 0
+    for ((index, record) in records.withIndex()) {
+        val count = (record as? HeartRateRecord)?.samples?.size ?: 0
+        if (index - start == HC_BATCH || (index > start && samples + count > HR_BATCH_SAMPLES)) {
+            insert(records.subList(start, index))
+            start = index
+            samples = 0
+        }
+        samples += count
+    }
+    if (start < records.size) insert(records.subList(start, records.size))
     val written = records.mapTo(HashSet()) { it.metadata.clientRecordId }
     for ((type, _, own) in old) {
         val stale = own.orEmpty().filter { it.metadata.clientRecordId !in written }.map { it.metadata.id }
@@ -714,6 +737,7 @@ internal suspend fun RecordStore.writeSerially(lock: Mutex, build: suspend () ->
 
 /** The most records one Health Connect call takes. */
 internal const val HC_BATCH = 500
+private const val HR_BATCH_SAMPLES = 7_200
 
 /** How far a zone's offset reaches from UTC, either way: a day's local midnight lies within it of its UTC midnight. */
 private val OFFSET_REACH = Duration.ofHours(14)

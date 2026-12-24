@@ -32,9 +32,6 @@ sealed interface NavRequest {
     /** Last week's recap: the weekly recap notification. */
     data object OpenRecap : NavRequest
 
-    /** The Updates page: an update notification. */
-    data object OpenUpdates : NavRequest
-
     /** The live workout screen, even when it was tucked away: the workout notification, the tile, the Start widget. */
     data object ShowWorkout : NavRequest
 }

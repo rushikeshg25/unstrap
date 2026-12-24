@@ -132,6 +132,7 @@ class StrapManager(
     val activeSession: ChannelSession? get() = connections.activeSession
 
     fun log(message: String) {
+        if (!org.openstrap.app.BuildConfig.DEBUG) return
         Log.i("unstrap", message)
         val line = "%tT  %s".format(System.currentTimeMillis(), message)
         log.update { (it + line).takeLast(400) }

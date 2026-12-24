@@ -90,7 +90,7 @@ class FirmwareViewModel(
 
     fun saveAccount(token: String, userId: String, apiBase: String, china: Boolean) = viewModelScope.launch {
         settings.saveZeppAccount(
-            ZeppAccount(token.trim(), userId.trim(), apiBase.trim().ifEmpty { ZeppAccount.DEFAULT_API_BASE }, china),
+            ZeppAccount(token.trim(), userId.trim(), org.openstrap.app.firmware.ZeppApp.trustedBase(apiBase) ?: return@launch, china),
         )
     }
 
@@ -153,7 +153,7 @@ class FirmwareViewModel(
     private suspend fun renewed(acc: ZeppAccount, rejected: Boolean): ZeppAccount {
         if (!ZeppCloud.needsAppTokenRefresh(acc, System.currentTimeMillis(), rejected)) return acc
         val fresh = if (rejected) ZeppCloud.refreshAppToken(acc) else catching { ZeppCloud.refreshAppToken(acc) }
-            .onFailure { log("firmware: early token renewal failed, keeping the old one: $it") }
+            .onFailure { log("firmware: early token renewal failed, keeping the old one: ${it.javaClass.simpleName}") }
             .getOrNull() ?: return acc
         settings.saveZeppAccount(fresh)
         return fresh
@@ -265,7 +265,7 @@ class FirmwareViewModel(
 
     /** The raw failure goes to Diagnostics, and the screen says it in plain words ([ErrorCopy.firmware]). */
     private fun failed(what: String, e: Throwable, fallback: String): FirmwareStep.Failed {
-        log("$what failed: $e")
+        log("$what failed: ${e.javaClass.simpleName}")
         return FirmwareStep.Failed(ErrorCopy.firmware(e, fallback))
     }
 

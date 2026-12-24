@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The You page and what it opens for you: Profile, the goals sheet, the Updates page and Diagnostics
-  (ui/device/YouPage.kt, ProfileScreen.kt, GoalsSheet.kt, UpdatesPage.kt, DeviceScreen.kt), and the buttons and values
-  every You and Strap page shares. unstrap is the app's name, written in lowercase even at the start of a sentence, GitHub is where its releases are and Health Connect is
-  Android's health store. Keep all three as they are.
--->
+<!-- Labels for the You and Strap pages, settings panels and debug diagnostics. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- A button that closes a sheet or dialog without saving. -->
     <string name="you_action_cancel">Cancel</string>
@@ -31,7 +26,6 @@
     <string name="you_row_health_connect">Health Connect</string>
     <string name="you_row_backup">Backup</string>
     <string name="you_row_deleted_sleep">Deleted sleep</string>
-    <string name="you_row_updates">Updates</string>
     <string name="you_row_diagnostics">Diagnostics</string>
     <!-- A debug build's row that fills the app with made up data. -->
     <string name="you_row_sample_data">Add sample data</string>
@@ -161,24 +155,6 @@
     <!-- A short button that sets the goal to the suggestion. -->
     <string name="you_goals_use">Use</string>
 
-    <!-- The Updates page: its title, and the row that checks GitHub now. -->
-    <string name="you_updates_title">Updates</string>
-    <string name="you_updates_check_now">Check now</string>
-    <!-- The row of the newest version, to install it. -->
-    <!-- The daily check's switch and its line. -->
-    <string name="you_updates_daily">Check every day</string>
-    <string name="you_updates_daily_note">Notifies you of new versions</string>
-    <!-- A row that opens the releases page on GitHub. -->
-    <string name="you_updates_all_releases">All releases</string>
-    <string name="you_updates_on_github">On GitHub</string>
-    <!-- The release notes panel's title: the versions newer than this one. -->
-    <string name="you_updates_whats_new">What\'s new</string>
-    <!-- The panel's title when this version is the newest. -->
-    <string name="you_updates_in_your_version">In your version</string>
-    <!-- The panel's title when this build is newer than every release, a developer's. -->
-    <string name="you_updates_latest">Latest release</string>
-    <!-- Centred at the foot of the Updates page. -->
-    <string name="you_updates_no_notes">No notes for this release.</string>
 
     <!-- The Diagnostics page: the strap's log, for bug reports. -->
     <string name="you_diagnostics_title">Diagnostics</string>
@@ -219,20 +195,15 @@
     <string name="you_section_about">About</string>
     <string name="you_row_version">Version</string>
     <string name="you_version_value">unstrap <xliff:g id="version" example="3.0.7">%1$s</xliff:g></string>
-    <string name="you_data_footnote">Your data stays on this phone. unstrap has no account and no tracking. It goes online only to check GitHub for a new release, to load maps and road data from OpenFreeMap when you open a route, and to reach Zepp when you sign in or check firmware.</string>
-    <!-- Updates page banner (Halo). -->
-    <string name="you_updates_ready">unstrap <xliff:g id="version" example="3.0.8">%1$s</xliff:g> is ready</string>
-    <string name="you_updates_install">Install</string>
+    <string name="you_data_footnote">Your health data stays on this phone unless you share or export it. Signing in connects to Zepp. Showing a map or choosing Roads tells OpenFreeMap the approximate area and your IP address.</string>
     <!-- Strap page (Halo): group headings and footnotes, the card for a strap not paired, the pairing sheet's key hint. -->
     <string name="you_strap_group_on_strap">On the strap</string>
     <string name="you_strap_group_software">Updates and account</string>
-    <string name="you_strap_row_app_updates">App updates</string>
     <string name="you_strap_no_strap">No strap</string>
     <string name="you_strap_last_read">As last read from the strap.</string>
     <string name="you_strap_away_note">Zepp can hold the strap\'s connection, so close it. Near the phone and on its charger, the strap is easiest to reach.</string>
     <string name="you_strap_key_rejected_note">Retrying won\'t help. Pair again to fetch the strap\'s current key from Zepp.</string>
     <string name="you_strap_forget_note">Forget deletes the strap\'s address and auth key from this phone. Your synced health data stays.</string>
-    <string name="you_updates_view">View</string>
     <string name="you_pair_key_placeholder">32 characters, 0 to 9 and a to f</string>
     <string name="you_diagnostics_note">For bug reports. Copy log puts the whole log on the clipboard, including the strap\'s Bluetooth address.</string>
     <string name="you_profile_clear">Clear</string>
@@ -243,8 +214,6 @@
     <string name="you_profile_activity_short_low">Low aerobic</string>
     <string name="you_profile_activity_short_mid">Mid aerobic</string>
     <string name="you_profile_activity_short_high">High aerobic</string>
-    <string name="you_updates_footnote">%1$s. You have unstrap %2$s.</string>
-    <string name="you_updates_footnote_ahead">%1$s. You have unstrap %2$s, which is newer than the latest release, %3$s.</string>
     <string name="you_stamp_yesterday">Yesterday %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
 </resources>

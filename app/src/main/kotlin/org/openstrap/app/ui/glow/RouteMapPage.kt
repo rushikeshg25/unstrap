@@ -88,7 +88,7 @@ internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPa
         hideTabBar(true)
         onDispose { hideTabBar(false) }
     }
-    val line = rememberRouteLine(summary)
+    val line = rememberRouteLine(summary, model)
     val rows = remember(summary, line.legs) { routeSplitRows(summary, line.legs) }
     val selected = model.selected?.takeIf { it in line.legs.indices && it in rows.indices }
     val density = LocalDensity.current
@@ -117,7 +117,10 @@ internal fun RouteMapPage(summary: PhoneSummary, model: RouteMapModel, contentPa
             HaloIconButton(
                 AppIcons.MapFold,
                 stringResource(if (model.routeOnly) R.string.workout_live_map_show_map else R.string.workout_live_map_route_only),
-                { model.routeOnly = !model.routeOnly },
+                {
+                    model.routeOnly = !model.routeOnly
+                    if (model.routeOnly) model.roads = false
+                },
                 Modifier.align(Alignment.BottomEnd).padding(end = Space.S16, bottom = PANEL_OVERLAP + 44.dp),
                 variant = if (model.routeOnly) HaloIconVariant.Primary else HaloIconVariant.Glass,
             )

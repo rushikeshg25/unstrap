@@ -98,7 +98,7 @@
     <string name="you_zepp_sign_in_title">使用 Zepp 登录</string>
     <string name="you_zepp_reset">重置</string>
     <string name="you_zepp_sign_in_text">请使用手环绑定的 Zepp 账号邮箱和密码。此处不支持通过 Google、Apple、Facebook 或小米账号登录。</string>
-    <string name="you_zepp_sign_in_note">这是 Zepp 自己的页面，unstrap 看不到你的密码，只会读取应用令牌和用户 ID。</string>
+    <string name="you_zepp_sign_in_note">应用读取 Zepp 会话令牌和用户 ID 来查找手环。</string>
     <string name="you_zepp_third_party">%1$s 登录在这里无法使用，因为 %1$s 不允许在嵌入页面中登录。
 
 请在 Zepp 应用中为账号添加邮箱和密码，然后在这里用该邮箱登录。或者在电脑上获取配对密钥。</string>
@@ -120,7 +120,8 @@
     <string name="you_zepp_no_key">Zepp 没有返回此手环的配对密钥。请在 Zepp 应用中确认手环仍已绑定，然后重新登录。</string>
     <string name="you_zepp_user">用户 ID</string>
     <string name="you_zepp_keep_on_charger">请让手环留在充电座上并靠近手机。切勿在 Zepp 应用中解绑，否则会清除手环上的这个密钥。</string>
-    <string name="you_zepp_token_stays">应用 Token 和用户 ID 仅保存在此手机上，用于固件检查。</string>
+    <string name="you_pair_key_only">配对只保存手环的地址、名称和密钥，不会保存 Zepp 登录信息。</string>
+    <string name="you_zepp_token_stays">保存登录信息后，Zepp 令牌和用户 ID 会保存在本机，用于检查固件更新。</string>
     <string name="you_zepp_keep_sign_in">仅保存登录状态</string>
     <string name="you_zepp_other_account">使用其他账号</string>
     <string name="you_zepp_guide">无法使用邮箱登录？</string>

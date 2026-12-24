@@ -51,7 +51,6 @@ import org.openstrap.app.presentation.view
 import org.openstrap.app.ui.dashboard.TodayEdits
 import org.openstrap.app.ui.workout.LiveGlance
 import org.openstrap.app.ui.workout.liveGlance
-import org.openstrap.app.update.AppUpdater
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -120,7 +119,6 @@ class AppRootViewModel(
     workout: WorkoutSession,
     private val rewards: RewardsKeeper,
     private val healthConnect: HealthConnectExporter,
-    updater: AppUpdater,
     /** Every workout, the one merged list ([org.openstrap.app.ui.workout.WorkoutsViewModel.workouts]). */
     private val workouts: StateFlow<List<WorkoutAnalysis>>,
     /** Where the rewards are worked out, off the main thread. */
@@ -146,8 +144,6 @@ class AppRootViewModel(
     val firstScoreDay: StateFlow<FirstScoreDay> = settings.firstScoreDay
         .map { day -> day?.let { FirstScoreDay.Day(LocalDate.ofEpochDay(it)) } ?: FirstScoreDay.None }
         .state(FirstScoreDay.Loading)
-    val updateWaiting: StateFlow<Boolean> = updater.waiting
-    val updateAuto: StateFlow<Boolean> = settings.updateAuto.state(true)
     val workoutSides: StateFlow<Map<Int, Boolean>> = settings.workoutSides.state(emptyMap())
     val sportSettings: StateFlow<Map<Int, SportSettings>> = settings.sportSettings.state(emptyMap())
     val workoutLiveView: StateFlow<Int?> = settings.workoutLiveView.state(null)

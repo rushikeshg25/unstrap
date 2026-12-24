@@ -17,14 +17,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 class RouteMapModel : ViewModel() {
     var openFor by mutableStateOf<Long?>(null)
         private set
-    var routeOnly by mutableStateOf(false)
+    var routeOnly by mutableStateOf(true)
+    var roads by mutableStateOf(false)
     var selected by mutableStateOf<Int?>(null)
 
     fun isOpen(start: Long) = openFor == start
 
     fun open(start: Long) {
         openFor = start
-        routeOnly = false
+        routeOnly = true
+        roads = false
         selected = null
     }
 

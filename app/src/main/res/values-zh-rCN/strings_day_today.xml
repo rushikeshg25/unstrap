@@ -86,7 +86,6 @@
         <item quantity="other">%1$d 天前</item>
     </plurals>
     <string name="day_header_you">我</string>
-    <string name="day_header_you_update">我，新版本已就绪</string>
     <string name="day_header_open_you">打开「我」</string>
     <string name="day_header_all_metrics">全部指标</string>
     <string name="day_header_open_all_metrics">打开所有指标</string>

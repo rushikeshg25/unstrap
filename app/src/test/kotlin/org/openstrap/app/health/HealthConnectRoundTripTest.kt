@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.AppWorkout
+import org.openstrap.app.data.db.AppWorkoutHeartRate
 import org.openstrap.app.data.db.BreathRate
 import org.openstrap.app.data.db.HeartRateSample
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -29,6 +30,7 @@ import org.openstrap.app.data.db.SleepSession
 import org.openstrap.app.data.db.Spo2Sample
 import org.openstrap.app.data.db.SportEffectRow
 import org.openstrap.app.data.db.Workout
+import org.openstrap.app.data.db.WorkoutHeartRate
 import org.openstrap.app.testing.inMemoryDb
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -62,6 +64,39 @@ class HealthConnectRoundTripTest {
         assertEquals(listOf("openstrap:hr:${100 * h}", "openstrap:hr:${101 * h}"), records.map { it.metadata.clientRecordId })
         assertEquals(at, records.flatMap { r -> r.samples.map { it.time.epochSecond } })
         assertEquals(Instant.ofEpochSecond(100 * h), records.first().startTime)
+    }
+
+    @Test fun `workout seconds replace minute estimates in stable hourly records without trimmed or unfinished samples`() = runTest {
+        val edge = 101 * h
+        val phone = edge - 5
+        val band = edge - 2
+        dao.insertAppWorkouts(listOf(
+            AppWorkout(phone, edge + 2, 1, shownStart = edge - 3, recordedEnd = edge + 4),
+            AppWorkout(edge + 10, null, 1),
+        ))
+        dao.insertAppWorkoutHeartRate(listOf(
+            AppWorkoutHeartRate(phone, phone, 81),
+            AppWorkoutHeartRate(phone, edge - 3, 122),
+            AppWorkoutHeartRate(phone, edge - 2, 123),
+            AppWorkoutHeartRate(phone, edge, 91, fromHistory = true),
+            AppWorkoutHeartRate(phone, edge + 4, 82),
+            AppWorkoutHeartRate(edge + 10, edge + 11, 83),
+        ))
+        dao.insertWorkouts(listOf(strap(band, edge + 2)))
+        dao.insertWorkoutHeartRate(listOf(
+            WorkoutHeartRate(band, edge - 2, 120),
+            WorkoutHeartRate(band, edge - 1, 124),
+            WorkoutHeartRate(band, edge, 125),
+            WorkoutHeartRate(band, edge + 1, 255),
+        ))
+        dao.insertHeartRate(listOf(HeartRateSample(edge, 90), HeartRateSample(edge + 60, 75)))
+        repeat(2) {
+            val records = exporter.heartRate(edge - 1, edge).filterIsInstance<HeartRateRecord>()
+            assertEquals(listOf("openstrap:hr:${edge - h}", "openstrap:hr:$edge"), records.map { it.metadata.clientRecordId })
+            val samples = records.flatMap { it.samples }
+            assertEquals(listOf(-3L, -2L, -1L, 0L, 60L), samples.map { it.time.epochSecond - edge })
+            assertEquals(listOf(122L, 123L, 124L, 125L, 75L), samples.map { it.beatsPerMinute })
+        }
     }
 
     private val strapNight = SleepSession(100 * h, 108 * h, day = 0, score = 80)

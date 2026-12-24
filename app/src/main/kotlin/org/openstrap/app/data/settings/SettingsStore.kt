@@ -1,7 +1,6 @@
 package org.openstrap.app.data.settings
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -12,15 +11,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import org.openstrap.app.R
 import org.openstrap.app.data.DayKey
-import org.openstrap.app.i18n.Strings
 import java.time.LocalDate
 import java.time.ZoneId
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
-data class PairedDevice(val address: String, val authKeyHex: String, val name: String)
+data class PairedDevice(val address: String, val authKeyHex: String, val name: String) {
+    override fun toString() = "PairedDevice(…)"
+}
 
 /**
  * The user's own Zepp credentials, used only for firmware update checks. Stored on this phone only.
@@ -38,7 +37,7 @@ data class ZeppAccount(
     val appTtlSeconds: Long? = null,
 ) {
     override fun toString() =
-        "ZeppAccount(userId=$userId, apiBase=$apiBase, china=$china, appToken=…, loginToken=${if (loginToken == null) "none" else "…"}, " +
+        "ZeppAccount(userId=…, apiBase=…, china=$china, appToken=…, loginToken=${if (loginToken == null) "none" else "…"}, " +
             "appTokenAtMs=$appTokenAtMs, appTtlSeconds=$appTtlSeconds)"
 
     companion object {
@@ -121,52 +120,6 @@ data class StrapSnapshot(
  */
 data class HealthConnectAuto(val on: Boolean = false, val lastSynced: Long? = null, val stopped: Stopped? = null) {
     enum class Stopped { PERMISSIONS, UNAVAILABLE }
-}
-
-/** Notification buzz patterns: alternating vibrate and pause milliseconds for the strap's motor. */
-enum class BuzzPattern(@StringRes private val labelId: Int, val millis: List<Int>) {
-    ONE_SHORT(R.string.core_settings_buzz_single, listOf(200)),
-    TWO_SHORT(R.string.core_settings_buzz_double, listOf(150, 150, 150)),
-    THREE_SHORT(R.string.core_settings_buzz_triple, listOf(120, 120, 120, 120, 120)),
-    ONE_LONG(R.string.core_settings_buzz_long, listOf(600)),
-    ;
-
-    val label: String get() = Strings.app.get(labelId)
-}
-
-/** How the strap buzzes while a call rings: the find-device buzz without a break, or 600 ms motor pulses once a second. */
-enum class CallBuzz(@StringRes private val labelId: Int) {
-    STEADY(R.string.core_settings_call_steady),
-    PULSED(R.string.core_settings_call_pulsed),
-    ;
-
-    val label: String get() = Strings.app.get(labelId)
-}
-
-/** How long the strap buzzes for a ringing call: [millis], or until it's answered or ends when null. 10 s by default. */
-// The lengths are the choices themselves.
-@Suppress("MagicNumber")
-enum class CallBuzzLength(@StringRes private val labelId: Int, val millis: Long?) {
-    FIVE(R.string.core_settings_call_5s, 5_000L),
-    TEN(R.string.core_settings_call_10s, 10_000L),
-    FIFTEEN(R.string.core_settings_call_15s, 15_000L),
-    UNTIL_ANSWERED(R.string.core_settings_call_until_answered, null),
-    ;
-
-    val label: String get() = Strings.app.get(labelId)
-}
-
-/**
- * Hours the strap stays still for notifications, such as the night: from [from] to [to] in minutes after midnight,
- * running past midnight when [to] comes first. Calls still ring unless [calls] mutes them too.
- */
-data class QuietHours(val on: Boolean = false, val from: Int = 22 * 60, val to: Int = 7 * 60, val calls: Boolean = false) {
-    /** True when [minute] (after midnight) falls inside the hours. A window whose ends match is empty. */
-    fun covers(minute: Int): Boolean = on && when {
-        from == to -> false
-        from < to -> minute in from until to
-        else -> minute >= from || minute < to
-    }
 }
 
 /** The app's settings. Tests keep them in a store of their own ([of]). */
@@ -281,18 +234,6 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             it[askEndGamesKey] = a.games ?: AskToEnd.OFF
             it[askEndMindBodyKey] = a.mindBody ?: AskToEnd.OFF
         }
-    }
-
-    private val routeRoadsKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.ROUTE_ROADS)
-
-    /**
-     * The route card draws a GPS workout's route along the roads it took ([org.openstrap.app.maps.RouteSnapper]), the
-     * default, or as GPS recorded it. With GPS chosen no road tiles are fetched for it.
-     */
-    val routeRoads: Flow<Boolean> = read { it[routeRoadsKey] ?: true }
-
-    suspend fun setRouteRoads(on: Boolean) {
-        store.edit { it[routeRoadsKey] = on }
     }
 
     private val workoutLiveViewKey = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.WORKOUT_LIVE_VIEW)
@@ -608,76 +549,6 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[hcSynced] = epochSeconds }
     }
 
-    private val buzzCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_CALLS)
-    private val buzzNotifications = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.BUZZ_NOTIFICATIONS)
-
-    /** Buzz the strap while a phone call rings. Off by default; it needs the phone-state permission. */
-    val buzzOnCalls: Flow<Boolean> = read { it[buzzCalls] == true }
-
-    /** Buzz the strap once for each app notification that would make a sound. Off by default; it needs notification access. */
-    val buzzOnNotifications: Flow<Boolean> = read { it[buzzNotifications] == true }
-
-    private val buzzPattern = stringPreferencesKey(SettingsKeys.BUZZ_PATTERN)
-
-    /** How the strap buzzes for a notification; two short buzzes by default. */
-    val notificationPattern: Flow<BuzzPattern> = read { prefs ->
-        BuzzPattern.entries.firstOrNull { it.name == prefs[buzzPattern] } ?: BuzzPattern.TWO_SHORT
-    }
-
-    suspend fun setNotificationPattern(pattern: BuzzPattern) {
-        store.edit { it[buzzPattern] = pattern.name }
-    }
-
-    private val callBuzz = stringPreferencesKey(SettingsKeys.CALL_BUZZ)
-
-    /** How the strap buzzes for a call; steady by default. */
-    val callBuzzStyle: Flow<CallBuzz> = read { prefs ->
-        CallBuzz.entries.firstOrNull { it.name == prefs[callBuzz] } ?: CallBuzz.STEADY
-    }
-
-    suspend fun setCallBuzzStyle(style: CallBuzz) {
-        store.edit { it[callBuzz] = style.name }
-    }
-
-    private val callBuzzLengthKey = stringPreferencesKey(SettingsKeys.CALL_BUZZ_LENGTH)
-
-    /** How long the strap buzzes for a call; 10 s by default, for those who had calls on before too. */
-    val callBuzzLength: Flow<CallBuzzLength> = read { prefs ->
-        CallBuzzLength.entries.firstOrNull { it.name == prefs[callBuzzLengthKey] } ?: CallBuzzLength.TEN
-    }
-
-    suspend fun setCallBuzzLength(length: CallBuzzLength) {
-        store.edit { it[callBuzzLengthKey] = length.name }
-    }
-
-    suspend fun setBuzzOnCalls(enabled: Boolean) {
-        store.edit { it[buzzCalls] = enabled }
-    }
-
-    suspend fun setBuzzOnNotifications(enabled: Boolean) {
-        store.edit { it[buzzNotifications] = enabled }
-    }
-
-    private val quietOn = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.QUIET_HOURS)
-    private val quietFrom = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.QUIET_FROM_MINUTES)
-    private val quietTo = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.QUIET_TO_MINUTES)
-    private val quietCalls = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.QUIET_CALLS)
-
-    /** When the strap doesn't buzz for notifications; off by default, 22:00 to 07:00 once turned on. */
-    val quietHours: Flow<QuietHours> = read { prefs ->
-        val d = QuietHours()
-        QuietHours(prefs[quietOn] == true, prefs[quietFrom] ?: d.from, prefs[quietTo] ?: d.to, prefs[quietCalls] == true)
-    }
-
-    suspend fun setQuietHours(q: QuietHours) {
-        store.edit {
-            it[quietOn] = q.on
-            it[quietFrom] = q.from.mod(24 * 60)
-            it[quietTo] = q.to.mod(24 * 60)
-            it[quietCalls] = q.calls
-        }
-    }
-
     private val strapBattery = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.STRAP_BATTERY)
     private val strapCharging = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.STRAP_CHARGING)
     private val syncDone = longPreferencesKey(SettingsKeys.STRAP_LAST_SYNC_DONE)
@@ -787,47 +658,6 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         }
     }
 
-    private val updateAutoKey = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.UPDATE_AUTO)
-    private val updateCheckedKey = longPreferencesKey(SettingsKeys.UPDATE_CHECKED_AT)
-    private val updateNotifiedKey = stringPreferencesKey(SettingsKeys.UPDATE_NOTIFIED_TAG)
-    private val updateInstallingKey = stringPreferencesKey(SettingsKeys.UPDATE_INSTALLING_TAG)
-    private val updateSeenKey = stringPreferencesKey(SettingsKeys.UPDATE_SEEN_TAG)
-
-    /** The daily check for a new OpenStrap release on GitHub ([org.openstrap.app.update.AppUpdater]). On unless turned off. */
-    val updateAuto: Flow<Boolean> = read { it[updateAutoKey] ?: true }
-
-    suspend fun setUpdateAuto(on: Boolean) {
-        store.edit { it[updateAutoKey] = on }
-    }
-
-    /** When the release list was last read from GitHub, epoch seconds. */
-    val updateChecked: Flow<Long?> = read { it[updateCheckedKey] }
-
-    suspend fun setUpdateChecked(epochSeconds: Long) {
-        store.edit { it[updateCheckedKey] = epochSeconds }
-    }
-
-    /** The tag of the last release the daily check notified about, so each one is said once. */
-    suspend fun updateNotified(): String? = store.data.first()[updateNotifiedKey]
-
-    suspend fun setUpdateNotified(tag: String) {
-        store.edit { it[updateNotifiedKey] = tag }
-    }
-
-    /** The tag of the newest release the Updates page has shown, so its dot on the avatar goes once it's been seen. */
-    val updateSeen: Flow<String?> = read { it[updateSeenKey] }
-
-    suspend fun setUpdateSeen(tag: String) {
-        store.edit { it[updateSeenKey] = tag }
-    }
-
-    /** The tag of the release handed to Android to install, until the new version starts; null when none. */
-    suspend fun updateInstalling(): String? = store.data.first()[updateInstallingKey]
-
-    suspend fun setUpdateInstalling(tag: String?) {
-        store.edit { if (tag == null) it.remove(updateInstallingKey) else it[updateInstallingKey] = tag }
-    }
-
     /**
      * The settings a backup [carries], by key name, as stored. The backup passes its own rule in, so the store names
      * nothing in export.
@@ -902,7 +732,6 @@ object SettingsKeys {
     const val AUTO_START_WORKOUTS = "auto_start_workouts"
     const val WEAR_REMINDER = "wear_reminder"
     const val STRAP_SESSIONS = "strap_sessions"
-    const val ROUTE_ROADS = "route_roads"
     const val WORKOUT_LIVE_VIEW = "workout_live_view"
     const val WORKOUT_SIDES = "workout_sides"
     const val ASK_END_ON = "ask_end_on"
@@ -946,15 +775,6 @@ object SettingsKeys {
     const val HEALTH_CONNECT_AUTO = "health_connect_auto"
     const val HEALTH_CONNECT_SYNCED = "health_connect_synced"
     const val HEALTH_CONNECT_AUTO_STOPPED = "health_connect_auto_stopped"
-    const val BUZZ_CALLS = "buzz_calls"
-    const val BUZZ_NOTIFICATIONS = "buzz_notifications"
-    const val BUZZ_PATTERN = "buzz_pattern"
-    const val CALL_BUZZ = "call_buzz"
-    const val CALL_BUZZ_LENGTH = "call_buzz_length"
-    const val QUIET_HOURS = "quiet_hours"
-    const val QUIET_FROM_MINUTES = "quiet_from_minutes"
-    const val QUIET_TO_MINUTES = "quiet_to_minutes"
-    const val QUIET_CALLS = "quiet_calls"
     const val STRAP_BATTERY = "strap_battery"
     const val STRAP_CHARGING = "strap_charging"
     const val STRAP_LAST_SYNC_DONE = "strap_last_sync_done"
@@ -965,11 +785,6 @@ object SettingsKeys {
     const val BACKUP_LAST_DONE = "backup_last_done"
     const val BACKUP_FAILED = "backup_failed"
     const val BACKUP_FAILED_AT = "backup_failed_at"
-    const val UPDATE_AUTO = "update_auto"
-    const val UPDATE_CHECKED_AT = "update_checked_at"
-    const val UPDATE_NOTIFIED_TAG = "update_notified_tag"
-    const val UPDATE_INSTALLING_TAG = "update_installing_tag"
-    const val UPDATE_SEEN_TAG = "update_seen_tag"
 
     /** Before a type, the keys of [SettingsStore.lastSync]. */
     const val LAST_SYNC_PREFIX = "last_sync_"

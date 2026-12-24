@@ -37,7 +37,6 @@ import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.zepp.BoundDevice
-import org.openstrap.app.zepp.DeviceListing
 
 data class ScanUiState(
     val scanning: Boolean = false,
@@ -88,8 +87,6 @@ class DeviceViewModel(
     fun syncNow() = strap.syncNow()
 
     /** The strap's settings kept on the phone, as the Strap page's rows show them. */
-    val buzzOnCalls: StateFlow<Boolean> = settings.buzzOnCalls.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val buzzOnNotifications: StateFlow<Boolean> = settings.buzzOnNotifications.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val wearReminder: StateFlow<Boolean> = settings.wearReminder.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setWearReminder(on: Boolean) = viewModelScope.launch { settings.setWearReminder(on) }
@@ -140,9 +137,8 @@ class DeviceViewModel(
         }
     }
 
-    /** Keeps the Zepp sign-in for firmware checks and, when Zepp returned the strap's key, pairs with it straight away. */
-    fun signInAndPair(listing: DeviceListing, strap: BoundDevice?) = viewModelScope.launch {
-        settings.saveZeppAccount(listing.session.toAccount(listing.apiBase, strap?.china == true, System.currentTimeMillis()))
+    /** Pairing needs the strap key only. Saving a Zepp session is a separate, explicit account action. */
+    fun signInAndPair(strap: BoundDevice?) {
         val key = strap?.authKey
         if (strap != null && key != null) pair(strap.macAddress, DEFAULT_NAME, key)
         else _message.value = strings.get(R.string.you_pair_no_key)

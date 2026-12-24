@@ -139,7 +139,7 @@
     <string name="you_zepp_sign_in_title">Sign in with Zepp</string>
     <string name="you_zepp_reset">Reset</string>
     <string name="you_zepp_sign_in_text">Use the email and password of the Zepp account your strap is linked to. Google, Apple, Facebook and Xiaomi sign-in don\'t work here.</string>
-    <string name="you_zepp_sign_in_note">This is Zepp\'s own page, so unstrap never sees your password. It reads only the app token and user ID.</string>
+    <string name="you_zepp_sign_in_note">The app reads Zepp session tokens and your user ID to find your strap.</string>
     <!-- The provider is a sign-in the user picked, "Google" or "Apple", named twice. "sign-in in" is meant, not a typo. -->
     <string name="you_zepp_third_party" tools:ignore="Typos">%1$s sign-in doesn\'t work here, because %1$s blocks sign-in in embedded pages.
 
@@ -164,7 +164,8 @@ Add an email and password to your account in the Zepp app, then sign in here wit
     <string name="you_zepp_no_key">Zepp sent no auth key for this strap. Check the strap is still linked in the Zepp app, then sign in again.</string>
     <string name="you_zepp_user">User ID</string>
     <string name="you_zepp_keep_on_charger">Keep the strap on its charger near the phone. Never unlink it in the Zepp app, as that wipes this key from the strap.</string>
-    <string name="you_zepp_token_stays">The app token and user ID stay on this phone only, for firmware checks.</string>
+    <string name="you_pair_key_only">Pairing saves only the strap address, name and key. Your Zepp sign-in is discarded.</string>
+    <string name="you_zepp_token_stays">Saving your sign-in keeps Zepp tokens and your user ID on this phone for firmware checks.</string>
     <string name="you_zepp_keep_sign_in">Save sign-in only</string>
     <string name="you_zepp_other_account">Use another account</string>
     <!-- A two line button that opens a guide in the browser: the question, then what it does. -->

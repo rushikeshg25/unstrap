@@ -39,7 +39,6 @@ import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.testing.FixedClock
 import org.openstrap.app.testing.inMemoryDb
 import org.openstrap.app.testing.profile
-import org.openstrap.app.update.AppUpdater
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
@@ -96,7 +95,6 @@ class AppRootViewModelTest {
             settings, HealthRepository(dao), dao, strap,
             WorkoutSession(app, dao, settings, strap, maxHeartRates, clock = { clock.now }, scope = scope),
             RewardsKeeper(dao, settings, maxHeartRates), HealthConnectExporter(app, dao),
-            AppUpdater(app, settings, recording = { false }, scope = scope),
             MutableStateFlow(emptyList<WorkoutAnalysis>()),
             // Its work on the test's own dispatcher: nothing left on another thread finishes into the next test.
             work = main,

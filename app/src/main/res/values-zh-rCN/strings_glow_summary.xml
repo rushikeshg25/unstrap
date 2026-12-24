@@ -95,5 +95,5 @@
     <string name="glow_route_map_note_not_on_roads">这条路线大部分不在地图上的道路上，所以按记录绘制。</string>
     <string name="glow_route_map_note_offline">无法加载道路，所以按记录绘制。</string>
     <string name="glow_route_map_note_matching">正在将路线匹配到道路</string>
-    <string name="glow_route_map_note_gps">按 GPS 记录绘制。</string>
+    <string name="glow_route_map_note_gps">按 GPS 记录绘制。选择道路会从 OpenFreeMap 下载街道数据。</string>
 </resources>

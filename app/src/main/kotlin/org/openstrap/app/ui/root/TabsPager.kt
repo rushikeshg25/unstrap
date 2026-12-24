@@ -400,7 +400,6 @@ private fun TabHeader(t: Tab, h: HeaderHooks) {
     val dayVm = h.dayVm
     val daysWithData by dayVm.daysWithData.collectAsStateWithLifecycle()
     val picker = remember(daysWithData, dayVm) { DayPicker(daysWithData, dayVm::select) }
-    val updateWaiting by h.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val day = h.day
     val title = if (t != Tab.Today) {
         t.label
@@ -417,6 +416,5 @@ private fun TabHeader(t: Tab, h: HeaderHooks) {
         // All metrics is hidden for now (spec 3.1). Passing { nav.setAllMetrics(true) } brings the button back: the
         // sheet opens over whatever shows, and no tab hears of it (spec 3.2).
         onOpenAllMetrics = null,
-        updateWaiting = updateWaiting,
     )
 }

@@ -14,7 +14,6 @@ import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.BlePermissions
 import org.openstrap.app.device.CompanionLink
-import org.openstrap.app.device.PhoneAlerts
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
 import org.openstrap.app.export.CsvExporter
@@ -57,19 +56,15 @@ class AppContainer(val app: Application) {
     val healthConnect = HealthConnectExporter(app, database.healthDao())
     val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope)
     val companion = CompanionLink(app, settings)
-    val phoneAlerts = PhoneAlerts(app, settings, strap)
     val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(app, settings, healthConnect, strap, scope = appScope)
     val workout = org.openstrap.app.device.WorkoutSession(
-        app, database.healthDao(), settings, strap, maxHeartRates, callRinging = { phoneAlerts.callRinging }, onSaved = autoHealthConnect::workoutSaved,
+        app, database.healthDao(), settings, strap, maxHeartRates, onSaved = autoHealthConnect::workoutSaved,
         onRemoved = autoHealthConnect::workoutDiscarded,
         scope = appScope,
     )
     /** Saved and the Keep recording notice, from the session's state, on the app scope (audit S10). */
     val workoutNotifier = org.openstrap.app.device.WorkoutNotifier(
         app, workout.state, { database.healthDao().appWorkoutOnce(it) }, appScope,
-    )
-    val updater = org.openstrap.app.update.AppUpdater(
-        app, settings, recording = { workout.state.value is org.openstrap.app.device.WorkoutState.Recording }, scope = appScope,
     )
     /** A GPS workout's route along the roads, for the route card; the road tiles it reads are kept in the cache dir. */
     val routeSnapper = org.openstrap.app.maps.RouteSnapper(
@@ -146,8 +141,6 @@ class OpenStrapApp : Application(), androidx.work.Configuration.Provider {
         // The widgets watch what they show from now on, turn the day over at midnight (alarms don't survive a reboot or
         // an update, so it's set on each start) and, on Android 15 and later, give the picker their previews (spec 6.4).
         container.widgets.start()
-        // The daily check for a new OpenStrap, unless it was turned off on the Updates page.
-        container.updater.start()
         // Looks for the first morning of the week, for the weekly recap (workouts spec 3.4).
         org.openstrap.app.device.WeeklyRecap.schedule(this)
     }

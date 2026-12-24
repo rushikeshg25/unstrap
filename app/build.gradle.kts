@@ -11,12 +11,12 @@ plugins {
 fun env(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
 
 // The version comes from the release tag (CI passes -PappVersion=1.2.3); local builds default to the current one.
-val appVersionName = providers.gradleProperty("appVersion").orNull?.removePrefix("v") ?: "3.0.0"
+val appVersionName = providers.gradleProperty("appVersion").orNull?.removePrefix("v") ?: "3.1.5-personal.1"
 // 1.2.3 -> 10203, so every release installs over the one before it.
 val appVersionCode = appVersionName.substringBefore('-').split('.').map { it.toInt() }
     .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
 
-// `-PphoneApp` builds a debug app as the real one (org.openstrap.app, signed with the release key), so a branch installs
+// `-PphoneApp` builds a debug app as the real one (io.github.rushikeshg25.unstrap, signed with the release key), so a branch installs
 // over the release on the developer's own phone and keeps its data, and the phone runs one app like everyone else's.
 val phoneApp = providers.gradleProperty("phoneApp").isPresent
 if (phoneApp && (providers.gradleProperty("devApp").isPresent || providers.gradleProperty("demoApp").isPresent)) {
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.openstrap.app"
+        applicationId = "io.github.rushikeshg25.unstrap"
         minSdk = 30
         targetSdk = 36
         versionCode = appVersionCode
@@ -72,9 +72,9 @@ android {
     }
 
     buildTypes {
-        // `-PdemoApp` builds a debug app that installs beside the real one (org.openstrap.app.demo), so sample data
+        // `-PdemoApp` builds a debug app that installs beside the real one (io.github.rushikeshg25.unstrap.demo), so sample data
         // for screenshots never touches a phone's own data.
-        // `-PdevApp` builds a debug app that also installs beside it (org.openstrap.app.dev), named with its version,
+        // `-PdevApp` builds a debug app that also installs beside it (io.github.rushikeshg25.unstrap.dev), named with its version,
         // to try a branch on a phone with its own data while the release stays as it is.
         debug {
             // en-XA (accented and longer, so text still in Kotlin or text that clips stands out) and ar-XB (right to
@@ -89,6 +89,7 @@ android {
             if (phoneApp) signingConfig = signingConfigs.getByName("release")
         }
         release {
+            manifestPlaceholders["appLabel"] = "Unstrap Personal"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -202,6 +203,8 @@ ksp {
 val appSrcMain = layout.projectDirectory.dir("src/main").asFile.absolutePath
 val testLocale = providers.gradleProperty("testLocale").orNull
 tasks.withType<Test>().configureEach {
+    // Robolectric 4.17 uses JavaIOFileDescriptorAccess to initialize Android 16's ApplicationSharedMemory.
+    jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
     systemProperty("openstrap.srcRoot", appSrcMain)
     // A failure prints its message and the assertion's values, so a CI only failure can be read from the log.
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

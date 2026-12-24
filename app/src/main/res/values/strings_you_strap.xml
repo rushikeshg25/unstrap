@@ -56,7 +56,6 @@
     <string name="you_strap_on_strap">Not read yet</string>
     <!-- Row titles on the Strap page, one line each. -->
     <string name="you_strap_row_alarms">Alarms</string>
-    <string name="you_strap_row_phone_alerts">Phone alerts</string>
     <string name="you_strap_row_health_alerts">Health alerts</string>
     <!-- The strap buzzes when it's taken off. -->
     <string name="you_strap_row_off_body">Off-body reminder</string>

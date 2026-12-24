@@ -342,7 +342,7 @@ private fun AccountPanel(
             { mode = AccountMode.Idle },
             stringResource(R.string.you_action_save),
             { onSave(token.ifBlank { account?.appToken.orEmpty() }, user, api, china); mode = AccountMode.Idle },
-            rightEnabled = token.isNotBlank() || account != null,
+            rightEnabled = (token.isNotBlank() || account != null) && org.openstrap.app.firmware.ZeppApp.trustedBase(api) != null,
         )
     }
 }
@@ -403,5 +403,5 @@ private fun KeepScreenOn(on: Boolean) {
     }
 }
 
-/** Bytes in a megabyte, as the update panel counts them ([org.openstrap.app.update.UpdateCopy.megabytes]). */
+/** Bytes in a megabyte, as the update panel counts them. */
 private const val BYTES_PER_MB = 1_000_000.0

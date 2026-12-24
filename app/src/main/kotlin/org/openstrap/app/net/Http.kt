@@ -21,7 +21,11 @@ object Http {
 
     /** A connection to [url] with the connect timeout, [readMs] and [headers] set. The caller must disconnect it. */
     fun open(url: String, readMs: Int, headers: Map<String, String> = emptyMap()): HttpURLConnection {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val endpoint = URL(url)
+        require(endpoint.protocol == "https") { "HTTPS required" }
+        val conn = endpoint.openConnection() as HttpURLConnection
+        // A redirect must never carry a Zepp token or a location-specific tile request to another host.
+        conn.instanceFollowRedirects = false
         conn.connectTimeout = CONNECT_MS
         conn.readTimeout = readMs
         headers.forEach { (name, value) -> conn.setRequestProperty(name, value) }

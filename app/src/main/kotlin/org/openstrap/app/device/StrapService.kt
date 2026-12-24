@@ -436,14 +436,13 @@ class StrapService : LifecycleService() {
     /**
      * Whether this phone shows the workout as a Live Update. A colorized notification with custom views can't be one, so
      * the black card shows only where the chip wouldn't show anyway: before Android 16's Live Updates, when they're
-     * turned off for the app, and on Samsung, whose One UI keeps the chip for apps it lists.
+     * turned off for the app or the platform cannot provide them.
      */
-    private fun liveUpdatesShown(): Boolean =
-        Build.VERSION.SDK_INT >= 36 && !Build.MANUFACTURER.equals("samsung", ignoreCase = true) &&
-            runCatching { getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
+    internal fun liveUpdatesShown(): Boolean = Build.VERSION.SDK_INT >= 36 &&
+        runCatching { getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
 
     /**
-     * The workout notification. Where it shows as a Live Update (Android 16, not Samsung), it's promoted: a chip by the
+     * The workout notification. Where it shows as a Live Update (Android 16+), it's promoted: a chip by the
      * status-bar clock with the running time, and on the lock screen. The clock runs on its own (a chronometer), so it
      * needs no posts to tick. The five zones are the progress bar's segments with a dot where the heart rate sits; a
      * time or kcal target fills the bar toward the goal instead. Everywhere else it's the black card of [WorkoutNotification],

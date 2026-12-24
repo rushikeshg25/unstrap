@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-**Answers, not dashboards.**
+**Unstrap Personal** is a local build of [sayed0am/unstrap](https://github.com/sayed0am/unstrap) for `rushikeshg25`. It uses its own Android app ID and signing key. The screenshots below come from upstream.
 
 Wake up to how recovered you are. Train when your body is ready. Wind down when it's time.
 
@@ -37,16 +37,16 @@ Most health apps hand you a wall of numbers. unstrap tries to answer one questio
 - **Sleep** stages, score, regularity, naps and night vitals
 - **Activity**: steps, active minutes, Heart points, Load and time to recover
 - **Workouts** started on the phone with live heart-rate zones, GPS maps and the strap buzzing you back into your zone
-- **Live heart rate**, alarms, health alerts and call or notification buzzes on the strap
-- **Find strap**, restart, firmware updates and an off-body reminder
+- **Live heart rate**, alarms and health alerts on the strap
+- **Find strap**, restart, firmware version and an off-body reminder
 - **Your data is yours**: CSV export and import, and Android Health Connect
 - **Foldables and tablets**: two columns, with details opening beside the list
 
-I use it every day with one strap on one Android 16 phone. Other phones and firmware are untested, so reports are welcome. Something not right? **You → Diagnostics → copy** captures a log to attach to an issue.
-
 ## Install
 
-Download the APK from the [latest release](https://github.com/sayed0am/unstrap/releases/latest) and open it on your phone (Android 11 or newer). After that, unstrap tells you when a new version is out, shows what changed, and installs it from **You → Updates**. Updates keep your data.
+Build the APK from this checkout using the instructions below. Open the signed personal APK on an **ARM64 phone running Android 11 or newer**. Keep Play Protect enabled. If Android blocks it, record the exact message and stop. See [Google’s warning guidance](https://developers.google.com/android/play-protect/warning-dev-guidance) and [upstream report #117](https://github.com/sayed0am/unstrap/issues/117).
+
+This fork installs separately from the upstream app. Updates are manual and need the same personal signing key. Do not uninstall an app containing health history until you have a verified backup. Avoid having two apps connect to the strap at once.
 
 To pair, you need your strap's auth key:
 
@@ -58,7 +58,7 @@ Can't add an email? Get the key on a computer with the [Gadgetbridge guide](http
 
 ## Privacy
 
-No cloud for your health data, no analytics, no trackers. unstrap only goes online when you ask it to (to sign in with Zepp, to check for firmware, or to load map tiles for a GPS workout), and once a day to ask GitHub whether a new unstrap is out, which you can turn off. [privacy.md](docs/privacy.md) lists every request and every permission, and why.
+Bluetooth sync and route previews work offline after pairing. The app contacts Zepp when you sign in and loads map data when you choose a street map or Roads. Pairing does not save your Zepp session. The fork removes GitHub update requests, APK installation, phone monitoring and notification access. [Privacy and permissions](docs/privacy.md) explains what each optional feature shares.
 
 ## Good to know
 
@@ -75,7 +75,18 @@ The strap's protocol was worked out from the Zepp app by static analysis only, w
 ./gradlew :protocol:test :app:testDebugUnitTest :app:assembleDebug
 ```
 
-You need JDK 21 and the Android SDK. `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
+Use JDK 21, Android SDK Platform 37.2 and Android SDK Build Tools 37.0.0. Set `JAVA_HOME` and `ANDROID_HOME` to those installations.
+
+For a personal release, use a private Android signing key stored outside the repository. Supply the existing Gradle signing variables `OPENSTRAP_KEYSTORE`, `OPENSTRAP_KEY_ALIAS`, `OPENSTRAP_KEYSTORE_PASSWORD` and `OPENSTRAP_KEY_PASSWORD` through your local environment. Keep the same key for every update. Without these settings, Gradle uses the debug certificate for local testing. You can also sign the built APK separately with Android's [apksigner](https://developer.android.com/tools/apksigner).
+
+```bash
+./gradlew --no-configuration-cache :app:assembleRelease
+"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+The default version is `3.1.5-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.1.6-personal.1`. Only the first three numbers determine the Android version code.
+
+`protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 
 To try it without a strap, build a demo copy that installs beside the real app and fill it with three weeks of sample data:
 
@@ -84,7 +95,7 @@ To try it without a strap, build a demo copy that installs beside the real app a
 ```
 
 ```bash
-adb shell am start -n org.openstrap.app.demo/org.openstrap.app.MainActivity --ez demo_data true
+adb shell am start -n io.github.rushikeshg25.unstrap.demo/org.openstrap.app.MainActivity --ez demo_data true
 ```
 
 Pushing a `vX.Y.Z` tag publishes a signed release through CI ([`android.yml`](.github/workflows/android.yml)). [releasing.md](docs/releasing.md) has the steps.

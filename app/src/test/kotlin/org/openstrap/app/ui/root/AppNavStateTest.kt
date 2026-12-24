@@ -49,7 +49,7 @@ class AppNavStateTest {
         WorkoutOverlay.Ready(3, overChoose = true),
         WorkoutOverlay.Ready(3, picking = true, structure = "i:4x60", overChoose = true, zones = true),
     )
-    private val pageSets = listOf(emptyList(), listOf(Page.You), listOf(Page.Strap, Page.Firmware), listOf(Page.You, Page.Updates))
+    private val pageSets = listOf(emptyList(), listOf(Page.You), listOf(Page.Strap, Page.Firmware), listOf(Page.You, Page.Diagnostics))
     private val stacks = listOf(emptyList(), listOf(Detail.Recovery), listOf(Detail.OfMetric(Metric.Hrv), Detail.OfScore(Score.Sleep)))
 
     @Test
@@ -233,14 +233,12 @@ class AppNavStateTest {
     }
 
     @Test
-    fun `the strap, recap and updates requests open their pages unless an update installs`() {
+    fun `the strap and recap requests open their pages unless an update installs`() {
         val nav = AppNavState(AppNavState.Snapshot(pages = listOf(Page.Strap, Page.Firmware)))
         nav.apply(NavRequest.OpenRecap, recording = false, firmwareInstalling = true)
         assertEquals(listOf(Page.Strap, Page.Firmware), nav.pages)
         nav.apply(NavRequest.OpenRecap, recording = false, firmwareInstalling = false)
         assertEquals(listOf(Page.You, Page.GoalsAndBests, Page.WeeklyRecap), nav.pages)
-        nav.apply(NavRequest.OpenUpdates, recording = false, firmwareInstalling = false)
-        assertEquals(listOf(Page.You, Page.Updates), nav.pages)
         nav.apply(NavRequest.OpenStrap, recording = false, firmwareInstalling = false)
         assertEquals(listOf(Page.Strap), nav.pages)
     }

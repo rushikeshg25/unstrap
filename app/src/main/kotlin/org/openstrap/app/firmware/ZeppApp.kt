@@ -7,6 +7,21 @@ package org.openstrap.app.firmware
  * call always say the same.
  */
 object ZeppApp {
+    /** Accounts live in one region; the global host usually answers for all, the others are tried if it doesn't. */
+    val API_HOSTS = listOf(
+        "https://api-mifit.zepp.com/",
+        "https://api-mifit-us2.zepp.com/",
+        "https://api-mifit-us3.zepp.com/",
+        "https://api-mifit-de2.zepp.com/",
+        "https://api-mifit-sg2.zepp.com/",
+    )
+
+    /** Only these exact HTTPS origins may receive credentials, including after loading saved settings. */
+    fun trustedBase(raw: String): String? {
+        val base = raw.trim().removeSuffix("/") + "/"
+        return API_HOSTS.firstOrNull { it.equals(base, ignoreCase = true) }
+    }
+
     const val ID = "428135909242707968"
     const val NAME = "com.huami.midong"
 

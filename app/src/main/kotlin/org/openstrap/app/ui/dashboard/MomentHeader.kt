@@ -67,8 +67,6 @@ fun MomentHeader(
     onOpenStrap: () -> Unit,
     /** Shows the All metrics button when set. */
     onOpenAllMetrics: (() -> Unit)?,
-    /** A new version waits: a dot on the avatar until the Updates page is opened. */
-    updateWaiting: Boolean = false,
 ) {
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
     if (calendarOpen) DayCalendarSheet(date, picker.available, picker.onPick, onDismiss = { calendarOpen = false })
@@ -83,9 +81,9 @@ fun MomentHeader(
                 growClick(onOpenYou).let { g ->
                     HaloIconButton(
                         AppIcons.User,
-                        stringResource(if (updateWaiting) R.string.day_header_you_update else R.string.day_header_you),
+                        stringResource(R.string.day_header_you),
                         g.onClick, g.modifier,
-                        clickLabel = stringResource(R.string.day_header_open_you), dot = updateWaiting,
+                        clickLabel = stringResource(R.string.day_header_open_you),
                     )
                 }
             },

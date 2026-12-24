@@ -2,12 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- INTERNET is used only for Zepp sign-in (device list), strap firmware checks and downloads, map tiles, and the
-         daily check for a new unstrap on GitHub and its download. Health data is never uploaded. -->
+    <!-- Optional Zepp sign-in and map downloads. No app updater. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Installing a new unstrap downloaded from its GitHub releases (update/AppUpdater.kt). Android asks the user to
-         allow it the first time. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
@@ -33,8 +29,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Android 16: the workout notification shows as a Live Update, a chip by the clock with the running time. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
-    <!-- Only to see when a call rings, so the strap can buzz. No numbers or call log are read. -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <!-- A home screen widget's moment changes on time when "Alarms and reminders" allows it, else up to 5 minutes
          late (widgets spec 7). Never USE_EXACT_ALARM, which is for clocks and calendars. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -42,7 +36,6 @@
     <!-- Companion device association with the paired strap (no watch profile): lets unstrap run and reconnect
          in the background and wakes it when the strap comes into range. -->
     <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
-    <uses-permission android:name="android.permission.REQUEST_COMPANION_USE_DATA_IN_BACKGROUND" />
     <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
     <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
     <!-- Fallback when there is no association: asks to leave unstrap out of battery optimization. -->
@@ -85,6 +78,7 @@
     <application
         android:name=".OpenStrapApp"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
@@ -195,15 +189,6 @@
                 android:resource="@xml/widget_start" />
         </receiver>
 
-        <!-- The package installer's report on an update, and Android saying the app was replaced (update/UpdateReceiver.kt). -->
-        <receiver
-            android:name=".update.UpdateReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-
         <!-- The widgets' moment and midnight alarms (WidgetUpdater). Not a widget. -->
         <receiver
             android:name=".widget.WidgetAlarmReceiver"
@@ -219,24 +204,6 @@
             </intent-filter>
         </service>
 
-        <!-- Notification access, granted by the user, so the strap can buzz for notifications. -->
-        <service
-            android:name=".device.StrapNotificationListener"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-            <!-- Android 12+: only notifications that alert (sound or vibration) and conversations reach unstrap.
-                 Silent and ongoing ones are off, and the user can narrow it further, or leave out apps, in system settings. -->
-            <meta-data
-                android:name="android.service.notification.default_filter_types"
-                android:value="conversations|alerting" />
-            <meta-data
-                android:name="android.service.notification.disabled_filter_types"
-                android:value="ongoing|silent" />
-        </service>
         <!-- A workout's share card, handed to another app from the cache (ui/glow/ShareScreen.kt). -->
         <provider
             android:name="androidx.core.content.FileProvider"

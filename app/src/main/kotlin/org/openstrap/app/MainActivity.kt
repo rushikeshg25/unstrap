@@ -178,8 +178,6 @@ class MainActivity : ComponentActivity() {
         (application as OpenStrapApp).container.workout.inFront()
         // The association or battery setting may have changed in system settings meanwhile.
         (application as OpenStrapApp).container.companion.refresh()
-        // Call and notification access may have been granted in system settings meanwhile.
-        (application as OpenStrapApp).container.phoneAlerts.refresh()
         // Debug extras only: the real launch extras are read once, in onCreate and onNewIntent.
         handleDebugIntent(previews)
     }
@@ -213,10 +211,6 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(EXTRA_OPEN_RECAP, false)) {
             intent.removeExtra(EXTRA_OPEN_RECAP)
             navRequests.send(NavRequest.OpenRecap)
-        }
-        if (intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)) {
-            intent.removeExtra(EXTRA_OPEN_UPDATES)
-            navRequests.send(NavRequest.OpenUpdates)
         }
         intent.getStringExtra(EXTRA_OPEN_METRIC)?.let { route ->
             val day = intent.getStringExtra(EXTRA_METRIC_DAY)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
@@ -269,9 +263,6 @@ class MainActivity : ComponentActivity() {
 
         /** True opens last week's recap over the tab showing: the weekly recap notification's tap. */
         const val EXTRA_OPEN_RECAP = "open_recap"
-
-        /** True opens the Updates page over the tab showing: an update notification's tap. */
-        const val EXTRA_OPEN_UPDATES = "open_updates"
 
         /** Debug: a [StrapPreview] name ("stale", "stuck", "disconnected", "charging", "notpaired", "recoveryfail") to show, or "auto". */
         const val EXTRA_STRAP_STATE = "strap_state"

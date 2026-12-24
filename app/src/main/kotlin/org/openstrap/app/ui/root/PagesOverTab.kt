@@ -7,8 +7,6 @@ package org.openstrap.app.ui.root
 
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,20 +33,15 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
-import org.openstrap.app.AppContainer
 import org.openstrap.app.BuildConfig
-import org.openstrap.app.PendingAction
-import org.openstrap.app.R
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.UserProfile
 import org.openstrap.app.data.sleepNeed
 import org.openstrap.app.device.ConnectionState
-import org.openstrap.app.device.WorkoutState
 import org.openstrap.app.ui.alarms.AlarmsScreen
 import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
-import org.openstrap.app.ui.alarms.PhoneAlertsScreen
 import org.openstrap.app.ui.device.AppearancePage
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
@@ -68,7 +60,6 @@ import org.openstrap.app.ui.device.DiagnosticsScreen
 import org.openstrap.app.ui.device.HC_STORE_FAILED
 import org.openstrap.app.ui.device.HealthConnectPage
 import org.openstrap.app.ui.device.ProfileScreen
-import org.openstrap.app.ui.device.UpdatesPage
 import org.openstrap.app.ui.device.YouPage
 import org.openstrap.app.ui.device.installHealthConnect
 import org.openstrap.app.ui.device.openHealthConnect
@@ -76,7 +67,6 @@ import org.openstrap.app.ui.device.rememberHealthConnectAvailability
 import org.openstrap.app.ui.firmware.FirmwareScreen
 import org.openstrap.app.ui.firmware.ZeppAccountScreen
 import org.openstrap.app.ui.glow.GlowLayout
-import org.openstrap.app.update.Releases
 
 /**
  * The pages over the tab: the You page and the Strap page, and what they open. They grow out of the button that
@@ -165,7 +155,7 @@ private fun OverPages(
         when (shown) {
             null -> Unit
             Page.You -> YouPageHost(hooks, profile, padding, rowOpens, selected, onGoals, back)
-            Page.Strap, Page.Alarms, Page.HealthAlerts, Page.PhoneAlerts, Page.Firmware, Page.ZeppAccount -> {
+            Page.Strap, Page.Alarms, Page.HealthAlerts, Page.Firmware, Page.ZeppAccount -> {
                 StrapPage(shown, hooks, alarmsVm, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back, open, close)
             }
             else -> DataPage(shown, hooks, profile, padding, open, close)
@@ -186,7 +176,7 @@ private fun OverPages(
     }
 }
 
-/** The Strap page and what it opens: alarms, health alerts, phone alerts, firmware and the Zepp account. */
+/** The Strap page and what it opens: alarms, health alerts, firmware and the Zepp account. */
 @Composable
 private fun StrapPage(
     shown: Page,
@@ -202,20 +192,16 @@ private fun StrapPage(
     open: (Page) -> Unit,
     close: () -> Unit,
 ) {
-    val container = hooks.container
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.PhoneAlerts -> PhoneAlertsScreen(
-            viewModel(key = "phoneAlerts", factory = ViewModelFactories.phoneAlerts(container)), padding, onBack = close,
-        )
         Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
         Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
         else -> Unit
     }
 }
 
-/** The You page's other pages: your data, the app's updates, goals and badges, profile, zones and diagnostics. */
+/** The You page's other pages: your data, goals and badges, profile, zones and diagnostics. */
 @Composable
 private fun DataPage(
     shown: Page,
@@ -229,7 +215,6 @@ private fun DataPage(
     when (shown) {
         Page.HealthConnect -> HealthConnectPageHost(hooks, padding, close)
         Page.Backup -> BackupPageHost(hooks, padding, close)
-        Page.Updates -> UpdatesPageHost(container, hooks.rootVm, padding, close)
         Page.DeletedSleep -> {
             val deleted by hooks.dayVm.deletedSleep.collectAsStateWithLifecycle()
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
@@ -291,8 +276,6 @@ private fun YouPageHost(
     val hcAuto by deviceVm.healthConnectAuto.collectAsStateWithLifecycle()
     val hcAvailability = rememberHealthConnectAvailability()
     val backup by deviceVm.backup.collectAsStateWithLifecycle()
-    val updates by container.updater.state.collectAsStateWithLifecycle()
-    val updateWaiting by hooks.rootVm.updateWaiting.collectAsStateWithLifecycle()
     val deletedSleep by hooks.dayVm.deletedSleep.collectAsStateWithLifecycle()
     val youMaxHr by hooks.workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
@@ -323,10 +306,6 @@ private fun YouPageHost(
         onBackup = { open(Page.Backup) },
         deletedSleep = deletedSleep.size,
         onDeletedSleep = { open(Page.DeletedSleep) },
-        updates = updates,
-        installedVersion = container.updater.installed,
-        updateWaiting = updateWaiting,
-        onUpdates = { open(Page.Updates) },
         onDiagnostics = { open(Page.Diagnostics) },
         onSampleData = if (SampleData.AVAILABLE && isTestApp) ({ deviceVm.loadSampleData() }) else null,
         onBack = onBack,
@@ -369,7 +348,6 @@ private fun StrapPageHost(
     DeviceScreen(
         hooks.deviceVm, padding, requestBluetooth, alarmsState, account != null, lastSeen,
         onAlarms = { open(Page.Alarms) },
-        onPhoneAlerts = { open(Page.PhoneAlerts) },
         onHealthAlerts = { open(Page.HealthAlerts) },
         onFirmware = { open(Page.Firmware) },
         onZeppAccount = { open(Page.ZeppAccount) },
@@ -423,63 +401,6 @@ private fun BackupPageHost(hooks: PageHooks, padding: PaddingValues, onBack: () 
         onRestore = { hooks.backup.restore(folder) },
         onSaveCopy = hooks.backup.saveCopy,
         onBack = onBack,
-    )
-}
-
-/** The Updates page, with Android's "Install unknown apps" switch asked for when an install needs it. */
-@Composable
-private fun UpdatesPageHost(container: AppContainer, rootVm: AppRootViewModel, padding: PaddingValues, onBack: () -> Unit) {
-    val updater = container.updater
-    val updates by updater.state.collectAsStateWithLifecycle()
-    val auto by rootVm.updateAuto.collectAsStateWithLifecycle()
-    val workoutNow by container.workout.state.collectAsStateWithLifecycle()
-    // Seen: the dots on the avatar and the Updates row go, and again for a release found while it's open.
-    LaunchedEffect(Releases.newer(updates.releases, updater.installed).firstOrNull()?.tag) { updater.markSeen() }
-    // Back from Android's "Install unknown apps" switch: on, the install goes ahead. Kept by its tag, so it still
-    // installs after the activity was recreated in Settings.
-    var waiting by rememberSaveable(stateSaver = PendingAction.Saver) { mutableStateOf<PendingAction?>(null) }
-    val allowLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        (waiting as? PendingAction.Install)?.let { install -> waiting = install.copy(answered = true) }
-    }
-    val context = LocalContext.current
-    // Whatever way the wait ends, it is cleared: the install goes ahead, "install unknown apps" stayed off (a toast says
-    // so), or the release is gone from the list (the list is only empty before the saved one is read, so that waits).
-    LaunchedEffect(waiting, updates.releases) {
-        val install = (waiting as? PendingAction.Install)?.takeIf { it.answered } ?: return@LaunchedEffect
-        val release = updates.releases.firstOrNull { it.tag == install.tag }
-        if (release == null && updates.releases.isEmpty()) return@LaunchedEffect
-        waiting = null
-        when {
-            release == null -> Unit
-            updater.canInstall() -> updater.install(release)
-            else -> Toast.makeText(context, R.string.update_install_not_allowed, Toast.LENGTH_LONG).show()
-        }
-    }
-    // Back from Android's confirm screen with nothing installing, the page doesn't stay on Installing.
-    LifecycleResumeEffect(updater) {
-        updater.reconcile()
-        onPauseOrDispose { }
-    }
-    val uri = LocalUriHandler.current
-    UpdatesPage(
-        updates, updater.installed, auto, workoutNow is WorkoutState.Recording, padding,
-        onInstall = { r ->
-            when {
-                r.apk == null -> uri.openUri(r.page)
-                updater.canInstall() -> updater.install(r)
-                else -> {
-                    waiting = PendingAction.Install(r.tag)
-                    allowLauncher.launch(updater.allowInstalls)
-                }
-            }
-        },
-        onCheck = updater::checkNow,
-        onAuto = updater::setAuto,
-        onGitHub = { uri.openUri(Releases.PAGE) },
-        onBack = {
-            updater.dismissFailure()
-            onBack()
-        },
     )
 }
 

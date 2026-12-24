@@ -47,7 +47,6 @@ enum class Page(
     HealthConnect(PageRowKeys.HEALTH_CONNECT),
     Backup(PageRowKeys.BACKUP),
     DeletedSleep(PageRowKeys.DELETED_SLEEP),
-    Updates(PageRowKeys.UPDATES),
     Diagnostics(PageRowKeys.DIAGNOSTICS),
     GoalsAndBests(PageRowKeys.GOALS_AND_BESTS),
     WorkoutSettings(PageRowKeys.WORKOUTS),
@@ -56,7 +55,6 @@ enum class Page(
     WeeklyRecap,
     Strap,
     Alarms(PageRowKeys.ALARMS),
-    PhoneAlerts(PageRowKeys.PHONE_ALERTS),
     HealthAlerts(PageRowKeys.HEALTH_ALERTS),
     Firmware(PageRowKeys.FIRMWARE),
     ZeppAccount(PageRowKeys.ZEPP_ACCOUNT),
@@ -332,7 +330,6 @@ class AppNavState(initial: Snapshot = Snapshot()) {
             }
             NavRequest.OpenStrap -> over(Page.Strap, listOf(Page.Strap), firmwareInstalling)
             NavRequest.OpenRecap -> over(Page.WeeklyRecap, listOf(Page.You, Page.GoalsAndBests, Page.WeeklyRecap), firmwareInstalling)
-            NavRequest.OpenUpdates -> over(Page.Updates, listOf(Page.You, Page.Updates), firmwareInstalling)
             NavRequest.ShowWorkout -> Unit
         }
     }

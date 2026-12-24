@@ -87,6 +87,17 @@ class DeviceViewModelTest {
         assertEquals(listOf("syncNow", "connect", "disconnect"), commands.toList())
     }
 
+    @Test fun `pairing with a Zepp device keeps the strap key without an account`() = runBlocking {
+        val device = org.openstrap.app.zepp.BoundDevice(
+            "test", "C8:0F:10:AB:CD:EF", "00112233445566778899aabbccddeeff",
+            0, null, null, null, null, 1, null,
+        )
+        vm.signInAndPair(device)
+        val paired = kotlinx.coroutines.withTimeout(5000) { settings.pairedDevice.first { it != null } }
+        assertEquals(device.authKey, paired?.authKeyHex)
+        assertEquals(null, settings.zeppAccount.first())
+    }
+
     @Test fun `the strap page's switches write the settings`() = runBlocking {
         vm.setWearReminder(false).join()
         assertEquals(false, settings.wearReminder.first())

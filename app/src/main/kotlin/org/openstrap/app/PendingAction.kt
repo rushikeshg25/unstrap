@@ -16,15 +16,8 @@ internal sealed interface PendingAction {
     /** Start [plan] once location (for GPS) and Bluetooth have been asked for. [saved] is what Ready keeps for the sport. */
     data class StartPlan(val plan: WorkoutPlan, val saved: SportSettings?) : PendingAction
 
-    /**
-     * Install the release tagged [tag] once "Install unknown apps" is on. [answered]: back from that setting, so the
-     * install goes ahead as soon as the release is known again (after process death the list loads a moment later).
-     */
-    data class Install(val tag: String, val answered: Boolean = false) : PendingAction
-
     companion object {
         private const val START_PLAN = "plan"
-        private const val INSTALL = "install"
 
         /**
          * For `rememberSaveable`: an action as a list of strings, ints, booleans and nulls, which a saved instance
@@ -43,7 +36,6 @@ internal sealed interface PendingAction {
                     action.saved?.encode(),
                 )
             }
-            is Install -> arrayListOf(INSTALL, action.tag, action.answered)
         }
 
         private fun decode(list: List<*>): PendingAction? {
@@ -68,7 +60,6 @@ internal sealed interface PendingAction {
                         (next() as? String)?.let(SportSettings::parse),
                     )
                 }
-                INSTALL -> (next() as? String)?.let { tag -> Install(tag, next() as? Boolean ?: false) }
                 else -> null
             }
         }

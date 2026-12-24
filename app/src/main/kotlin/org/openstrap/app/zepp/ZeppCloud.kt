@@ -19,7 +19,7 @@ import java.util.UUID
  * [appTtlSeconds] are kept when the cookie's `token_info` carries them, so the app token can be renewed (A3).
  */
 data class ZeppSession(val appToken: String, val userId: String, val loginToken: String? = null, val appTtlSeconds: Long? = null) {
-    override fun toString() = "ZeppSession(userId=$userId, appToken=…, loginToken=${if (loginToken == null) "none" else "…"})"
+    override fun toString() = "ZeppSession(userId=…, appToken=…, loginToken=${if (loginToken == null) "none" else "…"})"
 
     /** The account to store, with the app token stamped as obtained [nowMs]. */
     fun toAccount(apiBase: String, china: Boolean, nowMs: Long) =
@@ -28,7 +28,7 @@ data class ZeppSession(val appToken: String, val userId: String, val loginToken:
 
 /** What A3 `v1/client/app_tokens` returns (codemap 08 §1.4). */
 data class AppTokenRefresh(val appToken: String, val userId: String?, val appTtlSeconds: Long?) {
-    override fun toString() = "AppTokenRefresh(userId=$userId, appTtlSeconds=$appTtlSeconds, appToken=…)"
+    override fun toString() = "AppTokenRefresh(userId=…, appTtlSeconds=$appTtlSeconds, appToken=…)"
 }
 
 /** One device bound to the account, as the device list reports it. */
@@ -49,7 +49,7 @@ data class BoundDevice(
             productId == StrapIdentity.PRODUCT_ID
     val china: Boolean get() = deviceSource == StrapIdentity.DEVICE_SOURCE_CHINA
 
-    override fun toString() = "BoundDevice(deviceId=$deviceId, mac=$macAddress, source=$deviceSource, authKey=${if (authKey == null) "none" else "…"})"
+    override fun toString() = "BoundDevice(deviceId=…, mac=…, source=$deviceSource, authKey=${if (authKey == null) "none" else "…"})"
 }
 
 /** A device list fetched with [session] from [apiBase]. */
@@ -80,15 +80,6 @@ object ZeppCloud {
         "&project_redirect_uri=https%3A%2F%2Fwatchface.zepp.com%2Fcreate" +
         "&platform_app=com.huami.webapp"
     val COOKIE_URLS = listOf("https://watchface.zepp.com", "https://zepp.com", "https://user.zepp.com", "https://user.huami.com")
-
-    /** Accounts live in one region; the global host usually answers for all, the others are tried if it doesn't. */
-    val API_HOSTS = listOf(
-        "https://api-mifit.zepp.com/",
-        "https://api-mifit-us2.zepp.com/",
-        "https://api-mifit-us3.zepp.com/",
-        "https://api-mifit-de2.zepp.com/",
-        "https://api-mifit-sg2.zepp.com/",
-    )
 
     /**
      * Finds the app token and user ID in a `Cookie`-style string ("a=b; c=d"). watchface.zepp.com keeps them in
@@ -217,8 +208,7 @@ object ZeppCloud {
     /** Gets a new app token with [account]'s login token (A3, `GET v1/client/app_tokens`, codemap 08 §1.4). */
     suspend fun refreshAppToken(account: ZeppAccount, nowMs: Long = System.currentTimeMillis()): ZeppAccount = withContext(Dispatchers.IO) {
         val login = account.loginToken?.takeIf { it.isNotBlank() } ?: throw ZeppCloudException("No login token to renew the sign-in with. Sign in again.", rejected = true)
-        val base = account.apiBase.trim().let { if (it.endsWith("/")) it else "$it/" }
-        require(base.startsWith("https://")) { "The server address must start with https://" }
+        val base = requireNotNull(ZeppApp.trustedBase(account.apiBase)) { "Unknown Zepp server" }
         val query = appTokensQuery(login).entries.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
         val conn = Http.open("${base}v1/client/app_tokens?$query", 20_000, commonHeaders(Locale.getDefault(), appToken = null))
         try {
@@ -236,7 +226,7 @@ object ZeppCloud {
 
     /** Tries [preferredBase] first, then the regional hosts, until one lists at least one device. */
     suspend fun listDevices(session: ZeppSession, preferredBase: String?): DeviceListing = withContext(Dispatchers.IO) {
-        val bases = (listOfNotNull(preferredBase?.trim()?.takeIf { it.startsWith("https://") }?.let { if (it.endsWith("/")) it else "$it/" }) + API_HOSTS).distinct()
+        val bases = (listOfNotNull(preferredBase?.let(ZeppApp::trustedBase)) + ZeppApp.API_HOSTS).distinct()
         var lastError: Exception? = null
         var empty: DeviceListing? = null
         for (base in bases) {

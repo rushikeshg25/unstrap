@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.openstrap.app.data.settings.ZeppAccount
+import org.openstrap.app.firmware.ZeppApp
 import java.net.URLEncoder
 
 class ZeppCloudTest {
@@ -157,6 +158,14 @@ class ZeppCloudTest {
         assertFalse(garbage.rejected)
     }
 
+    @Test fun onlyExactZeppOriginsCanReceiveTokens() {
+        for (base in ZeppApp.API_HOSTS) assertEquals(base, ZeppApp.trustedBase(base.removeSuffix("/")))
+        for (base in listOf("http://api-mifit.zepp.com", "https://api-mifit.zepp.com.example.org",
+            "https://api-mifit.zepp.com@example.org/", "https://api-mifit.zepp.com/path", "https://example.org/")) {
+            assertNull(ZeppApp.trustedBase(base))
+        }
+    }
+
     @Test
     fun toStringHidesSecrets() {
         assertFalse(ZeppSession("secret-token", "1").toString().contains("secret-token"))
@@ -164,5 +173,7 @@ class ZeppCloudTest {
         assertFalse(signedIn.copy(appToken = "secret-app", loginToken = "secret-login").toString().contains("secret"))
         val strap = ZeppCloud.parseDeviceList(list)[2]
         assertFalse(strap.toString().contains(strap.authKey!!))
+        assertFalse(strap.toString().contains(strap.macAddress))
+        assertFalse(org.openstrap.app.data.settings.PairedDevice("address", "secret", "name").toString().contains("secret"))
     }
 }

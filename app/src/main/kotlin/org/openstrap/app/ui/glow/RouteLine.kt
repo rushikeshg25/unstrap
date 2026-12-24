@@ -6,11 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.data.Route
 import org.openstrap.app.maps.RouteSnapper
@@ -27,7 +23,7 @@ internal class RouteLine(
     /** The line in its heart zones' colours ([Route.byZone]). */
     val stretches: List<Pair<List<Route.Point>, Int>>,
     val legs: List<Route.Leg>,
-    /** The Roads or GPS choice, null until read (and with no app around it: a preview or a test). */
+    /** The Roads or GPS choice, null on the summary card or without an app. */
     val roads: Boolean?,
     /** What matching gave, null while it runs or with GPS chosen. */
     val outcome: RouteSnapper.Outcome?,
@@ -45,22 +41,18 @@ internal class RouteLine(
         get() = legs.filter { it.split.meters >= Units.splitMeters }.map { it.split.index + 1 to it.points.last() }
 }
 
-/** [summary]'s route line ([RouteLine]); nothing is fetched until the setting is read, and nothing with GPS chosen. */
+/** [summary]'s route line ([RouteLine]); only an explicit Roads choice on the open map can fetch tiles. */
 @Composable
-internal fun rememberRouteLine(summary: PhoneSummary): RouteLine {
+internal fun rememberRouteLine(summary: PhoneSummary, model: RouteMapModel? = null): RouteLine {
     val heartZones = LocalHeartZones.current
     val container = (LocalContext.current.applicationContext as? OpenStrapApp)?.container
-    val setting = remember(container) { container?.settings?.routeRoads ?: flowOf(null) }
-    val roads by setting.collectAsStateWithLifecycle(initialValue = null as Boolean?)
+    val roads = model?.roads?.takeIf { container != null }
     val outcome by produceState<RouteSnapper.Outcome?>(null, summary.route, roads, container) {
         value = null
         if (roads == true && container != null) value = container.routeSnapper.snap(summary.route)
     }
     val snapped = (outcome as? RouteSnapper.Outcome.Snapped)?.line?.takeIf { roads == true }
-    val scope = rememberCoroutineScope()
-    val choose: ((Boolean) -> Unit)? = remember(container, scope) {
-        container?.let { c -> { on: Boolean -> scope.launch { c.settings.setRouteRoads(on) }; Unit } }
-    }
+    val choose: ((Boolean) -> Unit)? = model?.let { { on -> it.roads = on } }
     val stretches = remember(summary, heartZones, snapped) {
         val maxHr = summary.analysis.maxHeartRate
         if (snapped != null) Route.lineByZone(snapped, summary.history, maxHr, heartZones)

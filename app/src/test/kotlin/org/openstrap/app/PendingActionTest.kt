@@ -62,13 +62,9 @@ class PendingActionTest {
         assertEquals(PendingAction.StartPlan(plan, null), recreated(PendingAction.StartPlan(plan, null)))
     }
 
-    @Test fun `an install waiting on Install unknown apps keeps its release and whether Settings answered`() {
-        assertEquals(PendingAction.Install("v3.0.0"), recreated(PendingAction.Install("v3.0.0")))
-        assertEquals(PendingAction.Install("v3.0.0", answered = true), recreated(PendingAction.Install("v3.0.0", answered = true)))
-    }
-
     @Test fun `nothing pending stays nothing, and unreadable state restores as nothing`() {
         assertNull(recreated(null))
+        assertNull(PendingAction.Saver.restore(listOf("install", "v3.0.0", true)))
         assertNull(PendingAction.Saver.restore(listOf("plan")))
         assertNull(PendingAction.Saver.restore(listOf("something else", 1)))
         assertNull(PendingAction.Saver.restore("not a list"))

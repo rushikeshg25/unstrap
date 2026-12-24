@@ -15,7 +15,6 @@
     <string name="you_row_health_connect">Health Connect</string>
     <string name="you_row_backup">Copia de seguridad</string>
     <string name="you_row_deleted_sleep">Sueño eliminado</string>
-    <string name="you_row_updates">Actualizaciones</string>
     <string name="you_row_diagnostics">Diagnóstico</string>
     <string name="you_row_sample_data">Añadir datos de ejemplo</string>
     <string name="you_row_sample_data_note">Solo en las apps de desarrollo y demostración</string>
@@ -102,16 +101,6 @@
     <string name="you_goals_suggested">Sugerido %1$s, de tus últimas 4 semanas.</string>
     <string name="you_goals_suggested_matched">Sugerido %1$s, de tus últimas 4 semanas. El objetivo de tu banda se ha ajustado en consecuencia.</string>
     <string name="you_goals_use">Usar</string>
-    <string name="you_updates_title">Actualizaciones</string>
-    <string name="you_updates_check_now">Comprobar ahora</string>
-    <string name="you_updates_daily">Comprobar todos los días</string>
-    <string name="you_updates_daily_note">Te avisa sobre nuevas versiones</string>
-    <string name="you_updates_all_releases">Todas las versiones</string>
-    <string name="you_updates_on_github">En GitHub</string>
-    <string name="you_updates_whats_new">Novedades</string>
-    <string name="you_updates_in_your_version">En tu versión</string>
-    <string name="you_updates_latest">Última versión</string>
-    <string name="you_updates_no_notes">No hay notas para esta versión.</string>
     <string name="you_diagnostics_title">Diagnóstico</string>
     <string name="you_diagnostics_copy">Copiar registro</string>
     <string name="you_diagnostics_clip_label">registro de unstrap</string>
@@ -143,18 +132,14 @@
     <string name="you_section_about">Acerca de</string>
     <string name="you_row_version">Versión</string>
     <string name="you_version_value">unstrap %1$s</string>
-    <string name="you_data_footnote">Tus datos se quedan en este teléfono. unstrap no tiene cuenta ni rastreo. Solo se conecta a internet para buscar en GitHub una versión nueva, para cargar mapas y datos de carreteras de OpenFreeMap cuando abres una ruta, y para llegar a Zepp cuando inicias sesión o compruebas el firmware.</string>
-    <string name="you_updates_ready">unstrap %1$s está listo</string>
-    <string name="you_updates_install">Instalar</string>
+    <string name="you_data_footnote">Tus datos de salud se quedan en este teléfono salvo que los compartas o exportes. Al iniciar sesión te conectas a Zepp. Si muestras el mapa o eliges Calles, OpenFreeMap recibe tu ubicación aproximada y tu dirección IP.</string>
     <string name="you_strap_group_on_strap">En la banda</string>
     <string name="you_strap_group_software">Actualizaciones y cuenta</string>
-    <string name="you_strap_row_app_updates">Actualizaciones de la app</string>
     <string name="you_strap_no_strap">Sin banda</string>
     <string name="you_strap_last_read">Tal como se leyó la última vez en la banda.</string>
     <string name="you_strap_away_note">Zepp puede retener la conexión de la banda, así que ciérralo. Cerca del teléfono y en su cargador, la banda es más fácil de alcanzar.</string>
     <string name="you_strap_key_rejected_note">Reintentar no servirá. Vincula de nuevo para obtener de Zepp la clave actual de la banda.</string>
     <string name="you_strap_forget_note">Olvidar borra de este teléfono la dirección y la clave de autenticación de la banda. Tus datos de salud sincronizados se quedan.</string>
-    <string name="you_updates_view">Ver</string>
     <string name="you_pair_key_placeholder">32 caracteres, de 0 a 9 y de a a f</string>
     <string name="you_diagnostics_note">Para informes de errores. Copiar registro pone todo el registro en el portapapeles, incluida la dirección Bluetooth de la banda.</string>
     <string name="you_profile_clear">Borrar</string>
@@ -165,8 +150,6 @@
     <string name="you_profile_activity_short_low">Aeróbica baja</string>
     <string name="you_profile_activity_short_mid">Aeróbica media</string>
     <string name="you_profile_activity_short_high">Aeróbica alta</string>
-    <string name="you_updates_footnote">%1$s. Tienes unstrap %2$s.</string>
-    <string name="you_updates_footnote_ahead">%1$s. Tienes unstrap %2$s, que es más reciente que la última versión publicada, %3$s.</string>
     <string name="you_stamp_yesterday">Ayer %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
 </resources>

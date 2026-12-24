@@ -8,3 +8,13 @@
 # five widgets, which share LoadingWidget, into one class, so every widget answered to every kind's updateAll and
 # showed whichever updated last: Steps, which updates most. Each widget stays a class of its own.
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget { <init>(); }
+
+# Device identifiers, health data and exception details must not reach logcat in release builds.
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+    public static int println(...);
+}

@@ -145,8 +145,6 @@
 
     <!-- The header's avatar button, read out by a screen reader: the You page. -->
     <string name="day_header_you">You</string>
-    <!-- The same while a new version of the app waits to be installed. -->
-    <string name="day_header_you_update">You, a new version is ready</string>
     <!-- What tapping the avatar does, read out by a screen reader. -->
     <string name="day_header_open_you">Open You</string>
     <!-- The header's button for every metric, read out by a screen reader. -->

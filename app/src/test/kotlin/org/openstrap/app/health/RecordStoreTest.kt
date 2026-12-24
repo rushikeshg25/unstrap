@@ -2,6 +2,7 @@ package org.openstrap.app.health
 
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.metadata.Metadata
@@ -62,6 +63,24 @@ class RecordStoreTest {
         override suspend fun deleteRange(type: KClass<out Record>, range: TimeRangeFilter) {
             calls += "deleteRange"
             records.removeAll { type.isInstance(it) }
+        }
+    }
+
+    @Test fun `dense workout hours are batched without splitting a record or duplicating a second export`() = runTest {
+        val store = FakeStore(emptyList())
+        val hours = (0..4).map { hour ->
+            val start = Instant.ofEpochSecond(hour * 3600L)
+            HeartRateRecord(
+                start, ZoneOffset.UTC, start.plusSeconds(3600), ZoneOffset.UTC,
+                samples = List(3600) { HeartRateRecord.Sample(start.plusSeconds(it.toLong()), 100) },
+                metadata = Metadata.autoRecorded(androidx.health.connect.client.records.metadata.Device(type = 0), clientRecordId = "hr:$hour"),
+            )
+        }
+        repeat(2) {
+            store.calls.clear()
+            store.write(hours, emptyList())
+            assertEquals(listOf("insert", "insert", "insert"), store.calls)
+            assertEquals(hours, store.records)
         }
     }
 

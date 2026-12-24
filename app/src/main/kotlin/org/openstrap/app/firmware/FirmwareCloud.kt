@@ -148,8 +148,7 @@ class FirmwareCloud(private val cacheDir: File) {
 
     suspend fun check(apiBase: String, appToken: String, userId: String, strap: StrapIdentity): UpdateCheck =
         withContext(Dispatchers.IO) {
-            val base = apiBase.trim().let { if (it.endsWith("/")) it else "$it/" }
-            require(base.startsWith("https://")) { "The server address must start with https://" }
+            val base = requireNotNull(ZeppApp.trustedBase(apiBase)) { "Unknown Zepp server" }
             val locale = Locale.getDefault()
             val params = queryParams(strap, userId, locale, TimeZone.getDefault().id, android.os.Build.VERSION.SDK_INT)
             val query = params.entries.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
@@ -177,7 +176,7 @@ class FirmwareCloud(private val cacheDir: File) {
                     401, 403 -> throw FirmwareCloudException(
                         "The server rejected the app token (HTTP $code). It may have expired.", FirmwareCloudException.Kind.Rejected,
                     )
-                    else -> throw FirmwareCloudException("Update server returned HTTP $code${body.take(200).let { if (it.isBlank()) "" else ": $it" }}")
+                    else -> throw FirmwareCloudException("Update server returned HTTP $code")
                 }
             } finally {
                 conn.disconnect()

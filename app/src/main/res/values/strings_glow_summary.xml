@@ -208,5 +208,5 @@
     <string name="glow_route_map_note_not_on_roads">Most of this route isn\'t on mapped roads, so it\'s drawn as recorded.</string>
     <string name="glow_route_map_note_offline">The roads couldn\'t be loaded, so it\'s drawn as recorded.</string>
     <string name="glow_route_map_note_matching">Matching the route to the roads</string>
-    <string name="glow_route_map_note_gps">Drawn as GPS recorded it.</string>
+    <string name="glow_route_map_note_gps">Drawn from GPS. Roads downloads street data from OpenFreeMap.</string>
 </resources>

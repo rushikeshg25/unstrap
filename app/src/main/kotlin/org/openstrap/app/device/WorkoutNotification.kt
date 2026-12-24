@@ -24,8 +24,8 @@ import org.openstrap.app.presentation.WorkoutCard
 import org.openstrap.app.presentation.WorkoutColors
 
 /**
- * The ongoing workout notification as the black card (patterns D4), for phones that don't show it as a Live Update,
- * Samsung among them. Custom views in the system's decorated frame: the header and the action buttons stay the
+ * The ongoing workout notification as the black card (patterns D4), for phones that don't show it as a Live Update.
+ * Custom views in the system's decorated frame: the header and the action buttons stay the
  * system's, the card is ours. The time is a chronometer, so it ticks without posts and stops where it was when paused.
  * The debug sample in MainActivity builds through here too, so what it shows is what a workout shows.
  */

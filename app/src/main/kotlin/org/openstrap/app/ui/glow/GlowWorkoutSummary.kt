@@ -349,7 +349,7 @@ internal fun RouteMap(summary: PhoneSummary, modifier: Modifier = Modifier) {
     val model = routeMapModel()
     val open = stringResource(R.string.glow_route_map_open)
     Box(modifier.fillMaxWidth().height(170.dp).clip(Corner.Inner).background(Greys.Card)) {
-        WorkoutMap(line.stretches, routeOnly = false, Modifier.fillMaxSize())
+        WorkoutMap(line.stretches, routeOnly = true, Modifier.fillMaxSize())
         // The map takes touches itself, so a layer above it catches the tap: the card's map is a preview.
         if (model != null) Box(
             Modifier.matchParentSize()

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The strap's alarms, its health alerts and the phone alerts it buzzes for, pages opened from the Strap page, and what
+  The strap's alarms and health alerts, pages opened from the Strap page, and what
   their rows say there (ui/alarms/). unstrap is the app's name, written in lowercase even at the start of a sentence and WhatsApp an example of a calling app. Keep both as
   they are. bpm is beats a minute.
 -->
@@ -94,42 +94,7 @@
     <!-- The blood oxygen alert's value, in percent. -->
     <string name="you_health_note">The strap buzzes when an alert goes off. unstrap isn\'t a medical device.</string>
 
-    <!-- The Strap page's Phone alerts row. -->
-    <string name="you_phone_summary_both">Calls and notifications</string>
-    <string name="you_phone_summary_calls">Calls</string>
-    <string name="you_phone_summary_notifications">Notifications</string>
-    <!-- Under the Quiet hours switch. -->
-    <string name="you_phone_quiet_off">Pause the buzz at night or during set hours.</string>
-    <string name="you_phone_quiet_same">Pick different start and end times.</string>
-    <!-- The hours are a range, "22:00 to 07:00". -->
-    <string name="you_phone_quiet_with_calls">No buzz from <xliff:g id="hours" example="22:00 to 07:00">%1$s</xliff:g>, calls included.</string>
-    <string name="you_phone_quiet_notifications">No notification buzz from <xliff:g id="hours" example="22:00 to 07:00">%1$s</xliff:g>.</string>
 
-    <!-- The Phone alerts page's title. -->
-    <string name="you_phone_title">Phone alerts</string>
-    <string name="you_phone_calls">Incoming calls</string>
-    <string name="you_phone_calls_note">Buzzes while your phone rings. App calls need notification access.</string>
-    <string name="you_phone_calls_blocked">Needs phone access. Android won\'t ask again, so turn it on under Permissions.</string>
-    <!-- A button that opens Android's settings for unstrap. -->
-    <string name="you_phone_open_settings">Open settings</string>
-    <string name="you_phone_call_buzz">Call buzz</string>
-    <!-- Above the choice of how long the strap buzzes for a ringing call. -->
-    <string name="you_phone_call_length">Buzz length</string>
-    <!-- The notifications switch's title. -->
-    <string name="you_phone_notifications">Notifications</string>
-    <string name="you_phone_notifications_note">Buzzes for notifications that make a sound.</string>
-    <string name="you_phone_notifications_access">Needs notification access.</string>
-    <string name="you_phone_pattern">Buzz pattern</string>
-    <string name="you_phone_quiet">Quiet hours</string>
-    <!-- The start and end of quiet hours, rows with a time each. -->
-    <string name="you_phone_quiet_from">From</string>
-    <string name="you_phone_quiet_to">To</string>
-    <string name="you_phone_quiet_calls">Calls too</string>
-    <string name="you_phone_quiet_calls_note">When off, the strap still buzzes for calls.</string>
-    <string name="you_phone_note">unstrap follows Do Not Disturb and silent apps. It never reads what a notification says.</string>
-    <!-- The time sheet's title for each end of quiet hours. -->
-    <string name="you_phone_quiet_from_title">Quiet from</string>
-    <string name="you_phone_quiet_until_title">Quiet until</string>
     <!-- Health alerts (Halo): a limit row's value, its row names, the group headings, and the alarm sheet's repeat line. -->
     <string name="you_health_bpm_value"><xliff:g id="bpm" example="150">%1$d</xliff:g> bpm</string>
     <string name="you_health_percent_value"><xliff:g id="percent" example="90">%1$d</xliff:g>%%</string>
@@ -138,9 +103,6 @@
     <string name="you_health_group_heart">Heart rate</string>
     <string name="you_health_group_oxygen">Blood oxygen</string>
     <string name="you_alarms_repeat">Repeat, <xliff:g id="days" example="Weekdays">%1$s</xliff:g></string>
-    <!-- Phone alerts (Halo): the group headings. -->
-    <string name="you_phone_group_calls">Calls</string>
-    <string name="you_phone_group_notifications">Notifications</string>
     <plurals name="you_alarms_panel_count">
         <item quantity="one">%1$d of %2$d alarm</item>
         <item quantity="other">%1$d of %2$d alarms</item>

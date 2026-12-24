@@ -1,6 +1,6 @@
 # Releasing unstrap
 
-`main` is the only long-lived branch. A release is a `vX.Y.Z` tag: pushing one makes CI ([android.yml](../.github/workflows/android.yml)) run the checks, build the signed APK and publish the GitHub release, and the app's update check then offers it. Nothing is ever merged back.
+`main` is the only long-lived branch. With signing secrets configured, pushing a `vX.Y.Z` tag triggers [CI](../.github/workflows/android.yml) to run the checks, build the signed APK and publish a GitHub release. Users install the APK manually. The personal fork has no in-app updater.
 
 ## Versions
 

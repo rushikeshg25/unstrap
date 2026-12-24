@@ -9,12 +9,15 @@ import org.junit.Test
 class RouteMapModelTest {
     @Test fun `opening is per workout and resets the choices`() {
         val m = RouteMapModel()
-        m.routeOnly = true
+        assertTrue(m.routeOnly)
+        m.roads = true
+        m.routeOnly = false
         m.selected = 3
         m.open(10L)
         assertTrue(m.isOpen(10L))
         assertFalse(m.isOpen(11L))
-        assertFalse(m.routeOnly)
+        assertTrue(m.routeOnly)
+        assertFalse(m.roads)
         assertNull(m.selected)
     }
 
@@ -33,6 +36,7 @@ class RouteMapModelTest {
         m.pick(4)
         assertEquals(4, m.selected)
         m.pick(4)
+        assertFalse(m.roads)
         assertNull(m.selected)
     }
 }

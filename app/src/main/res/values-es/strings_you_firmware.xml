@@ -102,7 +102,7 @@
     <string name="you_zepp_sign_in_title">Iniciar sesión con Zepp</string>
     <string name="you_zepp_reset">Restablecer</string>
     <string name="you_zepp_sign_in_text">Usa el correo electrónico y la contraseña de la cuenta de Zepp a la que está vinculada tu banda. Los inicios de sesión de Google, Apple, Facebook y Xiaomi no funcionan aquí.</string>
-    <string name="you_zepp_sign_in_note">Esta es la propia página de Zepp, así que unstrap nunca ve tu contraseña. Solo lee el token de aplicación y el ID de usuario.</string>
+    <string name="you_zepp_sign_in_note">La app lee los tokens de sesión de Zepp y tu ID de usuario para localizar la pulsera.</string>
     <string name="you_zepp_third_party" tools:ignore="Typos">El inicio de sesión con %1$s no funciona aquí, porque %1$s bloquea el inicio de sesión en páginas incrustadas.
     
     Añade un correo y una contraseña a tu cuenta en la app de Zepp y luego inicia sesión aquí con ese correo. O consigue la clave de autenticación en un ordenador.</string>
@@ -126,7 +126,8 @@
     <string name="you_zepp_no_key">Zepp no envió ninguna clave de autenticación para esta banda. Comprueba que la banda siga vinculada en la app de Zepp y vuelve a iniciar sesión.</string>
     <string name="you_zepp_user">ID de usuario</string>
     <string name="you_zepp_keep_on_charger">Mantén la banda en su cargador cerca del teléfono. No la desvincules nunca en la app de Zepp, porque eso borra esta clave de la banda.</string>
-    <string name="you_zepp_token_stays">El token de aplicación y el ID de usuario se quedan solo en este teléfono para las comprobaciones de firmware.</string>
+    <string name="you_pair_key_only">Al vincular la pulsera solo se guardan su dirección, nombre y clave. Se descarta la sesión de Zepp.</string>
+    <string name="you_zepp_token_stays">Si guardas la sesión, los tokens de Zepp y tu ID de usuario se guardan en el teléfono para comprobar el firmware.</string>
     <string name="you_zepp_keep_sign_in">Guardar inicio de sesión únicamente</string>
     <string name="you_zepp_other_account">Usar otra cuenta</string>
     <string name="you_zepp_guide">¿No puedes iniciar sesión con correo?</string>

@@ -136,6 +136,11 @@ fun ZeppSignInDialog(
         ((app as? OpenStrapApp)?.container?.strap as? StrapManager)?.log(line) ?: Log.w("unstrap", line)
     }
 
+    // A cancelled or failed sign-in must not leave a reusable session for the next attempt.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { clearZeppCookies() }
+    }
+
     // Watch the cookies while the user signs in; the site is a single-page app, so page loads alone don't tell us.
     LaunchedEffect(attempt) {
         while (step == SignInStep.SignIn) {
@@ -144,8 +149,7 @@ fun ZeppSignInDialog(
                 step = SignInStep.Fetching
                 step = catching { SignInStep.Found(ZeppCloud.listDevices(session, preferredApiBase)) }
                     .getOrElse {
-                        // The raw reply (an HTTP status, say) goes to Diagnostics, and the page says it in plain words.
-                        diagnostics("zepp: device list failed: $it")
+                        diagnostics("zepp: device list failed: ${it.javaClass.simpleName}")
                         SignInStep.Failed(ErrorCopy.zepp(it))
                     }
                 break
@@ -323,19 +327,31 @@ private fun FoundStrap(
                 }
                 if (strap.authKey == null) HaloNote(stringResource(R.string.you_zepp_no_key), color = MetricColors.warn)
             }
-            if (canConfirm && requireKey) HaloNote(stringResource(R.string.you_zepp_keep_on_charger))
-            HaloNote(stringResource(R.string.you_zepp_token_stays))
-            if (!canConfirm && requireKey) ComputerGuideButton()
-            // Another account (dark) and the confirming tap (white), half and half; a lone sign-in is kept the same way.
-            ButtonPair(
-                stringResource(R.string.you_zepp_other_account),
-                onOtherAccount,
-                if (canConfirm) confirmLabel else stringResource(R.string.you_zepp_keep_sign_in),
-                { onConfirm(strap) },
-                modifier = Modifier.padding(top = Space.S4),
-            )
+            ConfirmSignIn(canConfirm, requireKey, confirmLabel, onOtherAccount) { onConfirm(strap) }
         }
     }
+}
+
+@Composable
+private fun ConfirmSignIn(
+    canConfirm: Boolean,
+    requireKey: Boolean,
+    confirmLabel: String,
+    onOtherAccount: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    if (canConfirm && requireKey) HaloNote(stringResource(R.string.you_zepp_keep_on_charger))
+    HaloNote(stringResource(if (requireKey) R.string.you_pair_key_only else R.string.you_zepp_token_stays))
+    if (!canConfirm && requireKey) ComputerGuideButton()
+    // Another account (dark) and the confirming tap (white), half and half; a lone sign-in is kept the same way.
+    ButtonPair(
+        stringResource(R.string.you_zepp_other_account),
+        onOtherAccount,
+        if (canConfirm || requireKey) confirmLabel else stringResource(R.string.you_zepp_keep_sign_in),
+        onConfirm,
+        rightEnabled = !requireKey || canConfirm,
+        modifier = Modifier.padding(top = Space.S4),
+    )
 }
 
 /** Opens Gadgetbridge's computer walkthrough in the browser. */
@@ -366,19 +382,25 @@ private fun ZeppWebView(modifier: Modifier, onThirdParty: (provider: String) -> 
                 )
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 settings.setSupportMultipleWindows(false)
                 CookieManager.getInstance().setAcceptCookie(true)
-                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
                 webViewClient = object : WebViewClient() {
-                    // Keep every https page inside the WebView so the sign-in stays here, except third-party sign-in,
-                    // which can't finish in a WebView: stop it and explain instead of showing the provider's error.
+                    // Do not let an unrelated site replace the sign-in page inside the embedded browser.
                     override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                         THIRD_PARTY_HOSTS[request.url.host]?.let { onThirdParty(it); return true }
-                        return request.url.scheme != "https"
+                        return request.isForMainFrame && !trustedSignInPage(request.url)
                     }
 
                     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
-                        THIRD_PARTY_HOSTS[url?.let(android.net.Uri::parse)?.host]?.let { view.stopLoading(); onThirdParty(it) }
+                        val page = url?.let(android.net.Uri::parse) ?: return
+                        if (!trustedSignInPage(page)) {
+                            view.stopLoading()
+                            THIRD_PARTY_HOSTS[page.host]?.let(onThirdParty)
+                        }
                     }
                 }
                 loadUrl(ZeppCloud.SIGN_IN_URL)
@@ -387,6 +409,12 @@ private fun ZeppWebView(modifier: Modifier, onThirdParty: (provider: String) -> 
         onRelease = { it.stopLoading(); it.destroy() },
     )
 }
+
+private const val HTTPS_PORT = 443
+
+internal fun trustedSignInPage(page: android.net.Uri): Boolean =
+    page.scheme == "https" && page.userInfo == null && (page.port == -1 || page.port == HTTPS_PORT) &&
+        page.host in setOf("user.zepp.com", "watchface.zepp.com", "zepp.com", "user.huami.com")
 
 private fun currentCookies(): String {
     val cm = CookieManager.getInstance()

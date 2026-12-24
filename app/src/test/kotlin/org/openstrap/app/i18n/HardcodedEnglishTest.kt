@@ -128,7 +128,6 @@ class HardcodedEnglishTest {
             ("ui/zepp/ZeppSignIn.kt" to "diagnostics") to "The device list's failure for the diagnostics log",
             ("ui/root/AppRootViewModel.kt" to "write") to "Setting names for the log line when a write fails",
             ("ui/theme/AppIcons.kt" to "line") to "Icon names, the ImageVector's own name",
-            ("update/ReleaseNotes.kt" to "startsWith") to "GitHub's generated release notes line it leaves out",
             ("widget/WidgetSnapshot.kt" to "logUnread") to "What a widget couldn't read, for the log",
             ("widget/WidgetSnapshot.kt" to "read") to "What a widget couldn't read, for the log",
         )

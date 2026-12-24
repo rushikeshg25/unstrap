@@ -20,7 +20,6 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Stamp
 import org.openstrap.app.presentation.Units
 import java.util.concurrent.TimeUnit.MINUTES
-import org.openstrap.app.update.UpdateCopy
 import org.openstrap.app.ui.glow.PageGroup
 import org.openstrap.app.ui.glow.NavRow
 import org.openstrap.app.ui.theme.AppIcons
@@ -126,12 +125,6 @@ fun YouPage(
     /** Sleep and naps deleted in the last 7 days; the Deleted sleep row shows only when there are any. */
     deletedSleep: Int,
     onDeletedSleep: () -> Unit,
-    /** New versions from GitHub, said on its row; the row opens the Updates page. */
-    updates: org.openstrap.app.update.UpdateState,
-    installedVersion: String,
-    /** A new version the Updates page hasn't shown yet: a dot after the row's name. */
-    updateWaiting: Boolean,
-    onUpdates: () -> Unit,
     onDiagnostics: () -> Unit,
     onSampleData: (() -> Unit)?,
     onBack: () -> Unit,
@@ -193,19 +186,13 @@ fun YouPage(
         }
         item {
             PageGroup(heading = stringResource(R.string.you_section_app)) {
-                val now = remember(updates) { System.currentTimeMillis() / 1000 }
                 NavRow(
                     stringResource(R.string.you_row_appearance),
                     stringResource(if (plainNumbers) R.string.you_row_plain_numbers else R.string.you_appearance_dot_numbers),
                     onClick = onAppearance, below = true, divider = false,
                     icon = AppIcons.SlidersHorizontal, selected = selected == PageRowKeys.APPEARANCE,
                 )
-                NavRow(
-                    stringResource(R.string.you_row_updates), UpdateCopy.summary(updates, installedVersion, now), onClick = onUpdates,
-                    below = true,
-                    icon = AppIcons.ArrowCircleUp, selected = selected == PageRowKeys.UPDATES, dot = updateWaiting,
-                )
-                NavRow(
+                if (BuildConfig.DEBUG) NavRow(
                     stringResource(R.string.you_row_diagnostics), pluralStringResource(R.plurals.you_diagnostics_line, logLines, logLines),
                     onClick = onDiagnostics, below = true, icon = AppIcons.Bug, selected = selected == PageRowKeys.DIAGNOSTICS,
                 )

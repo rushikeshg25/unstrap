@@ -76,7 +76,7 @@ internal fun LiveMapScreen(
     BackHandler(onBack = controls.onMinimize)
     val density = LocalDensity.current
     var panel by remember { mutableStateOf(344.dp) }
-    var routeOnly by rememberSaveable { mutableStateOf(false) }
+    var routeOnly by rememberSaveable { mutableStateOf(true) }
     var follow by rememberSaveable { mutableStateOf(true) }
     // A reading comes every second: the zone colours follow every tenth, the line every fix.
     val stretches = remember(route.size, readings.size / 10, heartZones) { Route.byZone(route, readings, r.maxHeartRate, heartZones) }

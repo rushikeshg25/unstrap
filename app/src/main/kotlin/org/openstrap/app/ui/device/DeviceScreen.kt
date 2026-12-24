@@ -6,7 +6,6 @@ import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.NoteVariant
 import org.openstrap.app.ui.glow.HaloProgress
 import org.openstrap.app.ui.glow.CardTone
-import org.openstrap.app.ui.glow.HaloBanner
 import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloPageHeader
 import org.openstrap.app.ui.glow.HaloPageList
@@ -87,7 +86,6 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.AlarmsUiState
 import org.openstrap.app.ui.alarms.alarmsSummary
 import org.openstrap.app.ui.alarms.healthAlertsSummary
-import org.openstrap.app.ui.alarms.phoneAlertsSummary
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
@@ -98,7 +96,6 @@ import org.openstrap.app.ui.glow.HaloButtonVariant
 import org.openstrap.app.ui.glow.HaloButtonSize
 import org.openstrap.app.ui.glow.HaloIconButton
 import org.openstrap.app.ui.glow.HaloIconVariant
-import org.openstrap.app.ui.glow.BannerKind
 import org.openstrap.app.ui.glow.DestructiveInk
 import org.openstrap.app.ui.glow.GlowLayout
 import org.openstrap.app.ui.glow.GlowType
@@ -115,9 +112,6 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.zepp.ZeppSignInDialog
-import org.openstrap.app.update.Releases
-import org.openstrap.app.update.UpdateCopy
-import org.openstrap.app.update.UpdateState
 
 /**
  * The line under the strap's name on the Strap page: what it's doing and when it was last heard from ("Connected.
@@ -172,7 +166,6 @@ fun DeviceScreen(
     /** When the strap was last connected (epoch seconds), null when not seen this run. */
     lastSeen: Long?,
     onAlarms: () -> Unit,
-    onPhoneAlerts: () -> Unit,
     onHealthAlerts: () -> Unit,
     onFirmware: () -> Unit,
     onZeppAccount: () -> Unit,
@@ -181,10 +174,6 @@ fun DeviceScreen(
     preview: StrapView? = null,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
-    /** The app's own updates, for the banner and the App updates row (HaloStrap board); null leaves both out. */
-    updates: UpdateState? = null,
-    installedVersion: String = "",
-    onUpdates: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     val paired by vm.paired.collectAsStateWithLifecycle()
@@ -196,8 +185,6 @@ fun DeviceScreen(
     val record by vm.syncRecord.collectAsStateWithLifecycle()
     val scan by vm.scan.collectAsStateWithLifecycle()
     val info by vm.info.collectAsStateWithLifecycle()
-    val calls by vm.buzzOnCalls.collectAsStateWithLifecycle()
-    val notifications by vm.buzzOnNotifications.collectAsStateWithLifecycle()
     val wearReminder by vm.wearReminder.collectAsStateWithLifecycle()
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
@@ -257,15 +244,6 @@ fun DeviceScreen(
         val failed = connection as? ConnectionState.Failed
         val rejected = failed?.takeIf { it.keyRejected }
         val keyRejected = rejected != null
-        val installedUpdate = updates?.let { Releases.newer(it.releases, installedVersion).firstOrNull() }
-        // The app's own update is news here too (HaloStrap board, B1).
-        if (installedUpdate != null && onUpdates != null) item {
-            HaloBanner(
-                BannerKind.Good, stringResource(R.string.you_updates_ready, installedUpdate.versionName),
-                note = UpdateCopy.install(installedUpdate, updates.install, recording = false),
-                action = stringResource(R.string.you_updates_view), onAction = onUpdates,
-            )
-        }
         item {
             StrapHero(
                 device.name, preview?.connection ?: connection, preview?.sync ?: sync, preview?.lastSeen ?: lastSeen,
@@ -302,10 +280,6 @@ fun DeviceScreen(
                     below = true, icon = AppIcons.Alarm, selected = selected == PageRowKeys.ALARMS,
                 )
                 NavRow(
-                    stringResource(R.string.you_strap_row_phone_alerts), phoneAlertsSummary(calls, notifications), onClick = onPhoneAlerts,
-                    below = true, icon = AppIcons.Vibrate, selected = selected == PageRowKeys.PHONE_ALERTS,
-                )
-                NavRow(
                     stringResource(R.string.you_strap_row_health_alerts), healthAlertsSummary(alarms) ?: waiting, onClick = onHealthAlerts,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEALTH_ALERTS,
                 )
@@ -329,18 +303,10 @@ fun DeviceScreen(
                 } else if (firmware != null) {
                     NavRow(stringResource(R.string.you_strap_row_firmware), firmware, below = true, divider = false, icon = AppIcons.Cpu)
                 }
-                if (updates != null && onUpdates != null) {
-                    val now = remember(updates) { System.currentTimeMillis() / 1000 }
-                    NavRow(
-                        stringResource(R.string.you_strap_row_app_updates), UpdateCopy.summary(updates, installedVersion, now),
-                        onClick = onUpdates, below = true, divider = hasFirmware, icon = AppIcons.ArrowCircleUp,
-                        selected = selected == PageRowKeys.UPDATES,
-                    )
-                }
                 NavRow(
                     stringResource(R.string.you_strap_row_zepp),
                     stringResource(if (zeppSignedIn) R.string.you_strap_signed_in else R.string.you_strap_not_signed_in),
-                    onClick = onZeppAccount, below = true, divider = hasFirmware || (updates != null && onUpdates != null),
+                    onClick = onZeppAccount, below = true, divider = hasFirmware,
                     icon = AppIcons.Key, selected = selected == PageRowKeys.ZEPP_ACCOUNT,
                 )
             }
@@ -717,9 +683,9 @@ private fun PairPanel(vm: DeviceViewModel, scan: ScanUiState, onRequestBluetooth
             confirmLabel = stringResource(R.string.you_pair_confirm),
             requireKey = true,
             onDismiss = { signIn = false },
-            onConfirm = { listing, strap ->
+            onConfirm = { _, strap ->
                 signIn = false
-                onRequestBluetooth { vm.signInAndPair(listing, strap) }
+                onRequestBluetooth { vm.signInAndPair(strap) }
             },
         )
     }

@@ -6,10 +6,10 @@ import org.openstrap.app.data.settings.SettingsKeys
 /**
  * The settings a backup carries, as settings.json beside the CSV files: what the user chose about themselves and the
  * app. Left out on purpose: the strap's address and auth key, the Zepp sign-in, the companion association, the strap's
- * battery and sync cursors (a restored cursor would skip history), call and notification buzzing and Health Connect
- * auto sync (each needs a permission granted on this phone), the experimental strap sessions, the backup folder itself
+ * battery and sync cursors (a restored cursor would skip history), Health Connect auto sync (which needs a permission
+ * granted on this phone), the experimental strap sessions, the backup folder itself
  * (its permission belongs to one phone), and what the app keeps for itself, such as the weeks a recap or goal moment
- * last showed and the update checks. Keys are [SettingsKeys], as [org.openstrap.app.data.settings.SettingsStore]
+ * last showed. Keys are [SettingsKeys], as [org.openstrap.app.data.settings.SettingsStore]
  * stores them.
  */
 object SettingsBackup {
@@ -52,15 +52,6 @@ object SettingsBackup {
             ASK_END_MOST_MINUTES to Type.INT,
             ASK_END_GAMES_MINUTES to Type.INT,
             ASK_END_MIND_BODY_MINUTES to Type.INT,
-            BUZZ_PATTERN to Type.STRING,
-            CALL_BUZZ to Type.STRING,
-            CALL_BUZZ_LENGTH to Type.STRING,
-            UPDATE_AUTO to Type.BOOLEAN,
-            ROUTE_ROADS to Type.BOOLEAN,
-            QUIET_HOURS to Type.BOOLEAN,
-            QUIET_FROM_MINUTES to Type.INT,
-            QUIET_TO_MINUTES to Type.INT,
-            QUIET_CALLS to Type.BOOLEAN,
         )
     }
 
