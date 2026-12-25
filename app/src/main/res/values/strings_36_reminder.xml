@@ -1,0 +1,12 @@
+<resources>
+    <string name="s36_charge_title">Charge your strap</string>
+    <string name="s36_sleep_alert">Your strap may run low overnight.</string>
+    <string name="s36_workout_alert">Your strap may run low during your planned workout.</string>
+    <string name="s36_reminder_note">Set a time to check the battery about an hour before bed or your next workout. Only low battery triggers a reminder. Turning off history clears both times.</string>
+    <string name="s36_notify_off">Allow notifications in Android settings to receive reminders.</string>
+    <string name="s36_not_set">Not set</string>
+    <string name="s36_bedtime">Daily bedtime</string>
+    <string name="s36_bed_off">Remove bedtime reminder</string>
+    <string name="s36_training_time">Next workout</string>
+    <string name="s36_training_off">Remove workout reminder</string>
+</resources>

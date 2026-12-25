@@ -57,7 +57,7 @@ class ForgetDeviceTest {
         val strap = setOf(
             "device_address", "device_auth_key", "device_name",
             "companion_association_id", "companion_declined", "held_disconnected",
-            "battery_log", "strap_battery", "strap_charging", "strap_last_sync_done", "strap_sync_failing_since",
+            "charge_plans", "battery_log", "strap_battery", "strap_charging", "strap_last_sync_done", "strap_sync_failing_since",
             "zepp_app_token", "zepp_user_id", "zepp_api_base", "zepp_china", "zepp_login_token", "zepp_app_token_at", "zepp_app_ttl",
             "last_sync_gdsp_1", "last_sync_gdsp_16",
         )
@@ -73,7 +73,10 @@ class ForgetDeviceTest {
         settings.setBatteryHistory(true)
         settings.recordBattery(reading)
         assertEquals(listOf(reading), settings.batteryHistory.first()?.points)
+        settings.updateChargePlan { it.copy(bedtime = 1200) }
+        assertEquals(1200, settings.chargePlan.first().bedtime)
         settings.setBatteryHistory(false)
+        assertEquals(null, settings.chargePlan.first().bedtime)
         settings.recordBattery(reading)
         assertEquals(null, settings.batteryHistory.first())
         settings.setBatteryHistory(true)

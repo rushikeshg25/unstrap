@@ -1,0 +1,12 @@
+<resources>
+    <string name="s36_charge_title">请为手环充电</string>
+    <string name="s36_sleep_alert">夜间手环电量可能不足。</string>
+    <string name="s36_workout_alert">手环电量可能不足以完成计划的运动。</string>
+    <string name="s36_reminder_note">设置时间后，将在睡前或下次运动前约一小时检查电量。仅在电量不足时提醒。关闭历史记录会清除两个时间。</string>
+    <string name="s36_notify_off">请在安卓设置中允许通知以接收提醒。</string>
+    <string name="s36_not_set">未设置</string>
+    <string name="s36_bedtime">每日就寝时间</string>
+    <string name="s36_bed_off">取消睡前提醒</string>
+    <string name="s36_training_time">下次运动</string>
+    <string name="s36_training_off">取消运动提醒</string>
+</resources>
