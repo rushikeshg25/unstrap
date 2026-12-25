@@ -62,6 +62,25 @@ class RouteMapPageTest {
         }
     }
 
+    @Test fun changingCameraStateKeepsGeometryUntilRouteOrStyleChanges() {
+        val style = androidx.compose.runtime.mutableStateOf<String?>(null)
+        val route = androidx.compose.runtime.mutableStateOf(1)
+        val camera = androidx.compose.runtime.mutableStateOf(0)
+        val calls = mutableListOf<String>()
+        show {
+            val frame = camera.value
+            val line = listOf(listOf(Route.Point(start, 0.0, 0.0, 5f)) to route.value)
+            RouteGeometry(style.value, line) { calls += "$it-$frame" }
+        }
+        rules.compose.runOnIdle { style.value = "dark" }
+        rules.compose.runOnIdle { camera.value++ }
+        rules.compose.runOnIdle { route.value++ }
+        rules.compose.runOnIdle { style.value = "blank" }
+        rules.compose.runOnIdle {
+            org.junit.Assert.assertEquals(listOf("dark-0", "dark-1", "blank-1"), calls)
+        }
+    }
+
     private fun page() = show { RouteMapPage(summary(), model, PaddingValues()) }
 
     @Test fun `the route card's map opens the page for its workout`() {

@@ -1,12 +1,20 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.openstrap.app.data.Route
+
+/** Send the line once per style and route. A change to the camera or position marker needs no new line. */
+@Composable
+internal fun <S : Any> RouteGeometry(style: S?, stretches: List<Pair<List<Route.Point>, Int>>, upload: (S) -> Unit) {
+    SideEffect(style, stretches) { style?.let(upload) }
+}
 
 /**
  * What the route map page keeps: which workout's map is open ([openFor], its start), Route only and the picked
