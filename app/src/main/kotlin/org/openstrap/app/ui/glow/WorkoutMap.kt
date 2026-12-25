@@ -156,9 +156,12 @@ fun WorkoutMap(
     val all = remember(stretches) { stretches.flatMap { it.first } }
     val last = here ?: stretches.lastOrNull()?.first?.lastOrNull()
     // A new style has empty sources. Camera, highlight and marker changes leave the route in place.
-    RouteGeometry(style, stretches) { s ->
-        s.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson(stretches))
-        s.getSourceAs<GeoJsonSource>(START)?.setGeoJson(point(all.firstOrNull()?.takeIf { all.size >= 2 }))
+    val geometry = remember(stretches) {
+        RouteGeometry(geoJson(stretches), point(all.firstOrNull()?.takeIf { all.size >= 2 }))
+    }
+    RouteGeometryEffect(style, geometry) { s, route ->
+        s.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(route.line)
+        s.getSourceAs<GeoJsonSource>(START)?.setGeoJson(route.start)
     }
     LaunchedEffect(style, last) {
         style?.getSourceAs<GeoJsonSource>(HERE)?.setGeoJson(point(last))

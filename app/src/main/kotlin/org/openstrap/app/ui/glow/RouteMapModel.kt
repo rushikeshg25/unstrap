@@ -8,12 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.openstrap.app.data.Route
 
-/** Send the line once per style and route. A change to the camera or position marker needs no new line. */
+/** Encoded once per route, including the first point marker. Both strings are immutable. */
+internal data class RouteGeometry(val line: String, val start: String)
+
 @Composable
-internal fun <S : Any> RouteGeometry(style: S?, stretches: List<Pair<List<Route.Point>, Int>>, upload: (S) -> Unit) {
-    SideEffect(style, stretches) { style?.let(upload) }
+internal fun <S : Any> RouteGeometryEffect(style: S?, geometry: RouteGeometry, upload: (S, RouteGeometry) -> Unit) {
+    SideEffect(style, geometry) { if (style != null) upload(style, geometry) }
 }
 
 /**

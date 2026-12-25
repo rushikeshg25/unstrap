@@ -69,15 +69,15 @@ class RouteMapPageTest {
         val calls = mutableListOf<String>()
         show {
             val frame = camera.value
-            val line = listOf(listOf(Route.Point(start, 0.0, 0.0, 5f)) to route.value)
-            RouteGeometry(style.value, line) { calls += "$it-$frame" }
+            val line = RouteGeometry("line-${route.value}", "start")
+            RouteGeometryEffect(style.value, line) { key, geometry -> calls += "$key-$frame-${geometry.line}" }
         }
         rules.compose.runOnIdle { style.value = "dark" }
         rules.compose.runOnIdle { camera.value++ }
         rules.compose.runOnIdle { route.value++ }
         rules.compose.runOnIdle { style.value = "blank" }
         rules.compose.runOnIdle {
-            org.junit.Assert.assertEquals(listOf("dark-0", "dark-1", "blank-1"), calls)
+            org.junit.Assert.assertEquals(listOf("dark-0-line-1", "dark-1-line-2", "blank-1-line-2"), calls)
         }
     }
 
