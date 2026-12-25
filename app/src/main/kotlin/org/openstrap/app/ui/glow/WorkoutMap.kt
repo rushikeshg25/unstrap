@@ -153,14 +153,21 @@ fun WorkoutMap(
     LaunchedEffect(style, highlight) {
         style?.getSourceAs<GeoJsonSource>(HIGHLIGHT_SRC)?.setGeoJson(highlightGeoJson(highlight))
     }
-    LaunchedEffect(style, stretches, here, follow, highlight, fitPadding, mapSize) {
-        val s = style ?: return@LaunchedEffect
-        s.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson(stretches))
-        val last = here ?: stretches.lastOrNull()?.first?.lastOrNull()
-        s.getSourceAs<GeoJsonSource>(HERE)?.setGeoJson(point(last))
-        val all = stretches.flatMap { it.first }
-        s.getSourceAs<GeoJsonSource>(START)?.setGeoJson(point(all.firstOrNull()?.takeIf { all.size >= 2 }))
-        if (!follow) return@LaunchedEffect
+    val all = remember(stretches) { stretches.flatMap { it.first } }
+    val last = here ?: stretches.lastOrNull()?.first?.lastOrNull()
+    // A new style has empty sources. Camera, highlight and marker changes leave the route in place.
+    val geometry = remember(stretches) {
+        RouteGeometry(geoJson(stretches), point(all.firstOrNull()?.takeIf { all.size >= 2 }))
+    }
+    RouteGeometryEffect(style, geometry) { s, route ->
+        s.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(route.line)
+        s.getSourceAs<GeoJsonSource>(START)?.setGeoJson(route.start)
+    }
+    LaunchedEffect(style, last) {
+        style?.getSourceAs<GeoJsonSource>(HERE)?.setGeoJson(point(last))
+    }
+    LaunchedEffect(style, all, last, follow, highlight, fitPadding, mapSize, density) {
+        if (style == null || !follow) return@LaunchedEffect
         val fit = if (highlight.size >= 2) highlight else all
         // Nothing to fit into until the map has a size, and padding that leaves no room would throw the camera off.
         if (mapSize.width <= 0 || mapSize.height <= 0) return@LaunchedEffect

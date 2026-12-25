@@ -1,12 +1,21 @@
 package org.openstrap.app.ui.glow
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+
+/** Encoded once per route, including the first point marker. Both strings are immutable. */
+internal data class RouteGeometry(val line: String, val start: String)
+
+@Composable
+internal fun <S : Any> RouteGeometryEffect(style: S?, geometry: RouteGeometry, upload: (S, RouteGeometry) -> Unit) {
+    SideEffect(style, geometry) { if (style != null) upload(style, geometry) }
+}
 
 /**
  * What the route map page keeps: which workout's map is open ([openFor], its start), Route only and the picked
