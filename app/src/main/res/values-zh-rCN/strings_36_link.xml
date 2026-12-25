@@ -1,0 +1,11 @@
+<resources>
+    <string name="s36_link">连接详情</string>
+    <string name="s36_sync">上次完整同步</string>
+    <string name="s36_since">首次连接</string>
+    <string name="s36_losses">断开次数</string>
+    <string name="s36_last_gap">上次重连耗时</string>
+    <string name="s36_avg_gap">平均重连耗时</string>
+    <string name="s36_no_data">暂无数据</string>
+    <string name="s36_await_link">正在等待重新连接。</string>
+    <string name="s36_link_note">统计本次使用应用首次连接后的所有断开次数，包括手动断开。重连耗时仅计算已完成的重连。应用重启后仍保留上次完整同步时间。</string>
+</resources>

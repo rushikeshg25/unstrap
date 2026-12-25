@@ -79,6 +79,18 @@ class DeviceViewModel(
     fun saveProfile(p: org.openstrap.app.data.settings.UserProfile) = viewModelScope.launch { settings.saveProfile(p) }
 
     val connection: StateFlow<ConnectionState> get() = strap.connection
+    private val _links = MutableStateFlow(org.openstrap.app.device.LinkStats())
+    val links = _links.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            strap.connection.collect { state ->
+                val elapsed = android.os.SystemClock.elapsedRealtime() / MILLIS_PER_SEC
+                _links.update { it.next(state, elapsed, java.time.Clock.systemUTC().instant().epochSecond) }
+            }
+        }
+    }
+
     val sync: StateFlow<SyncState> get() = strap.sync
     val syncRecord: StateFlow<SyncRecord> get() = strap.syncRecord
     val info: StateFlow<StrapInfo?> get() = strap.info
@@ -334,6 +346,7 @@ class DeviceViewModel(
 
     companion object {
         private const val SCAN_WINDOW_MS = 30_000L
+        private const val MILLIS_PER_SEC = 1_000L
         const val DEFAULT_NAME = "Amazfit Helio Strap"
         private val MAC = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
