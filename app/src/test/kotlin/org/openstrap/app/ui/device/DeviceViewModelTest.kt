@@ -10,13 +10,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,6 +47,7 @@ import org.robolectric.annotation.Config
 import java.io.OutputStream
 import java.lang.reflect.Proxy
 import java.util.Collections
+import java.util.UUID
 import java.util.zip.ZipException
 
 /** The Strap page drives the strap and the settings through its view model only, and backup through the repository (audit A2, A3). */
@@ -84,6 +85,28 @@ class DeviceViewModelTest {
     @After fun tearDown() {
         endMain(vm.viewModelScope.coroutineContext[Job], scope.coroutineContext[Job])
         db.close()
+    }
+
+    @Test fun `only the requesting sheet can use a permission answer and only while resumed`() {
+        val sheet = UUID.randomUUID()
+        vm.resumePairing(sheet)
+        vm.pausePairing(sheet)
+        vm.scanGranted(sheet)
+        assertEquals(0, devices.subscriptionCount.value)
+        vm.resumePairing(sheet)
+        assertEquals(1, devices.subscriptionCount.value)
+        vm.pausePairing(sheet)
+        assertEquals(0, devices.subscriptionCount.value)
+        vm.resumePairing(sheet)
+        assertEquals(0, devices.subscriptionCount.value)
+        vm.pausePairing(sheet)
+        vm.scanGranted(sheet)
+        val another = UUID.randomUUID()
+        vm.resumePairing(another)
+        assertEquals(0, devices.subscriptionCount.value)
+        vm.scanGranted(another)
+        assertEquals(1, devices.subscriptionCount.value)
+        vm.pausePairing(another)
     }
 
     @Test fun `discovery expires even with results and keeps them available for pairing`() {

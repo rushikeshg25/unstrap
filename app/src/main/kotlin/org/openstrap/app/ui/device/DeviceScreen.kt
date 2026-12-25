@@ -760,10 +760,13 @@ private fun ManualPairSheet(
     // Android 11 only reports BLE scan results while Location is on. Read again on resume, after the settings page.
     val context = LocalContext.current
     var locationOff by remember { mutableStateOf(false) }
-    LifecycleResumeEffect(Unit) {
+    // The permission result survives a rotation, but only this sheet may use it.
+    val sheet = rememberSaveable { java.util.UUID.randomUUID() }
+    LifecycleResumeEffect(vm, sheet) {
+        vm.resumePairing(sheet)
         locationOff = BlePermissions.scanNeedsLocationOn &&
             context.getSystemService(LocationManager::class.java)?.isLocationEnabled == false
-        onPauseOrDispose { vm.stopScan() }
+        onPauseOrDispose { vm.pausePairing(sheet) }
     }
     var showKey by rememberSaveable { mutableStateOf(false) }
 
@@ -790,7 +793,7 @@ private fun ManualPairSheet(
             HaloProgress(null)
         } else {
             HaloButton(
-                stringResource(R.string.you_pair_scan), { onRequestBluetooth { vm.startScan() } }, Modifier.fillMaxWidth(),
+                stringResource(R.string.you_pair_scan), { onRequestBluetooth { vm.scanGranted(sheet) } }, Modifier.fillMaxWidth(),
                 icon = AppIcons.Bluetooth, size = HaloButtonSize.Card,
             )
         }

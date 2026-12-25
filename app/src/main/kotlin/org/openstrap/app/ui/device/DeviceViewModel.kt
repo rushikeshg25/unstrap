@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
 import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
@@ -38,6 +38,7 @@ import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.zepp.BoundDevice
+import java.util.UUID
 
 data class ScanUiState(
     val scanning: Boolean = false,
@@ -100,6 +101,25 @@ class DeviceViewModel(
     fun clearMessage() { _message.value = null }
 
     private var scanJob: Job? = null
+    private var pairingSheet: UUID? = null
+    private var pendingScan: UUID? = null
+
+    // A permission answer can precede onResume, or arrive after the requesting sheet was closed.
+    fun scanGranted(sheet: UUID) {
+        if (pairingSheet == sheet) startScan() else pendingScan = sheet
+    }
+
+    fun resumePairing(sheet: UUID) {
+        pairingSheet = sheet
+        if (pendingScan == sheet) startScan()
+        pendingScan = null
+    }
+
+    fun pausePairing(sheet: UUID) {
+        if (pairingSheet != sheet) return
+        pairingSheet = null
+        stopScan()
+    }
 
     fun startScan() {
         scanJob?.cancel()
