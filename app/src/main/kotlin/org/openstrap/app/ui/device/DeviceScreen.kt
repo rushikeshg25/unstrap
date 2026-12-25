@@ -315,6 +315,10 @@ fun DeviceScreen(
             }
         }
         item {
+            val links by vm.links.collectAsStateWithLifecycle()
+            ConnectionDiagnostics(links, record.lastSuccess)
+        }
+        item {
             PageGroup(footnote = stringResource(R.string.you_strap_forget_note)) {
                 if (connected) {
                     ActionRow(

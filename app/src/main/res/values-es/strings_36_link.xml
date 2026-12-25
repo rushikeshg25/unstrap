@@ -1,0 +1,11 @@
+<resources>
+    <string name="s36_link">Detalles de conexión</string>
+    <string name="s36_sync">Última sincronización</string>
+    <string name="s36_since">Primera conexión</string>
+    <string name="s36_losses">Desconexiones</string>
+    <string name="s36_last_gap">Última reconexión</string>
+    <string name="s36_avg_gap">Tiempo medio</string>
+    <string name="s36_no_data">Sin datos</string>
+    <string name="s36_await_link">Esperando la conexión.</string>
+    <string name="s36_link_note">Incluye desconexiones manuales desde la primera conexión de esta sesión. Solo se cuentan intervalos completos. Se conserva la última sincronización completa.</string>
+</resources>

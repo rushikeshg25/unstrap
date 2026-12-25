@@ -1,0 +1,11 @@
+<resources>
+    <string name="s36_link">Connection details</string>
+    <string name="s36_sync">Last full sync</string>
+    <string name="s36_since">First connection</string>
+    <string name="s36_losses">Disconnects</string>
+    <string name="s36_last_gap">Last reconnect</string>
+    <string name="s36_avg_gap">Average reconnect</string>
+    <string name="s36_no_data">No data</string>
+    <string name="s36_await_link">Waiting for a new connection.</string>
+    <string name="s36_link_note">Counts include manual disconnects since the first connection in this app session. Reconnect times include only completed gaps. Last full sync survives restarts.</string>
+</resources>
