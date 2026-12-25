@@ -249,8 +249,16 @@ class WidgetUpdater(
      * Exact while the app may set exact alarms (Android 11 always, later with "Alarms and reminders"), otherwise inside [ALARM_WINDOW_MS].
      * Never `USE_EXACT_ALARM`: that's for clocks and calendars (spec 7).
      */
+    private val scheduled = WidgetAlarms()
+
+    internal fun delivered(action: String) = scheduled.delivered(action)
+
     private fun setAlarm(action: String, atMs: Long, wake: Boolean = true) {
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
+        scheduled.change(action, atMs, wake) { arm(alarms, action, atMs, wake) }
+    }
+
+    private fun arm(alarms: AlarmManager, action: String, atMs: Long, wake: Boolean) {
         val pending = pendingIntent(action)
         if (!wake) {
             alarms.setWindow(AlarmManager.RTC, atMs, ALARM_WINDOW_MS, pending)
@@ -268,7 +276,8 @@ class WidgetUpdater(
     }
 
     private fun cancel(action: String) {
-        app.getSystemService(AlarmManager::class.java)?.cancel(pendingIntent(action))
+        val alarms = app.getSystemService(AlarmManager::class.java) ?: return
+        scheduled.change(action, null, false) { alarms.cancel(pendingIntent(action)) }
     }
 
     private fun pendingIntent(action: String): PendingIntent = PendingIntent.getBroadcast(
@@ -326,6 +335,7 @@ class WidgetAlarmReceiver : BroadcastReceiver() {
             else -> return
         }
         val app = context.applicationContext as OpenStrapApp
+        intent.action?.let { app.container.widgets.delivered(it) }
         val done = goAsync()
         launchForBroadcast(app.container.appScope, "widgets: alarm ${intent.action}", done::finish) {
             app.container.widgets.update(kinds)
