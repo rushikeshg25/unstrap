@@ -88,7 +88,7 @@ internal object ChargeReminders {
 
 class ChargeReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = (context.applicationContext as OpenStrapApp).container
+        val app = (context.applicationContext as? OpenStrapApp)?.container ?: return
         val pending = goAsync()
         app.appScope.launch {
             try {
