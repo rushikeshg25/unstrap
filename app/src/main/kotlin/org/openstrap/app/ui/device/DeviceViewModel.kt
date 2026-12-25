@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
 import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
@@ -37,6 +38,7 @@ import org.openstrap.app.health.HealthConnectExporter
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.presentation.Units
 import org.openstrap.app.zepp.BoundDevice
+import java.util.UUID
 
 data class ScanUiState(
     val scanning: Boolean = false,
@@ -99,14 +101,37 @@ class DeviceViewModel(
     fun clearMessage() { _message.value = null }
 
     private var scanJob: Job? = null
+    private var pairingSheet: UUID? = null
+    private var pendingScan: UUID? = null
+
+    // A permission answer can precede onResume, or arrive after the requesting sheet was closed.
+    fun scanGranted(sheet: UUID) {
+        if (pairingSheet == sheet) startScan() else pendingScan = sheet
+    }
+
+    fun resumePairing(sheet: UUID) {
+        pairingSheet = sheet
+        if (pendingScan == sheet) startScan()
+        pendingScan = null
+    }
+
+    fun pausePairing(sheet: UUID) {
+        if (pairingSheet != sheet) return
+        pairingSheet = null
+        stopScan()
+    }
 
     fun startScan() {
         scanJob?.cancel()
         _scan.value = ScanUiState(scanning = true)
         scanJob = viewModelScope.launch {
-            scanStraps()
-                .catch { e -> _scan.update { it.copy(scanning = false, error = e.message) } }
-                .collect { d -> _scan.update { s -> s.copy(found = (s.found.filter { it.address != d.address } + d).sortedByDescending { it.rssi }) } }
+            // The low-latency discovery scan is only for manual pairing. Keep results selectable after it stops.
+            withTimeoutOrNull(SCAN_WINDOW_MS) {
+                scanStraps()
+                    .catch { e -> _scan.update { it.copy(error = e.message) } }
+                    .collect { d -> _scan.update { s -> s.copy(found = (s.found.filter { it.address != d.address } + d).sortedByDescending { it.rssi }) } }
+            }
+            _scan.update { it.copy(scanning = false) }
         }
     }
 
@@ -308,6 +333,7 @@ class DeviceViewModel(
     }
 
     companion object {
+        private const val SCAN_WINDOW_MS = 30_000L
         const val DEFAULT_NAME = "Amazfit Helio Strap"
         private val MAC = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
