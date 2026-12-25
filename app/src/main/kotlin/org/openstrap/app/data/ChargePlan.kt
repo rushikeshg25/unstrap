@@ -14,7 +14,7 @@ internal data class ChargePlan(
             val last = ChargeForecast.latestReading(history, now)?.takeIf { now in due until target } ?: return false
             val forecast = ChargeForecast.estimate(history, now)
             val protectedUntil = target + if (sleep) NIGHT else SESSION
-            return last.level <= ChargeForecast.RESERVE || (forecast != null && forecast.chargeAt <= protectedUntil)
+            return last.level <= ChargeForecast.RESERVE || (forecast != null && forecast.reserveAt <= protectedUntil)
         }
     }
 
