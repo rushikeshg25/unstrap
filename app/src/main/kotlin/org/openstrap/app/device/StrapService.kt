@@ -433,13 +433,17 @@ class StrapService : LifecycleService() {
         return Figures(NotificationCopy.recovery(r), r.charge.latest?.let(::chargeShown), sport, syncedAt, moment)
     }
 
-    /**
-     * Whether this phone shows the workout as a Live Update. A colorized notification with custom views can't be one, so
-     * the black card shows only where the chip wouldn't show anyway: before Android 16's Live Updates, when they're
-     * turned off for the app or the platform cannot provide them.
-     */
+    /** App-level permission. Android also checks the finished notification before promoting it. */
     internal fun liveUpdatesShown(): Boolean = Build.VERSION.SDK_INT >= 36 &&
         runCatching { getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
+
+    internal fun workoutNotification(
+        r: WorkoutState.Recording, bpm: Int?, connected: Boolean, confirming: Boolean, session: WorkoutSession,
+    ): Notification = when {
+        r.endPrompt != null -> stoppedNotification(r, r.endPrompt)
+        r.strength && !r.paused -> strengthNotification(r, bpm, connected, confirming, session.heartZones.value)
+        else -> progressNotification(r, bpm, connected, confirming, session)
+    }
 
     /**
      * The workout notification. Where it shows as a Live Update (Android 16+), it's promoted: a chip by the
@@ -448,10 +452,10 @@ class StrapService : LifecycleService() {
      * time or kcal target fills the bar toward the goal instead. Everywhere else it's the black card of [WorkoutNotification],
      * custom views a Live Update can't have. Both say the same: [NotificationCopy.card].
      */
-    private fun workoutNotification(r: WorkoutState.Recording, bpm: Int?, connected: Boolean, confirming: Boolean, session: WorkoutSession): Notification {
-        r.endPrompt?.let { return stoppedNotification(r, it) }
+    private fun progressNotification(
+        r: WorkoutState.Recording, bpm: Int?, connected: Boolean, confirming: Boolean, session: WorkoutSession,
+    ): Notification {
         val zones = session.heartZones.value
-        if (r.strength && !r.paused) return strengthNotification(r, bpm, connected, confirming, zones)
         val w = r.workout
         val now = System.currentTimeMillis()
         val active = WorkoutRecorder.activeSeconds(w, now / 1000)
@@ -462,7 +466,8 @@ class StrapService : LifecycleService() {
             w.distanceFromSteps, target, session.zoneSeconds.value.toList(), confirming, session.kcal.value?.active,
         )
         val actions = WorkoutNotification.actions(r.paused, confirming, intent = ::service)
-        if (!liveUpdatesShown()) return WorkoutNotification.build(this, card, actions, openApp()).unsaved(r).build()
+        fun customCard() = WorkoutNotification.build(this, card, actions, openApp()).unsaved(r).build()
+        if (!liveUpdatesShown()) return customCard()
         val color = when {
             r.paused || !connected -> WorkoutColors.PAUSED_GREY
             zone != null -> WorkoutColors.zone(zone)
@@ -514,7 +519,20 @@ class StrapService : LifecycleService() {
             .setUsesChronometer(!r.paused)
             .setWhen(if (r.paused) now else now - active * 1000)
         actions.forEach(b::addAction)
-        return b.build()
+        return b.buildLiveUpdate() ?: customCard()
+    }
+
+    // The first Android 16 release required colorization. Later releases reject it.
+    // Let the phone check both formats before posting a single notification.
+    private fun NotificationCompat.Builder.buildLiveUpdate(): Notification? {
+        val live = build()
+        return when {
+            NotificationCompat.hasPromotableCharacteristics(live) -> live
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.BAKLAVA ->
+                setColorized(true).setColor(WorkoutNotification.CARD_DARK).build()
+                    .takeIf(NotificationCompat::hasPromotableCharacteristics)
+            else -> null
+        }
     }
 
     /** In the header: the database refused the last save, so a process death now would lose some of the workout. */

@@ -62,6 +62,7 @@ Bluetooth sync and route previews work offline after pairing. The app contacts Z
 
 ## Good to know
 
+- **Samsung workout Live Updates.** On Android 16 or later, start a run or an indoor cardio workout and tap the notification to return to the live screen. If the timer is missing, check **Settings → Lock screen and AOD → Now bar → Live notifications** for Unstrap Personal. [One UI controls which apps appear there](https://www.samsung.com/uk/support/mobile-devices/how-to-use-the-now-bar-on-the-lock-screen-of-your-samsung-galaxy-device/). If Android disables Live Updates or rejects both formats, the workout keeps its black notification card.
 - **The first pairing still needs Zepp.** The strap only accepts a first pairing Zepp's server has signed. After that, everything is local.
 - **Scores won't match Zepp's.** unstrap uses its own model, written out in plain words in [calculations.md](docs/algorithms/calculations.md), with the research behind it in [evidence-review.md](docs/algorithms/evidence-review.md). Recovery needs about a week of nights before it shows a score, and settles over four weeks.
 - **Android only.**

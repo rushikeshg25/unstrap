@@ -1,6 +1,9 @@
 package org.openstrap.app.device
 
+import android.app.Notification
 import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -31,6 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.MainActivity
 import org.openstrap.app.data.Activity
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.db.ActivityMinute
@@ -56,9 +60,11 @@ import org.openstrap.protocol.services.Setting
 import org.openstrap.protocol.services.SettingsGroup
 import org.openstrap.protocol.services.SportSession
 import org.openstrap.protocol.services.StepTotals
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowBuild
 import java.io.IOException
 import java.time.Duration
 import java.util.Collections
@@ -1070,6 +1076,50 @@ class WorkoutSessionTest {
 
     private fun grantBluetooth() =
         shadowOf(context as android.app.Application).grantPermissions(android.Manifest.permission.BLUETOOTH_CONNECT)
+
+    @Test
+    @Config(sdk = [36, 37], shadows = [WorkoutLiveUpdatesTest.PromotionManager::class])
+    fun samsungLiveWorkoutQualifiesForPromotionAndOpensTheActiveWorkout() {
+        ShadowBuild.setManufacturer("samsung")
+        WorkoutLiveUpdatesTest.PromotionManager.allowed = true
+        val service = Robolectric.buildService(StrapService::class.java).get()
+        val session = session()
+        val now = System.currentTimeMillis() / 1000
+        for (sport in listOf(SportTypes.OUTDOOR_RUN, SportTypes.INDOOR_CYCLING)) {
+            val workout = AppWorkout(now - 150, null, sport).withPause(now - 140, now - 110)
+            val recording = WorkoutState.Recording(workout, maxHeartRate = 190)
+            val n = service.workoutNotification(recording, bpm = 146, connected = true, confirming = false, session = session)
+            assertTrue(NotificationCompat.isRequestPromotedOngoing(n))
+            assertTrue(n.hasPromotableCharacteristics())
+            assertEquals(Notification.ProgressStyle::class.java.name, n.extras.getString(Notification.EXTRA_TEMPLATE))
+            assertTrue(n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+            // The timer excludes the 30 seconds spent paused.
+            assertEquals(now - 120, n.`when` / 1000)
+            val tap = shadowOf(n.contentIntent).savedIntent
+            assertEquals(MainActivity::class.java.name, tap.component?.className)
+            assertTrue(tap.getBooleanExtra(MainActivity.EXTRA_SHOW_WORKOUT, false))
+            assertTrue(tap.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
+
+            val paused = recording.copy(workout = workout.copy(pausedAt = now))
+            val stoppedClock = service.workoutNotification(paused, 146, true, false, session)
+            assertTrue(stoppedClock.hasPromotableCharacteristics())
+            assertFalse(stoppedClock.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+            assertFalse(NotificationCompat.getShortCriticalText(stoppedClock).isNullOrBlank())
+        }
+    }
+
+    @Test
+    @Config(sdk = [35, 36], shadows = [WorkoutLiveUpdatesTest.PromotionManager::class])
+    fun samsungKeepsTheCustomWorkoutCardWhenLiveUpdatesAreUnavailable() {
+        ShadowBuild.setManufacturer("samsung")
+        WorkoutLiveUpdatesTest.PromotionManager.allowed = false
+        val service = Robolectric.buildService(StrapService::class.java).get()
+        val workout = AppWorkout(clock.now, null, SportTypes.OUTDOOR_RUN)
+        val n = service.workoutNotification(WorkoutState.Recording(workout, 190), 146, true, false, session())
+        assertFalse(NotificationCompat.isRequestPromotedOngoing(n))
+        assertEquals(Notification.DecoratedCustomViewStyle::class.java.name, n.extras.getString(Notification.EXTRA_TEMPLATE))
+        assertEquals(WorkoutNotification.CARD_DARK, n.color)
+    }
 
     @Test
     fun aServiceRefusedInTheBackgroundAsksToKeepRecordingAndStartsOnceTheAppIsInFront() {
