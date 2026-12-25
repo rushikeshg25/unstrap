@@ -8,6 +8,7 @@
     <string name="s36_drain">Gasto al entrenar</string>
     <plurals name="s36_points">
         <item quantity="one">%1$d punto</item>
+        <item quantity="many">%1$d puntos</item>
         <item quantity="other">%1$d puntos</item>
     </plurals>
     <string name="s36_charges">Sesiones de carga</string>
