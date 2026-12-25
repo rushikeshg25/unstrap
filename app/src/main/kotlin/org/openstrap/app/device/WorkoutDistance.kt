@@ -101,9 +101,10 @@ internal object WorkoutDistance {
             val (start, before) = totals[i - 1]
             val (end, after) = totals[i]
             val lo = maxOf(start, from)
-            if (end > to || end <= lo || after <= before) continue
-            val paused = pauses.sumOf { (minOf(it.last, end) - maxOf(it.first, lo)).coerceAtLeast(0) }
-            steps += (after - before) * (end - lo - paused).coerceAtLeast(0).toDouble() / (end - start)
+            val hi = minOf(end, to)
+            if (hi <= lo || after <= before) continue
+            val paused = pauses.sumOf { (minOf(it.last, hi) - maxOf(it.first, lo)).coerceAtLeast(0) }
+            steps += (after - before) * (hi - lo - paused).coerceAtLeast(0).toDouble() / (end - start)
         }
         return steps.roundToInt()
     }
