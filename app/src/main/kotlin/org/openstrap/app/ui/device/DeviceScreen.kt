@@ -762,7 +762,7 @@ private fun ManualPairSheet(
     var locationOff by remember { mutableStateOf(false) }
     // The permission result survives a rotation, but only this sheet may use it.
     val sheet = rememberSaveable { java.util.UUID.randomUUID() }
-    LifecycleResumeEffect(vm, sheet) {
+    LifecycleResumeEffect(sheet) {
         vm.resumePairing(sheet)
         locationOff = BlePermissions.scanNeedsLocationOn &&
             context.getSystemService(LocationManager::class.java)?.isLocationEnabled == false
