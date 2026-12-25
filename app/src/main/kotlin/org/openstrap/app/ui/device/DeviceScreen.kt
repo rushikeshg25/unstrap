@@ -267,7 +267,7 @@ fun DeviceScreen(
             HaloNote(stringResource(R.string.you_strap_away_note), variant = NoteVariant.Footnote)
         }
         item {
-            BatteryHistoryRow(vm.batteryHistory, vm::trackBattery)
+            BatteryHistoryRow(vm.batteryHistory, vm::trackBattery, vm.chargePlan, vm::changeChargePlan)
         }
         val connected = connection is ConnectionState.Connected
         // "As last read" only says something where a row has a value read from the strap.

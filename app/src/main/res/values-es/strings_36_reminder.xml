@@ -1,0 +1,12 @@
+<resources>
+    <string name="s36_charge_title">Carga la pulsera</string>
+    <string name="s36_sleep_alert">Puede que se agote la batería durante la noche.</string>
+    <string name="s36_workout_alert">La batería puede agotarse durante el entrenamiento previsto.</string>
+    <string name="s36_reminder_note">Elige una hora para comprobar la batería una hora antes de dormir o del próximo entrenamiento. Solo recibirás avisos de batería baja. Desactivar el historial borra ambos horarios.</string>
+    <string name="s36_notify_off">Activa las notificaciones en Android para recibir avisos.</string>
+    <string name="s36_not_set">Sin definir</string>
+    <string name="s36_bedtime">Hora de dormir</string>
+    <string name="s36_bed_off">Quitar aviso nocturno</string>
+    <string name="s36_training_time">Próximo entrenamiento</string>
+    <string name="s36_training_off">Quitar aviso de ejercicio</string>
+</resources>

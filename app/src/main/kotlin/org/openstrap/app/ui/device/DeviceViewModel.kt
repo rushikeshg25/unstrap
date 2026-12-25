@@ -93,6 +93,11 @@ class DeviceViewModel(
 
     fun setWearReminder(on: Boolean) = viewModelScope.launch { settings.setWearReminder(on) }
 
+    internal val chargePlan = settings.chargePlan
+    internal fun changeChargePlan(change: (org.openstrap.app.data.ChargePlan) -> org.openstrap.app.data.ChargePlan) {
+        viewModelScope.launch { settings.updateChargePlan(change) }
+    }
+
     internal val batteryHistory = settings.batteryHistory
     internal fun trackBattery(on: Boolean) {
         viewModelScope.launch { settings.setBatteryHistory(on) }

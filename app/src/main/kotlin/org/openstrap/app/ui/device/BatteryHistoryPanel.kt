@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.R
 import org.openstrap.app.data.BatteryHistory
 import org.openstrap.app.data.BatteryPoint
+import org.openstrap.app.data.ChargePlan
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.ui.glow.FactRow
 import org.openstrap.app.ui.glow.HaloNote
@@ -40,7 +41,10 @@ private const val HEIGHT = 108
 private const val FULL_LEVEL = 100f
 
 @Composable
-internal fun BatteryHistoryRow(history: Flow<BatteryHistory?>, onTrack: (Boolean) -> Unit) {
+internal fun BatteryHistoryRow(
+    history: Flow<BatteryHistory?>, onTrack: (Boolean) -> Unit,
+    plans: Flow<ChargePlan>, onPlan: ((ChargePlan) -> ChargePlan) -> Unit,
+) {
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.s36_battery)
     PageGroup {
@@ -53,6 +57,8 @@ internal fun BatteryHistoryRow(history: Flow<BatteryHistory?>, onTrack: (Boolean
         log?.let { saved ->
             BatteryForecast(saved)
             BatteryHistoryPanel(saved)
+            val plan by plans.collectAsStateWithLifecycle(ChargePlan())
+            ChargeControls(plan, onPlan)
         }
     }
 }

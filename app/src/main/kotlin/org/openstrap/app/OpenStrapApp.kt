@@ -87,6 +87,9 @@ class AppContainer(val app: Application) {
 
     init {
         appScope.recordBattery(settings, strap.connection, workout.state)
+        appScope.launch {
+            settings.chargePlan.collect { org.openstrap.app.device.ChargeReminders.schedule(app, it) }
+        }
         // The Recovery cache follows the data from here on.
         health.start(appScope, HealthRepository.recoveryInputs(database))
     }
