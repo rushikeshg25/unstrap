@@ -1,8 +1,11 @@
 package org.openstrap.app.device
 
+import android.Manifest
+import android.app.Application
 import android.app.Notification
 import android.content.Context
 import android.content.Intent
+import android.location.LocationManager
 import androidx.core.app.NotificationCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -138,6 +141,55 @@ class WorkoutSessionTest {
             }
             w
         }
+    }
+
+    private fun enableGps(): LocationManager {
+        shadowOf(context.applicationContext as Application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        return context.getSystemService(LocationManager::class.java).also {
+            shadowOf(it).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
+            shadowOf(it).setProviderEnabled("fused", false)
+        }
+    }
+
+    @Test
+    fun pauseReleasesGpsAndResumeRestartsIt() {
+        val manager = shadowOf(enableGps())
+        val s = session()
+        s.start(sportType = SportTypes.WALK, useGps = true)
+        assertTrue(s.recording().workout.useGps)
+        assertEquals(1, manager.getLocationRequests(LocationManager.GPS_PROVIDER).size)
+        // Only the listener itself lets us simulate a callback already queued when the workout paused.
+        val previous = manager.locationUpdateListeners.single()
+        clock.advance(Duration.ofSeconds(120))
+        s.pause()
+        assertTrue(s.recording { it.paused }.workout.useGps)
+        assertTrue(manager.getLocationRequests(LocationManager.GPS_PROVIDER).isEmpty())
+        clock.advance(Duration.ofSeconds(60))
+        s.resume()
+        s.recording { !it.paused }
+        assertEquals(1, manager.getLocationRequests(LocationManager.GPS_PROVIDER).size)
+        previous.onLocationChanged(android.location.Location(LocationManager.GPS_PROVIDER))
+        assertTrue(s.route.value.isEmpty())
+        assertEquals(GpsState.Searching, s.gps.value)
+        s.end()
+        s.state.await { it is WorkoutState.Ended }
+        assertTrue(manager.getLocationRequests(LocationManager.GPS_PROVIDER).isEmpty())
+    }
+
+    @Test
+    fun restoringAPausedWorkoutWaitsForResumeToRequestGps() {
+        val manager = shadowOf(enableGps())
+        val w = AppWorkout(clock.now - 120, null, SportTypes.WALK, pausedAt = clock.now - 5, useGps = true)
+        runBlocking { dao.upsertAppWorkout(w) }
+        val s = session()
+        s.restore()
+        assertTrue(s.recording { it.paused }.workout.useGps)
+        assertTrue(manager.getLocationRequests(LocationManager.GPS_PROVIDER).isEmpty())
+        s.resume()
+        s.recording { !it.paused }
+        assertEquals(1, manager.getLocationRequests(LocationManager.GPS_PROVIDER).size)
+        s.end()
+        s.state.await { it is WorkoutState.Ended }
     }
 
     @Test

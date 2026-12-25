@@ -35,15 +35,24 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     internal var source: String? = null
         private set
 
-    private val fallback = Runnable {
+    private val fallback = Runnable { switchProvider() }
+
+    @Synchronized
+    private fun switchProvider() {
         if (listening && source == FUSED && fixes == 0) {
-            Log.i(TAG, "gps: fused gave no location in ${FUSED_TIMEOUT_MS / 1000} s, using plain GPS")
-            runCatching { manager?.removeUpdates(listener) }
+            Log.i(TAG, "gps: fused gave no location in $FUSED_TIMEOUT_MS ms, using plain GPS")
+            removeListener()
             if (!request(GPS)) stop()
         }
     }
 
-    private val listener = LocationListener(::receive)
+    private var listener: LocationListener? = null
+
+    private fun removeListener() {
+        val previous = listener ?: return
+        listener = null
+        runCatching { manager?.removeUpdates(previous) }
+    }
 
     /** Mock fixes are dropped, as Zepp does before its engine (native 01 §2.3); the rest go to [onFix]. */
     internal fun receive(l: Location) {
@@ -57,17 +66,16 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
 
     /** False without permission or a GPS provider; the workout then measures distance from the strap's steps. */
     @SuppressLint("MissingPermission")
-    fun start(): Boolean {
-        if (listening) return true
-        if (!granted(context) || manager?.isProviderEnabled(LocationManager.GPS_PROVIDER) != true) return false
-        warmUp(manager)
+    @Synchronized
+    fun start(resuming: Boolean = false): Boolean {
+        if (listening || !granted(context) || manager?.isProviderEnabled(LocationManager.GPS_PROVIDER) != true) return listening
+        if (!resuming) warmUp(manager)
         mockFixes = 0
         fixes = 0
         val fused = runCatching { manager.isProviderEnabled(FUSED) }.getOrDefault(false) && request(FUSED)
-        if (!fused && !request(GPS)) return false
-        listening = true
+        listening = fused || request(GPS)
         if (fused) handler.postDelayed(fallback, FUSED_TIMEOUT_MS)
-        return true
+        return listening
     }
 
     /**
@@ -77,13 +85,22 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     @SuppressLint("MissingPermission")
     private fun request(provider: String): Boolean {
         val m = manager ?: return false
+        // A queued callback from before a pause must not add a fix to a resumed workout.
+        val next = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                synchronized(this@WorkoutLocation) {
+                    if (listener === this) receive(location)
+                }
+            }
+        }
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val request = LocationRequest.Builder(INTERVAL_MS).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
-                m.requestLocationUpdates(provider, request, context.mainExecutor, listener)
+                m.requestLocationUpdates(provider, request, context.mainExecutor, next)
             } else {
-                m.requestLocationUpdates(provider, INTERVAL_MS, 0f, listener, Looper.getMainLooper())
+                m.requestLocationUpdates(provider, INTERVAL_MS, 0f, next, Looper.getMainLooper())
             }
+            listener = next
             source = provider
         }.isSuccess
     }
@@ -100,10 +117,11 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         }
     }
 
+    @Synchronized
     fun stop() {
         handler.removeCallbacks(fallback)
         if (!listening) return
-        runCatching { manager?.removeUpdates(listener) }
+        removeListener()
         listening = false
         source = null
         if (mockFixes > 0) Log.i(TAG, "gps: dropped $mockFixes mock fixes")
