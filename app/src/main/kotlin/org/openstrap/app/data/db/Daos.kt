@@ -1013,6 +1013,17 @@ interface RangedReads {
     )
     suspend fun workoutHeartRatePage(from: Long, to: Long, afterStart: Long, afterTime: Long, limit: Int): List<WorkoutHeartRate>
 
+    /** Recalculate complete rows only after a profile change. */
+    @Query("SELECT * FROM app_workout WHERE `end` IS NOT NULL AND totalKcal IS NULL ORDER BY start")
+    suspend fun missingWorkoutCalories(): List<AppWorkout>
+
+    /** A minute is covered by any reading. Keep its last timestamp for an unfinished workout's cutoff. */
+    @Query(
+        "SELECT MAX(timestamp) FROM app_workout_hr WHERE workoutStart = :start " +
+            "GROUP BY timestamp - ((timestamp % 60 + 60) % 60)",
+    )
+    suspend fun coveredWorkoutMinutes(start: Long): List<Long>
+
     /** Only the synced gaps. The live calorie ticker already has its per-second readings in memory. */
     @Query("SELECT * FROM app_workout_hr WHERE workoutStart = :start AND fromHistory = 1 ORDER BY timestamp")
     suspend fun appWorkoutHistoryOnce(start: Long): List<AppWorkoutHeartRate>

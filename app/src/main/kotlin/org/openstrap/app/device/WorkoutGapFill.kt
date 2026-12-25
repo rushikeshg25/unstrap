@@ -40,12 +40,12 @@ class WorkoutGapFill(
      * caller holds [lock] and passes the row as stored now.
      */
     suspend fun fill(w: org.openstrap.app.data.db.AppWorkout): Int {
-        val hr = dao.appWorkoutHeartRateOnce(w.start)
+        val covered = dao.coveredWorkoutMinutes(w.start)
         // The whole recorded span, so a trim or an early end can be undone with its minutes filled. One still recording
         // only up to its last reading: the hours after the app was killed may be the night, and a workout left that
         // long is filled and ended by [LeftRecording] instead.
-        val end = w.end?.let { w.recordedEnd ?: it } ?: hr.maxOfOrNull { it.timestamp } ?: return 0
-        val missing = WorkoutRecorder.missingMinutes(w.start, end, w.pauseRanges, hr.map { it.timestamp })
+        val end = w.end?.let { w.recordedEnd ?: it } ?: covered.maxOrNull() ?: return 0
+        val missing = WorkoutRecorder.missingMinutes(w.start, end, w.pauseRanges, covered)
         if (missing.isEmpty()) return 0
         val rows = fromHistory(w.start, missing)
         if (rows.isEmpty()) return 0
