@@ -44,6 +44,10 @@ import org.openstrap.app.ui.theme.SportIcons
  */
 class MomentWidget : LoadingWidget<MomentWidget.Shown>(WidgetKind.Moment) {
     override fun shown(data: WidgetData, context: Context): Shown {
+        if (data.momentWidget == null && data.start?.state is org.openstrap.app.device.WorkoutState.Recording) {
+            data.moment?.getOrNull()?.let { context.widgets.scheduleMoment(it, now = data.now, zone = data.zone) }
+            return Shown(null, StartWidget.load(data))
+        }
         val model = load(data, context.widgets)
         // While a workout records, Moment shows Start's recording card, so the two never disagree (workout-rules.md,
         // section 7, rule 1).
@@ -61,11 +65,11 @@ class MomentWidget : LoadingWidget<MomentWidget.Shown>(WidgetKind.Moment) {
     @Composable
     override fun Content(data: Shown) {
         val recording = data.recording
-        if (recording?.model?.recording != null) StartContent(recording) else MomentContent(data.model)
+        if (recording?.model?.recording != null) StartContent(recording) else MomentContent(requireNotNull(data.model))
     }
 
     /** The moment, and the recording card in its place while a workout records. */
-    data class Shown(val model: MomentWidgetModel, val recording: StartWidget.Shown?)
+    data class Shown(val model: MomentWidgetModel?, val recording: StartWidget.Shown?)
 
     companion object {
         /**

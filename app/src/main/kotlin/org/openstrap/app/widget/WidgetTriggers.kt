@@ -122,7 +122,7 @@ internal fun CoroutineScope.watchWidgetTriggers(t: WidgetTriggers, changed: (Set
     // most every HEART_EVERY_MS: the timer
     // ticks on its own, the heart rate needs a redraw.
     launch {
-        t.workoutState.map { it is WorkoutState.Recording }.distinctUntilChanged()
+        t.workoutState.map { it is WorkoutState.Recording && !it.paused }.distinctUntilChanged()
             .collectLatest { recording ->
                 if (!recording) return@collectLatest
                 // Keep the delay inside this recording. Ending it cancels both the timer and the pending redraw.

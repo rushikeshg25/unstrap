@@ -79,6 +79,29 @@ class WidgetTriggersTest {
 
     @After fun tearDown() = scope.cancel()
 
+    @Test fun aPauseCancelsTheQueuedHeartRefreshUntilResumed() {
+        val heart = MutableStateFlow<Int?>(null)
+        val t = WidgetTriggers(goals, sides, snapshot, sync, steps, ended, workout, sleepEdits, profiles, clock, liveHeartRate = heart) { NOW }
+        scope.watchWidgetTriggers(t, { changed += it }, {})
+        workout.value = recording
+        scope.runCurrent()
+        heart.value = 120
+        scope.runCurrent()
+        heart.value = 121
+        workout.value = recording.copy(workout = recording.workout.copy(pausedAt = NOW))
+        scope.runCurrent()
+        changed.clear()
+        heart.value = 122
+        scope.advanceTimeBy(HEART_EVERY_MS * 2)
+        assertEquals(emptyList<Set<WidgetKind>>(), changed)
+        workout.value = recording
+        scope.runCurrent()
+        changed.clear()
+        heart.value = 123
+        scope.runCurrent()
+        assertEquals(listOf(both), changed)
+    }
+
     @Test fun `a burst of heart readings leaves no queued refresh after ending`() {
         val heart = MutableStateFlow<Int?>(null)
         val t = WidgetTriggers(goals, sides, snapshot, sync, steps, ended, workout, sleepEdits, profiles, clock, liveHeartRate = heart) { NOW }

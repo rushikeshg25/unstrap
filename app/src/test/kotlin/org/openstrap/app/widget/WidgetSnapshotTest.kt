@@ -46,6 +46,24 @@ class WidgetSnapshotTest {
 
     @After fun tearDown() = db.close()
 
+    @Test fun liveCardsNeedNoHistoryAndReturnToTheUsualModelAfterRecording() = runBlocking {
+        var state: WorkoutState = WorkoutState.Recording(org.openstrap.app.testing.appWorkout(start = now.epochSecond - 20), 190)
+        val reader = WidgetSnapshot(
+            HealthRepository(dao), dao, SettingsStore(context), liveSteps, syncing = { false }, todaySteps = { null },
+            workoutState = { state }, location = { error("no location lookup while recording") }, placed = { emptySet() },
+            liveHeartRate = { 135 },
+        )
+        val kinds = setOf(WidgetKind.Start, WidgetKind.Moment)
+        val data = reader.gather(kinds, now, zone)
+        assertNull(data.start?.workouts)
+        assertNull(data.momentWidget)
+        assertEquals(true, data.moment?.getOrThrow()?.recording)
+        assertEquals(135, data.start?.bpm)
+        assertNotNull(StartWidget.load(data).model.recording)
+        state = WorkoutState.Idle
+        assertNotNull(reader.gather(setOf(WidgetKind.Moment), now, zone).momentWidget?.getOrThrow())
+    }
+
     @Test fun `a refresh reads only the kinds it is for`() = runBlocking {
         val none = snapshot.gather(emptySet(), now, zone)
         assertNull(none.moment)

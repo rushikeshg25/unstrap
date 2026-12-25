@@ -129,12 +129,28 @@ class WidgetSnapshot(
     /** The recording workout's live figures (WorkoutSession's kcal and stats). */
     private val liveWorkout: () -> LiveWorkoutFigures? = { null },
 ) {
+    private fun liveRecording(kinds: Set<WidgetKind>): WorkoutState.Recording? {
+        val liveCards = kinds.isNotEmpty() && kinds.all { it == WidgetKind.Start || it == WidgetKind.Moment }
+        if (!liveCards || WidgetRefresh.momentOverride != null) return null
+        return workoutState() as? WorkoutState.Recording
+    }
+
     suspend fun gather(kinds: Set<WidgetKind>, now: Instant, zone: ZoneId): WidgetData {
         val today = now.atZone(zone).toLocalDate()
         val t = now.epochSecond
         // The strap's status and whether it is syncing, read together: one moment for the status line.
         val strap = catching { settings.strapSnapshot.first() }.onFailure { logUnread("strap status", it) }.getOrNull()
         val isSyncing = syncing()
+        // Both live cards use Start's recording model. Keep mixed refreshes and debug previews on the full path.
+        val recording = liveRecording(kinds)
+        if (recording != null) {
+            return WidgetData(
+                kinds, now, zone, strap, isSyncing,
+                moment = Result.success(MomentInputs(today, true, null, null, null, emptyList())),
+                usualBedtime = null, steps = null, start = start(lists = false, state = recording),
+                recovery = null, sleep = null, momentWidget = null, bluetoothOff = bluetoothOff(),
+            )
+        }
         val workouts = if (kinds.any { it in MOOD_KINDS }) catching { recentWorkouts(t) } else null
         val span = if (kinds.any { it in NIGHT_KINDS }) catching { sleepSpanSessions(today, zone) } else null
         val moment = workouts?.let { w -> catching { momentInputs(w.getOrThrow(), span?.getOrNull(), today, t, zone) } }
@@ -229,8 +245,7 @@ class WidgetSnapshot(
     }.onFailure { logUnread("steps for $today", it) }.getOrNull()
 
     /** Every workout as the workout lists read them ([Workouts.listed]), the sides last chosen and whether location is on. */
-    private suspend fun start(lists: Boolean = true): StartRead {
-        val state = workoutState()
+    private suspend fun start(lists: Boolean = true, state: WorkoutState = workoutState()): StartRead {
         val workouts = if (!lists) null else catching {
             Workouts.listed(
                 dao.workouts().first(), dao.sportEffects().first(), dao.lastWorkoutHeartRates().first(), dao.appWorkouts().first(),
