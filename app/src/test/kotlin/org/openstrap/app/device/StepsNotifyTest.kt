@@ -18,7 +18,7 @@ class StepsNotifyTest {
         val visible = MutableStateFlow(true)
         val recording = MutableStateFlow(false)
         val sent = mutableListOf<Boolean>()
-        backgroundScope.launch { StepsNotify.follow(visible, recording) { sent += it } }
+        backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
         runCurrent()
         assertEquals(listOf(true), sent)
         visible.value = false
@@ -39,7 +39,7 @@ class StepsNotifyTest {
         val visible = MutableStateFlow(false)
         val recording = MutableStateFlow(false)
         val sent = mutableListOf<Boolean>()
-        val link = backgroundScope.launch { StepsNotify.follow(visible, recording) { sent += it } }
+        val link = backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
         runCurrent()
         visible.value = true
         advanceTimeBy(500)
@@ -54,6 +54,30 @@ class StepsNotifyTest {
         link.cancel()
         advanceTimeBy(2_000)
         assertEquals(listOf(true), sent)
+    }
+
+    @Test fun `a missing reply does not suppress the next request or start an endless retry`() = runTest {
+        val visible = MutableStateFlow(false)
+        val recording = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        backgroundScope.launch {
+            StepsNotify.follow(visible, recording) {
+                sent += it
+                sent.size > 1
+            }
+        }
+        runCurrent()
+        visible.value = true
+        advanceTimeBy(30_000)
+        assertEquals(listOf(true), sent)
+        recording.value = true
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, true), sent)
+        visible.value = false
+        advanceTimeBy(2_000)
+        recording.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, true, false), sent)
     }
 
     private val push = byteArrayOf(0x07, 0x01, 0x10, 0x27, 0x00, 0x00)

@@ -591,16 +591,16 @@ class StrapManager(
     }
 
     /** `05 01`, then once its `06` reply is in, one `03` (`ot00.b`); or `05 00`. */
-    private suspend fun stepsNotify(s: ChannelSession, on: Boolean) {
-        if (!s.services.has(Endpoints.REALTIME_ACTIVITY)) return
-        catching {
+    private suspend fun stepsNotify(s: ChannelSession, on: Boolean): Boolean {
+        if (!s.services.has(Endpoints.REALTIME_ACTIVITY)) return false
+        return catching {
             if (on) {
                 s.request(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.NOTIFY_ON, 5_000) { it.isNotEmpty() && it.u8(0) == STEPS_NOTIFY_REPLY }
-                s.send(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.QUERY)
+                querySteps(s)
             } else {
                 s.send(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.NOTIFY_OFF)
             }
-        }.onFailure { log("steps notify ${if (on) "on" else "off"} failed: $it") }
+        }.onFailure { log("steps notify ${if (on) "on" else "off"} failed: $it") }.isSuccess
     }
 
     private suspend fun querySteps(s: ChannelSession) {
@@ -803,16 +803,15 @@ internal object StepsNotify {
 
     /** One collector per connection. Either consumer can keep steps on without reopening the subscription. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
-    suspend fun follow(visible: StateFlow<Boolean>, recording: StateFlow<Boolean>, send: suspend (Boolean) -> Unit) {
-        var enabled = visible.value || recording.value
-        if (enabled) send(true)
+    suspend fun follow(visible: StateFlow<Boolean>, recording: StateFlow<Boolean>, send: suspend (Boolean) -> Boolean) {
+        // A timeout leaves the state unknown. The next demand event can retry, without a polling loop.
+        var enabled: Boolean? = false
+        if (visible.value || recording.value) enabled = if (send(true)) true else null
         combine(visible, recording) { front, active -> front || active }
-            .distinctUntilChanged()
             .debounce(DEBOUNCE_MS)
             .collect { wanted ->
                 if (wanted != enabled && wanted == (visible.value || recording.value)) {
-                    send(wanted)
-                    enabled = wanted
+                    enabled = if (send(wanted)) wanted else null
                 }
             }
     }
