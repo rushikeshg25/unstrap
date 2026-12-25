@@ -83,6 +83,8 @@ data class WorkoutSummaryData(
     val restBelow: Int? = null,
     /** Strength: how long the heart rate took to fall under [restBelow] in the last session before ([restRecovery]). */
     val restBefore: Long? = null,
+    val usedGps: Boolean = false,
+    val keptRoute: Boolean = false,
 ) {
     companion object {
         /**
