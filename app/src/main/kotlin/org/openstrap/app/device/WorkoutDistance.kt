@@ -32,12 +32,14 @@ internal object WorkoutDistance {
     fun shown(w: AppWorkout, now: Long, track: Track): Pair<Float, Boolean>? {
         val from = w.from
         val to = w.end ?: now
-        val gps = Route.clean(track.route).isNotEmpty()
+        // Smoothing retains the first settled timestamp. Reuse this snapshot for the distance and the step prefix.
+        val course = Route.track(track.route)
+        val gps = course.isNotEmpty()
         val since = if (gps) track.routeSince else track.stepsSince
         val lo = maxOf(from, since)
         val memory = when {
             lo >= to -> null
-            gps -> withSteps(w, track, lo, to)
+            gps -> withSteps(w, track, course, lo, to)
             else -> steps(w, track, lo, to)?.let { it to true }
         }
         // Before a restart only the stored total is left, so the part of it the range keeps is its share of the time.
@@ -53,9 +55,9 @@ internal object WorkoutDistance {
      * takes a while to settle and those metres are real. Counted as from steps only when they are most of the
      * distance, so a run GPS followed nearly all the way stays a GPS run.
      */
-    private fun withSteps(w: AppWorkout, track: Track, lo: Long, to: Long): Pair<Float, Boolean> {
-        val metres = route(track.route, lo, to, w.pauseRanges)
-        val fix = Route.clean(track.route).first().t
+    private fun withSteps(w: AppWorkout, track: Track, course: List<Route.Point>, lo: Long, to: Long): Pair<Float, Boolean> {
+        val metres = route(course, lo, to, w.pauseRanges)
+        val fix = course.first().t
         val start = maxOf(lo, track.stepsSince)
         val before = if (fix > start) steps(w, track, start, minOf(fix, to)) ?: 0f else 0f
         return metres + before to (before > metres)
@@ -75,7 +77,7 @@ internal object WorkoutDistance {
 
     /** Along the whole route's track, so a range cut from the middle settles no differently. */
     private fun route(points: List<Route.Point>, from: Long, to: Long, pauses: List<LongRange>): Float =
-        Route.distance(points, pauses + listOf(Long.MIN_VALUE..from, to..Long.MAX_VALUE)).toFloat()
+        Route.distanceOnTrack(points, pauses + listOf(Long.MIN_VALUE..from, to..Long.MAX_VALUE)).toFloat()
 
     /**
      * The strap's steps over [from] to [to] times a stride for their cadence and the wearer's height. Null without

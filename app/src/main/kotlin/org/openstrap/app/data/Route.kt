@@ -310,7 +310,18 @@ object Route {
 
     /** Metres covered by [points] along [track], leaving out stretches that overlap [pauses]. */
     fun distance(points: List<Point>, pauses: List<LongRange> = emptyList()): Double =
-        track(points).zipWithNext().sumOf { (a, b) -> if (paused(a, b, pauses)) 0.0 else meters(a, b) }
+        distanceOnTrack(track(points), pauses)
+
+    /** Sum an already smoothed track without allocating a pair for every adjacent fix. */
+    internal fun distanceOnTrack(track: List<Point>, pauses: List<LongRange>): Double {
+        var distance = 0.0
+        for (i in 1 until track.size) {
+            val a = track[i - 1]
+            val b = track[i]
+            if (!paused(a, b, pauses)) distance += meters(a, b)
+        }
+        return distance
+    }
 
     /** Whether the stretch from [a] to [b] overlaps a pause; one that only ends or begins at a pause's edge counts. */
     private fun paused(a: Point, b: Point, pauses: List<LongRange>) = pauses.any { it.first < b.t && it.last > a.t }
