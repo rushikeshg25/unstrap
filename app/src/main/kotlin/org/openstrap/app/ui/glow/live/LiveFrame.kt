@@ -367,7 +367,7 @@ internal fun LiveTopBar(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
                 Box(Modifier.size(8.dp).background(color, CircleShape))
                 Text(
-                    title ?: Workouts.sportName(r.workout.sportType), color = color,
+                    r.race?.label() ?: title ?: Workouts.sportName(r.workout.sportType), color = color,
                     style = GlowType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )

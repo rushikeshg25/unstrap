@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="training_title">Training</string>
+    <string name="training_subtitle">Journal, plans and routes</string>
+    <string name="training_journal">Habit journal</string>
+    <string name="training_journal_note">Compare habits and sleep</string>
+    <string name="training_report">Weekly report</string>
+    <string name="training_report_note">Compare two weeks</string>
+    <string name="training_coach">Daily coach</string>
+    <string name="training_coach_note">Choose how much time you have</string>
+    <string name="training_sleep">Sleep planner</string>
+    <string name="training_sleep_note">Bedtime and body clock</string>
+    <string name="training_gym">Gym routines</string>
+    <string name="training_gym_note">Plan sets and see muscle groups</string>
+    <string name="training_records">Personal records</string>
+    <string name="training_records_note">Best efforts and lifts</string>
+    <string name="training_routes">Saved routes</string>
+    <string name="training_routes_note">Heatmap and virtual races</string>
+    <string name="training_loading">Loading</string>
+    <string name="training_retry">Try again</string>
+    <string name="training_write_error">Could not save. Please try again.</string>
+    <string name="training_caffeine">Caffeine after 4 pm</string>
+    <string name="training_meal">Food within two hours of bed</string>
+    <string name="training_alcohol">Alcohol</string>
+    <string name="training_evening">Evening workout</string>
+    <string name="training_sun">Morning sunlight</string>
+    <string name="training_screen">Screens before bed</string>
+    <string name="training_yes">Yes</string>
+    <string name="training_no">No</string>
+    <string name="training_skip">Skip</string>
+    <string name="training_earlier">Earlier</string>
+    <string name="training_later">Later</string>
+    <string name="training_impacts">Sleep patterns</string>
+    <string name="training_compare_note">Over 90 days, we compare the next sleep after yes and no answers, matching workout days separately. Results need five pairs and show associations only.</string>
+    <string name="training_difference">Sleep difference after yes, <xliff:g id="value1">%1$+d</xliff:g> min. Yes (<xliff:g id="value2">%2$d</xliff:g>), no (<xliff:g id="value3">%3$d</xliff:g>).</string>
+    <string name="training_period"><xliff:g id="value1">%1$s</xliff:g> to <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_sessions">Workouts</string>
+    <string name="training_time">Active time</string>
+    <string name="training_mean_sleep">Sleep average (<xliff:g id="value1">%1$d</xliff:g>)</string>
+    <string name="training_feeling">Check-in average</string>
+    <string name="training_none">No data</string>
+    <string name="training_rating"><xliff:g id="value1">%1$.1f</xliff:g> of 5</string>
+    <string name="training_available">Time available</string>
+    <string name="training_minutes"><xliff:g id="value1">%1$d</xliff:g> min</string>
+    <string name="training_learning">No reliable recovery score yet. Keep it easy if you feel up to it.</string>
+    <string name="training_rest">Your signals suggest a lighter day. Consider resting.</string>
+    <string name="training_load">You have reached your usual daily load. A short walk is an option.</string>
+    <string name="training_easy">Recovery is lower today. Consider an easy walk.</string>
+    <string name="training_usual">Recovery supports a familiar activity at a comfortable pace.</string>
+    <string name="training_readiness">Recovery</string>
+    <string name="training_plan"><xliff:g id="value1">%1$s</xliff:g>, <xliff:g id="value2">%2$d</xliff:g> min in zone <xliff:g id="value3">%3$d</xliff:g></string>
+    <string name="training_time_target">Starts a timer with no GPS. The zone is a guide.</string>
+    <string name="training_start">Start workout</string>
+    <string name="training_lights_out">Bedtime around <xliff:g id="value1">%1$s</xliff:g></string>
+    <string name="training_need">Sleep need</string>
+    <string name="training_debt">Sleep debt</string>
+    <string name="training_wake">Wake at <xliff:g id="value1">%1$s</xliff:g></string>
+    <string name="training_bed_note">Plan for tomorrow. We allow up to 45 extra minutes for sleep debt and 15 for a busy day. This does not set an alarm.</string>
+    <string name="training_clock">Body clock</string>
+    <string name="training_need_nights">For a midpoint comparison, record three weekday nights and two weekend nights in 28 days.</string>
+    <string name="training_weekday">Weekday midpoint</string>
+    <string name="training_weekend">Weekend midpoint</string>
+    <string name="training_drift">Your typical sleep midpoint shifts by <xliff:g id="value1">%1$d</xliff:g> min over the weekend.</string>
+    <string name="training_push">Push</string>
+    <string name="training_pull">Pull</string>
+    <string name="training_legs">Legs</string>
+    <string name="training_name">Routine name</string>
+    <string name="training_order">Choose one exercise per set in order, up to ten sets. Repeat an exercise to add another set.</string>
+    <string name="training_undo">Undo</string>
+    <string name="training_clear">Clear</string>
+    <string name="training_replace">Update routine</string>
+    <string name="training_remove">Delete routine</string>
+    <string name="training_chest">Chest</string>
+    <string name="training_back">Back</string>
+    <string name="training_shoulders">Shoulders</string>
+    <string name="training_arms">Arms</string>
+    <string name="training_core">Core</string>
+    <string name="training_glutes">Glutes</string>
+    <string name="training_other">Other</string>
+    <string name="training_muscles">Last seven days</string>
+    <string name="training_volume_note">Brighter groups have more completed sets. Each lift counts toward one main group and volume is weight times reps.</string>
+    <string name="training_no_sets">Finish a strength workout with sets to see your week.</string>
+    <plurals name="training_volume">
+        <item quantity="one"><xliff:g id="value1">%1$d</xliff:g> set  <xliff:g id="value2">%2$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="value1">%1$d</xliff:g> sets  <xliff:g id="value2">%2$s</xliff:g></item>
+    </plurals>
+    <string name="training_empty">Your records will appear after you log workouts.</string>
+    <string name="training_lift_records">Heaviest sets</string>
+    <string name="training_reps"><xliff:g id="value1">%1$d</xliff:g> × <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_routes_explain">Up to 100 recent saved GPS routes over 100 m. Enable route saving when you start a regular outdoor workout to add one.</string>
+    <string name="training_heatmap">Route heatmap</string>
+    <string name="training_all">All routes</string>
+    <string name="training_similar">Same course</string>
+    <string name="training_hide">Hide ends</string>
+    <string name="training_heat_note">Orange marks repeated visits. Hide ends omits 200 m around each start and finish on this map.</string>
+    <string name="training_masked">No visible track outside the hidden area.</string>
+    <string name="training_matched">Similar routes (<xliff:g id="value1">%1$d</xliff:g>). Fastest time <xliff:g id="value2">%2$s</xliff:g>.</string>
+    <string name="training_fastest">Fastest</string>
+    <string name="training_latest">Latest</string>
+    <string name="training_race_note">Start in the same place and direction. This uses GPS without saving a new route. One long buzz means you fell behind, two short ones mean you took the lead.</string>
+    <string name="training_race">Race this effort</string>
+    <string name="training_pick">Choose a route</string>
+    <string name="training_align">Finding course</string>
+    <string name="training_even">On pace</string>
+    <string name="training_ahead"><xliff:g id="value1">%1$d</xliff:g> s ahead</string>
+    <string name="training_behind"><xliff:g id="value1">%1$d</xliff:g> s behind</string>
+</resources>

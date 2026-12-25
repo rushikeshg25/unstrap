@@ -18,6 +18,14 @@ The personal fork uses the Android app ID `io.github.rushikeshg25.unstrap`. It h
 
 The app does not poll GitHub or download or install app updates. It includes no author reporting endpoint, advertising SDK or analytics service in the reviewed source. The personal release disables the raw strap diagnostics buffer and removes Android log calls through R8. Debug builds can contain sensitive logs. Do not post them publicly.
 
+## Training
+
+Habit comparisons, weekly reports, workout suggestions, sleep planning and route comparisons run locally. Journal answers and saved gym routines are included in the unencrypted backup ZIP. Choose **Skip** to clear an answer. Previously exported copies remain in the folder you selected.
+
+The route heatmap draws from saved GPS tracks without fetching map tiles. **Hide ends** masks points within 200 m of each route's own start and finish on that view. It leaves the saved data intact. Other routes and distinctive landmarks may still identify a place.
+
+Racing a saved effort uses live GPS to calculate the time gap. It keeps a reference to the existing route for workout recovery. It does not save a new route. The gap can appear on the lock screen with your workout notification.
+
 ## Permissions
 
 - **Nearby devices** lets the app find and communicate with the strap. Android 11 also requires location access for Bluetooth scanning.

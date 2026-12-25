@@ -500,7 +500,7 @@ class StrapService : LifecycleService() {
             }
         val b = NotificationCompat.Builder(this, WorkoutNotification.CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_unstrap)
-            .setContentTitle(card.sport)
+            .setContentTitle(r.race?.label() ?: card.sport)
             .setContentText(card.text)
             .setStyle(bar)
             .setColor(BRAND_DOT)

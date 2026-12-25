@@ -130,6 +130,7 @@ fun YouPage(
     onBack: () -> Unit,
     /** The row whose page is open beside the list on a wide screen, by its key in [PageRowKeys], or null. */
     selected: String? = null,
+    onTraining: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     HaloPageList(contentPadding, variant = PageVariant.Settings) {
@@ -149,6 +150,10 @@ fun YouPage(
                 NavRow(
                     stringResource(R.string.you_row_sleep_goal), sleepGoalLine(goals, sleepNeedMinutes), onClick = onSleepGoal,
                     below = true, icon = AppIcons.Moon,
+                )
+                if (onTraining != null) NavRow(
+                    stringResource(R.string.training_title), stringResource(R.string.training_subtitle), onClick = onTraining,
+                    below = true, icon = AppIcons.CalendarBlank, selected = selected == "training",
                 )
                 NavRow(
                     stringResource(R.string.you_row_goals_and_bests),

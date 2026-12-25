@@ -33,7 +33,7 @@ object Strength {
     /** The exercise list's built in lifts (workouts spec 11: a short list plus typed names), after your own. */
     val COMMON_LIFTS: List<String> get() = LIFT_IDS.map(Strings.app::get)
 
-    private val LIFT_IDS = listOf(
+    internal val LIFT_IDS = listOf(
         R.string.core_strength_bench_press, R.string.core_strength_squat, R.string.core_strength_deadlift,
         R.string.core_strength_overhead_press, R.string.core_strength_barbell_row, R.string.core_strength_pull_up,
         R.string.core_strength_lat_pulldown, R.string.core_strength_romanian_deadlift, R.string.core_strength_hip_thrust,

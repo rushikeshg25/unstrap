@@ -10,6 +10,12 @@ class WorkoutLiveTest {
         assertEquals(live, WorkoutLive.decode(live.encode()))
     }
 
+    @Test fun courseReferenceSurvivesRestartAndOlderRowsRemainReadable() {
+        val race = WorkoutLive(100L, 0, null, null, raceStart = 20L)
+        assertEquals(race, WorkoutLive.decode(race.encode()))
+        assertEquals(WorkoutLive(100L, 0, null, null), WorkoutLive.decode("100,0,,"))
+    }
+
     @Test fun `no kcal yet reads back as none`() {
         val live = WorkoutLive(1_700_000_000, 10, null, null)
         assertEquals(live, WorkoutLive.decode(live.encode()))

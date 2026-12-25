@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="training_title">训练</string>
+    <string name="training_subtitle">日记、计划和路线</string>
+    <string name="training_journal">习惯日记</string>
+    <string name="training_journal_note">比较习惯和睡眠</string>
+    <string name="training_report">每周报告</string>
+    <string name="training_report_note">比较两周的数据</string>
+    <string name="training_coach">每日建议</string>
+    <string name="training_coach_note">按空闲时间安排运动</string>
+    <string name="training_sleep">睡眠计划</string>
+    <string name="training_sleep_note">就寝时间和生物钟</string>
+    <string name="training_gym">健身计划</string>
+    <string name="training_gym_note">安排组数并查看肌群</string>
+    <string name="training_records">个人纪录</string>
+    <string name="training_records_note">最佳成绩和力量纪录</string>
+    <string name="training_routes">已保存路线</string>
+    <string name="training_routes_note">热力图和虚拟比赛</string>
+    <string name="training_loading">加载中</string>
+    <string name="training_retry">重试</string>
+    <string name="training_write_error">无法保存，请重试。</string>
+    <string name="training_caffeine">下午四点后摄入咖啡因</string>
+    <string name="training_meal">睡前两小时内进食</string>
+    <string name="training_alcohol">饮酒</string>
+    <string name="training_evening">晚间运动</string>
+    <string name="training_sun">早晨晒太阳</string>
+    <string name="training_screen">睡前使用屏幕</string>
+    <string name="training_yes">是</string>
+    <string name="training_no">否</string>
+    <string name="training_skip">跳过</string>
+    <string name="training_earlier">上一期</string>
+    <string name="training_later">下一期</string>
+    <string name="training_impacts">睡眠规律</string>
+    <string name="training_compare_note">对比近90天回答是和否后的睡眠，运动日与休息日分开比较。至少需要五对记录，结果仅表示相关性。</string>
+    <string name="training_difference">回答是时的睡眠差值为 <xliff:g id="value1">%1$+d</xliff:g> 分钟。是 <xliff:g id="value2">%2$d</xliff:g> 天，否 <xliff:g id="value3">%3$d</xliff:g> 天。</string>
+    <string name="training_period"><xliff:g id="value1">%1$s</xliff:g> 至 <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_sessions">运动次数</string>
+    <string name="training_time">运动时长</string>
+    <string name="training_mean_sleep">平均睡眠（<xliff:g id="value1">%1$d</xliff:g> 晚）</string>
+    <string name="training_feeling">状态均值</string>
+    <string name="training_none">暂无数据</string>
+    <string name="training_rating"><xliff:g id="value1">%1$.1f</xliff:g> 分（满分 5）</string>
+    <string name="training_available">可用时间</string>
+    <string name="training_minutes"><xliff:g id="value1">%1$d</xliff:g> 分钟</string>
+    <string name="training_learning">恢复评分暂不可用，感觉适合时可轻松运动。</string>
+    <string name="training_rest">身体信号提示今天适合放松，可以考虑休息。</string>
+    <string name="training_load">已达到平日运动负荷，可以选择短途步行。</string>
+    <string name="training_easy">今天恢复偏低，可考虑轻松步行。</string>
+    <string name="training_usual">今天可按舒适的节奏进行熟悉的运动。</string>
+    <string name="training_readiness">恢复</string>
+    <string name="training_plan"><xliff:g id="value1">%1$s</xliff:g>，<xliff:g id="value2">%2$d</xliff:g> 分钟，心率区间 <xliff:g id="value3">%3$d</xliff:g></string>
+    <string name="training_time_target">启动计时，不使用 GPS。心率区间仅供参考。</string>
+    <string name="training_start">开始运动</string>
+    <string name="training_lights_out">建议约 <xliff:g id="value1">%1$s</xliff:g> 入睡</string>
+    <string name="training_need">睡眠需求</string>
+    <string name="training_debt">睡眠负债</string>
+    <string name="training_wake"><xliff:g id="value1">%1$s</xliff:g> 起床</string>
+    <string name="training_bed_note">为明天做计划。睡眠负债最多增加45分钟，运动量大时再增加15分钟。不会设置闹钟。</string>
+    <string name="training_clock">生物钟</string>
+    <string name="training_need_nights">在28天内记录至少三个工作日和两个周末的睡眠，以比较睡眠中点。</string>
+    <string name="training_weekday">工作日睡眠中点</string>
+    <string name="training_weekend">周末睡眠中点</string>
+    <string name="training_drift">周末睡眠中点相差 <xliff:g id="value1">%1$d</xliff:g> 分钟。</string>
+    <string name="training_push">推</string>
+    <string name="training_pull">拉</string>
+    <string name="training_legs">腿</string>
+    <string name="training_name">计划名称</string>
+    <string name="training_order">按顺序为每组选择动作，最多十组。重复选择可增加一组。</string>
+    <string name="training_undo">撤销</string>
+    <string name="training_clear">清空</string>
+    <string name="training_replace">更新计划</string>
+    <string name="training_remove">删除计划</string>
+    <string name="training_chest">胸</string>
+    <string name="training_back">背</string>
+    <string name="training_shoulders">肩</string>
+    <string name="training_arms">手臂</string>
+    <string name="training_core">核心</string>
+    <string name="training_glutes">臀</string>
+    <string name="training_other">其他</string>
+    <string name="training_muscles">最近七天</string>
+    <string name="training_volume_note">颜色越亮，完成的组数越多。每项动作计入一个主要肌群，训练量为重量乘以次数。</string>
+    <string name="training_no_sets">完成带组数的力量训练后即可查看本周数据。</string>
+    <plurals name="training_volume">
+        <item quantity="other"><xliff:g id="value1">%1$d</xliff:g> 组  <xliff:g id="value2">%2$s</xliff:g></item>
+    </plurals>
+    <string name="training_empty">记录运动后将显示个人纪录。</string>
+    <string name="training_lift_records">最大重量</string>
+    <string name="training_reps"><xliff:g id="value1">%1$d</xliff:g> × <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_routes_explain">显示最近保存的最多100条超过100米的 GPS 路线。开始户外运动时可开启路线保存。</string>
+    <string name="training_heatmap">路线热力图</string>
+    <string name="training_all">所有路线</string>
+    <string name="training_similar">相同路线</string>
+    <string name="training_hide">隐藏起终点</string>
+    <string name="training_heat_note">橙色表示重复经过。隐藏起终点后，此图会略去每条路线起终点周围200米的范围。</string>
+    <string name="training_masked">隐藏区域外没有可见轨迹。</string>
+    <string name="training_matched">找到 <xliff:g id="value1">%1$d</xliff:g> 条相似路线。最快用时 <xliff:g id="value2">%2$s</xliff:g>。</string>
+    <string name="training_fastest">最快</string>
+    <string name="training_latest">最近</string>
+    <string name="training_race_note">请从相同起点沿相同方向出发。使用 GPS 但不保存新路线。一次长振表示落后，两次短振表示领先。</string>
+    <string name="training_race">挑战此次成绩</string>
+    <string name="training_pick">选择路线</string>
+    <string name="training_align">匹配路线中</string>
+    <string name="training_even">持平</string>
+    <string name="training_ahead">领先 <xliff:g id="value1">%1$d</xliff:g> 秒</string>
+    <string name="training_behind">落后 <xliff:g id="value1">%1$d</xliff:g> 秒</string>
+</resources>

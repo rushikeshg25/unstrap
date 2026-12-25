@@ -42,6 +42,17 @@ Most health apps hand you a wall of numbers. unstrap tries to answer one questio
 - **Your data is yours**: CSV export and import, and Android Health Connect
 - **Foldables and tablets**: two columns, with details opening beside the list
 
+## Training in the personal fork
+
+Open **You → Training** to use these tools. They work on your phone and do not require another account.
+
+- **Habit journal and weekly report.** Record six optional habits for yesterday or change the date. Skip clears the answer. After at least five comparable yes/no pairs, the journal shows the difference in sleep on the following nights. It compares workout days and rest days separately over 90 days. These patterns cannot tell you what caused a change. The report compares consecutive seven-day periods using your workouts, main sleep and morning check-ins.
+- **Daily coach and sleep planner.** Choose how much time you have. Start a timed workout from the suggestion or take a rest day. The zone is guidance. Set a desired wake time to see a suggested bedtime using sleep need, debt and load. This preview leaves your alarms unchanged. Body clock compares typical sleep midpoints on weekdays and weekends over four weeks.
+- **Gym routines and personal records.** Use Push, Pull or Legs, or name a routine. Add one exercise per set, up to ten, then save or start. The muscle map counts each set toward one main group. Select a group to see its volume. The records page shows personal bests and your heaviest logged set per exercise.
+- **Saved routes.** Use a regular outdoor workout with GPS and route saving enabled to add a course. Training analyzes up to 100 recent saved routes of at least 100 m. Select an effort to compare similar routes, then race it from the same starting point and direction. The live screen shows the gap at equal distance. A long buzz means you lost the lead and two short buzzes mean you regained it. Poor or off-course GPS can hide the comparison. A race uses GPS without automatically saving another route.
+
+The heatmap counts separate workouts per area. It hides the first and last 200 m around each route endpoint by default. This display option does not erase GPS data or make a shared screenshot anonymous. Backups include journal entries, saved routines and any routes you chose to keep.
+
 ## Install
 
 Build the APK from this checkout using the instructions below. Open the signed personal APK on an **ARM64 phone running Android 11 or newer**. Keep Play Protect enabled. If Android blocks it, record the exact message and stop. See [Google’s warning guidance](https://developers.google.com/android/play-protect/warning-dev-guidance) and [upstream report #117](https://github.com/sayed0am/unstrap/issues/117).
@@ -85,7 +96,7 @@ For a personal release, use a private Android signing key stored outside the rep
 "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-The default version is `3.1.5-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.1.6-personal.1`. Only the first three numbers determine the Android version code.
+The default version is `3.5.0-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.5.1-personal.1`. Only the first three numbers determine the Android version code.
 
 `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 

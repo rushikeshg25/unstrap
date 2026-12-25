@@ -219,6 +219,7 @@ private fun DataPage(
             val deleted by hooks.dayVm.deletedSleep.collectAsStateWithLifecycle()
             DeletedSleepPage(deleted, padding, onRestore = hooks.dayVm::restoreSleep, onBack = close)
         }
+        Page.Training -> TrainingHost(hooks, padding, close)
         Page.GoalsAndBests, Page.AllBadges, Page.WeeklyRecap ->
             RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
@@ -295,6 +296,7 @@ private fun YouPageHost(
         onGoals = onGoals,
         onSleepGoal = { sleepGoalOpen = true },
         onGoalsAndBests = { open(Page.GoalsAndBests) },
+        onTraining = { open(Page.Training) },
         askToEnd = askToEnd,
         onWorkouts = { open(Page.WorkoutSettings) },
         plainNumbers = plainNumbers,

@@ -279,7 +279,7 @@ class DayViewModel(
     private val saved: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /** Today as it moves, so a screen left open past midnight moves on to the new day (audit C10). */
-    private val today: StateFlow<LocalDate> = Today.dates(clock, dateChanges)
+    internal val today: StateFlow<LocalDate> = Today.dates(clock, dateChanges)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Today.on(clock()))
 
     /** The day picked, or null while the screen follows today. */

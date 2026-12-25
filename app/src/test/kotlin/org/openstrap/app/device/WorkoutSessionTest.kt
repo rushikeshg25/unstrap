@@ -36,6 +36,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.MainActivity
 import org.openstrap.app.data.Activity
+import org.openstrap.app.data.answerHabit
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.db.ActivityMinute
 import org.openstrap.app.data.MaxHeartRates
@@ -412,6 +413,25 @@ class WorkoutSessionTest {
         s.restore()
         assertEquals(20L, s.recording().restExtra)
         assertEquals(WorkoutRecorder.Kcal(50f, 120f), s.kcal.value)
+    }
+
+    @Test
+    fun aRestartRestoresTheNextLiftOfTheRoutine() {
+        val start = clock.now - 600
+        val settings = SettingsStore(context)
+        val routine = org.openstrap.app.data.Routine("Pull, set", listOf(5, 6))
+        runBlocking {
+            val health = db.healthDao()
+            health.upsertAppWorkout(AppWorkout(start, null, SportTypes.STRENGTH_TRAINING))
+            health.upsertSets(listOf(org.openstrap.app.data.db.AppWorkoutSet(start, 0, start, start + 30)))
+            settings.setWorkoutLive(org.openstrap.app.data.settings.WorkoutLive(start, 0, null, null, routine = routine))
+        }
+        val session = session(settings = settings)
+        session.restore()
+        val r = session.recording()
+        assertEquals(routine, r.routine)
+        assertEquals(routine.lift(1), r.exercise)
+        assertTrue(r.trackSets && r.logSets)
     }
 
     @Test
@@ -974,6 +994,38 @@ class WorkoutSessionTest {
         s.end()
         s.state.await { it is WorkoutState.Ended }
         assertNotNull(stored(t0)?.end)
+    }
+
+    @Test
+    fun trainingRoutineMovesToTheNextLiftWithoutChangingTheFinishedSet() {
+        val session = session()
+        val routine = org.openstrap.app.data.Routine("Upper", listOf(0, 3))
+        val names = org.openstrap.app.data.Strength.COMMON_LIFTS
+        session.start(SportTypes.STRENGTH_TRAINING, routine = routine, setsTarget = 2, logSets = true)
+        assertEquals(names[0], session.recording().exercise)
+        session.startSet()
+        session.recording { it.inSet }
+        clock.advance(Duration.ofSeconds(25))
+        session.setDone()
+        val rest = session.recording { it.restUntil != null }
+        assertEquals(names[0], rest.sets.single().exercise)
+        assertEquals(names[3], rest.exercise)
+        session.startSet()
+        assertEquals(names[3], session.recording { it.inSet }.sets.last().exercise)
+    }
+
+    @Test
+    fun journalReplacesOnlyItsOwnAnswerAndCanClearIt() = runBlocking {
+        val day = java.time.LocalDate.of(2026, 1, 1)
+        val habit = org.openstrap.app.data.Habit.Caffeine
+        val other = org.openstrap.app.data.Habit.Sunlight
+        val health = db.healthDao()
+        db.answerHabit(day, habit, true)
+        db.answerHabit(day, other, false)
+        db.answerHabit(day, habit, false)
+        assertEquals(setOf(habit.tag(false), other.tag(false)), health.dayTagsOnce(day, day).map { it.tag }.toSet())
+        db.answerHabit(day, habit, null)
+        assertEquals(other.tag(false), health.dayTagsOnce(day, day).single().tag)
     }
 
     @Test

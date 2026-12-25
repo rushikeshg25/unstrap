@@ -1,0 +1,185 @@
+package org.openstrap.app.ui.root
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.openstrap.app.R
+import org.openstrap.app.data.answerHabit
+import org.openstrap.app.data.JOURNAL_DAYS
+import org.openstrap.app.data.RaceTrack
+import org.openstrap.app.data.RecoveryResult
+import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.SleepSource
+import org.openstrap.app.data.TrainingHistory
+import org.openstrap.app.data.catching
+import org.openstrap.app.data.db.AppWorkoutSet
+import org.openstrap.app.data.db.DayTagRow
+import org.openstrap.app.device.WorkoutState
+import org.openstrap.app.ui.glow.GlowType
+import org.openstrap.app.ui.glow.HaloButton
+import org.openstrap.app.ui.glow.HaloPageColumn
+import org.openstrap.app.ui.glow.HaloPageHeader
+import org.openstrap.app.ui.glow.HeaderVariant
+import org.openstrap.app.ui.glow.NavRow
+import org.openstrap.app.ui.glow.PageVariant
+import org.openstrap.app.ui.theme.AppIcons
+import java.time.LocalDate
+import java.time.ZoneId
+
+private enum class Tool(val title: Int, val note: Int) {
+    Journal(R.string.training_journal, R.string.training_journal_note),
+    Report(R.string.training_report, R.string.training_report_note),
+    Coach(R.string.training_coach, R.string.training_coach_note),
+    Sleep(R.string.training_sleep, R.string.training_sleep_note),
+    Routines(R.string.training_gym, R.string.training_gym_note),
+    Records(R.string.training_records, R.string.training_records_note),
+    Routes(R.string.training_routes, R.string.training_routes_note),
+}
+
+/** A snapshot of immutable database rows. Each edit produces a new list for Compose. */
+@androidx.compose.runtime.Immutable
+internal class TrainingRows<T>(source: Collection<T>) : AbstractList<T>() {
+    private val values = source.toList()
+    override val size get() = values.size
+    override fun get(index: Int) = values[index]
+}
+
+private data class Snapshot(
+    val history: TrainingHistory,
+    val tags: TrainingRows<DayTagRow>,
+    val recovery: RecoveryResult?,
+    val sets: TrainingRows<AppWorkoutSet>,
+    val courses: TrainingRows<RaceTrack>,
+)
+
+private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapshot {
+    val dao = container.database.healthDao()
+    val zone = ZoneId.systemDefault()
+    val since = today.minusDays(JOURNAL_DAYS)
+    val journal = tool == Tool.Journal || tool == Tool.Report || tool == Tool.Sleep
+    val nights = if (journal) SleepSource(dao).sessionsOnce(
+        since.minusDays(1).atStartOfDay(zone).toEpochSecond(), today.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1,
+    ) else emptyList()
+    val scores = if (tool == Tool.Report) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
+    val recovery = if (tool == Tool.Coach || tool == Tool.Sleep) {
+        container.health.recovery(today, container.settings.profile.first())
+    } else null
+    val sets = if (tool == Tool.Records || tool == Tool.Routines) {
+        val finished = dao.appWorkoutsAll().filter { it.end != null }.associateBy { it.start }
+        dao.setsAll().filter { set ->
+            val workout = finished[set.workoutStart]
+            workout != null && set.end != null && set.start >= workout.from && set.end <= requireNotNull(workout.end)
+        }
+    } else emptyList()
+    val courses = if (tool == Tool.Routes) {
+        dao.appWorkoutsAll().filter { it.keepRoute && it.end != null }.sortedByDescending { it.start }.take(100).mapNotNull { w ->
+            RaceTrack.from(w, dao.routeOnce(w.start).map { it.point })
+        }
+    } else emptyList()
+    return Snapshot(
+        TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
+        TrainingRows(if (tool == Tool.Journal) dao.dayTagsOnce(since, today) else emptyList()), recovery,
+        TrainingRows(sets), TrainingRows(courses),
+    )
+}
+
+@Composable
+internal fun TrainingHost(hooks: PageHooks, padding: PaddingValues, close: () -> Unit) {
+    var tool by rememberSaveable { mutableStateOf<Tool?>(null) }
+    val selected = tool
+    val back = { if (selected == null) close() else tool = null }
+    BackHandler(enabled = selected != null) { tool = null }
+    key(selected) {
+        HaloPageColumn(padding, PageVariant.Detail) {
+            HaloPageHeader(stringResource(selected?.title ?: R.string.training_title), back, variant = HeaderVariant.Detail)
+            if (selected == null) {
+                Tool.entries.forEach {
+                    NavRow(stringResource(it.title), stringResource(it.note), { tool = it }, below = true, icon = AppIcons.CalendarBlank)
+                }
+            } else {
+                TrainingTool(hooks, selected)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrainingTool(hooks: PageHooks, tool: Tool) {
+    val today by hooks.dayVm.today.collectAsStateWithLifecycle()
+    val workouts by hooks.workoutsVm.workouts.collectAsStateWithLifecycle()
+    val state by hooks.container.workout.state.collectAsStateWithLifecycle()
+    var refresh by remember { mutableIntStateOf(0) }
+    val snapshot by produceState<Result<Snapshot>?>(null, tool, today, refresh, state is WorkoutState.Recording) {
+        value = catching {
+            withContext(hooks.container.appScope.coroutineContext.minusKey(Job)) { hooks.readTraining(tool, today) }
+        }
+    }
+    val data = snapshot?.getOrNull()
+    if (data == null) {
+        if (snapshot == null) TrainingNote(stringResource(R.string.training_loading))
+        else HaloButton(stringResource(R.string.training_retry), { refresh++ })
+        return
+    }
+    val history = remember(data, workouts) { data.history.copy(workouts = workouts) }
+    val idle = state is WorkoutState.Idle
+    when (tool) {
+        Tool.Journal -> Journal(hooks, history, data.tags)
+        Tool.Report -> Report(history)
+        Tool.Coach -> Coach(history, requireNotNull(data.recovery), idle, hooks.startTraining)
+        Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
+        Tool.Routines -> Routines(hooks, data.sets, idle, today)
+        Tool.Records -> Records(hooks, data.sets, history)
+        Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
+    }
+}
+
+@Composable
+private fun Journal(hooks: PageHooks, history: TrainingHistory, initial: TrainingRows<DayTagRow>) {
+    var rows by remember(initial) { mutableStateOf(initial) }
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    if (failed) TrainingNote(stringResource(R.string.training_write_error))
+    JournalContent(history, rows, busy) { day, habit, answer ->
+        if (!busy) {
+            busy = true
+            scope.launch {
+                failed = catching {
+                    val dao = hooks.container.database.healthDao()
+                    hooks.container.database.answerHabit(day, habit, answer)
+                    rows = TrainingRows(dao.dayTagsOnce(history.today.minusDays(JOURNAL_DAYS), history.today))
+                }.isFailure
+                busy = false
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TrainingNote(text: String) {
+    Text(text, Modifier.fillMaxWidth(), style = GlowType.body, color = GlowType.noteColor)
+}
+
+@Composable
+internal fun TrainingTitle(text: String) {
+    Text(text, Modifier.fillMaxWidth(), style = GlowType.pageTitle, color = Color.White)
+}

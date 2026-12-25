@@ -51,6 +51,14 @@ class PendingActionTest {
         assertEquals(PendingAction.StartPlan(plan, saved), recreated(PendingAction.StartPlan(plan, saved)))
     }
 
+    @Test fun trainingPlansSurvivePermissionRequests() {
+        val routine = org.openstrap.app.data.Routine("Pull", listOf(4, 4, 11))
+        val gym = PendingAction.StartPlan(WorkoutPlan(52, routine = routine), null)
+        val race = PendingAction.StartPlan(WorkoutPlan(1, useGps = true, raceStart = 12345678L), null)
+        assertEquals(gym, recreated(gym))
+        assertEquals(race, recreated(race))
+    }
+
     @Test fun `a strength plan with sets off keeps them off after a recreate`() {
         val plan = WorkoutPlan(sportType = 52, trackSets = false)
         val saved = SportSettings(trackSets = false)

@@ -48,6 +48,7 @@ object SettingsBackup {
             WEAR_REMINDER to Type.BOOLEAN,
             WORKOUT_LIVE_VIEW to Type.INT,
             WORKOUT_SIDES to Type.STRING,
+            GYM_ROUTINES to Type.STRING,
             ASK_END_ON to Type.BOOLEAN,
             ASK_END_MOST_MINUTES to Type.INT,
             ASK_END_GAMES_MINUTES to Type.INT,

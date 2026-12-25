@@ -18,6 +18,8 @@ internal sealed interface PendingAction {
 
     companion object {
         private const val START_PLAN = "plan"
+        private const val RACE_FIELD = 12
+        private const val ROUTINE_FIELD = 13
 
         /**
          * For `rememberSaveable`: an action as a list of strings, ints, booleans and nulls, which a saved instance
@@ -33,7 +35,7 @@ internal sealed interface PendingAction {
                 arrayListOf(
                     START_PLAN, sportType, askToEnd, target?.code, useGps, keepRoute, rest?.code, setsTarget, logSets, structure,
                     trackSets,
-                    action.saved?.encode(),
+                    action.saved?.encode(), raceStart, routine?.encode(),
                 )
             }
         }
@@ -56,6 +58,8 @@ internal sealed interface PendingAction {
                             logSets = next() as? Boolean ?: false,
                             structure = next() as? String,
                             trackSets = next() as? Boolean ?: true,
+                            raceStart = list.getOrNull(RACE_FIELD) as? Long,
+                            routine = (list.getOrNull(ROUTINE_FIELD) as? String)?.let(org.openstrap.app.data.Routine::parse),
                         ),
                         (next() as? String)?.let(SportSettings::parse),
                     )

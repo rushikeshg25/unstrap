@@ -122,7 +122,7 @@ internal fun rememberPermissionGates(
         val waiting = pending as? PendingAction.StartPlan
         if (waiting != null) {
             pending = null
-            withBluetooth(waiting)
+            if (waiting.plan.raceStart == null || locationGranted()) withBluetooth(waiting)
         }
         if (afterLocation == GateAction.REFRESH_READY) refreshReady?.invoke()
         afterLocation = null

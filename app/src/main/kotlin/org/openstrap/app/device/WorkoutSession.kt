@@ -26,6 +26,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.data.HeartZones
+import org.openstrap.app.data.LiveRace
+import org.openstrap.app.data.RaceTrack
+import org.openstrap.app.data.Routine
+import org.openstrap.app.data.WorkoutBuzz
 import org.openstrap.app.data.RecoveryEngine
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
@@ -73,6 +77,8 @@ sealed interface WorkoutState {
          * with Try again, which runs End again.
          */
         val endFailed: Boolean = false,
+        val race: LiveRace? = null,
+        val routine: Routine? = null,
     ) : WorkoutState {
         /** Something isn't saved: the notification and the live screen say so. */
         val saveFailed: Boolean get() = endFailed || failing.isNotEmpty()
@@ -328,19 +334,36 @@ class WorkoutSession(
             trackFrom(w, routeSince = if (w.keepRoute) w.start else now, stepsSince = now, before = w)
             // A restart mustn't ask at once about a stop it can't see the start of.
             askSince = now
-            val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let { it.end!! + restRule(w).seconds }
-            // Tracking and logging sets are the sport's settings at its start, which Ready saved then.
-            val saved = catching { settings.sportSettings.first()[org.openstrap.app.data.Workouts.tileType(w.sportType)] }
-                .onFailure { log("workout: sport settings not read: $it") }.getOrNull()
-            begin(w, maxHr) {
-                it.copy(
-                    sets = sets, restUntil = restUntil, exercise = sets.lastOrNull()?.exercise, logSets = saved?.log == true,
-                    trackSets = saved?.trackSets != false, rounds = rounds,
-                    restExtra = kept?.restExtra ?: 0,
-                )
-            }
+            resumeWorkout(w, maxHr, sets, rounds, kept)
             left
         }
+
+    /** Rebuild the live controls from the recording without changing a sport's defaults. */
+    private suspend fun resumeWorkout(
+        w: AppWorkout, maxHr: Int, sets: List<org.openstrap.app.data.db.AppWorkoutSet>,
+        rounds: List<org.openstrap.app.data.db.AppWorkoutRound>, kept: org.openstrap.app.data.settings.WorkoutLive?,
+    ) {
+        val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let { it.end!! + restRule(w).seconds }
+        // Tracking and logging sets are the sport's settings at its start, which Ready saved then.
+        val saved = catching { settings.sportSettings.first()[org.openstrap.app.data.Workouts.tileType(w.sportType)] }
+            .onFailure { log("workout: sport settings not read: $it") }.getOrNull()
+        val race = kept?.raceStart?.let { id -> catching { readRace(id, w.sportType) }.getOrNull() }
+        val routine = kept?.routine
+        val next = if (sets.lastOrNull()?.end == null && sets.isNotEmpty()) sets.last().exercise else routine?.lift(sets.size)
+        begin(w, maxHr) {
+            it.copy(
+                sets = sets, restUntil = restUntil, exercise = next ?: sets.lastOrNull()?.exercise,
+                logSets = routine != null || saved?.log == true, trackSets = routine != null || saved?.trackSets != false,
+                rounds = rounds, race = race, routine = routine,
+                restExtra = kept?.restExtra ?: 0,
+            )
+        }
+    }
+
+    private suspend fun readRace(id: Long, sport: Int): LiveRace? {
+        val past = dao.appWorkoutOnce(id)?.takeIf { it.sportType == sport && it.keepRoute } ?: return null
+        return RaceTrack.from(past, dao.routeOnce(id).map { it.point })?.let(::LiveRace)
+    }
 
     /**
      * Starts a workout. The result says what came of it: [StartResult.AlreadyRecording] when one records already, and
@@ -356,11 +379,16 @@ class WorkoutSession(
         logSets: Boolean = false, structure: String? = null,
         /** Strength: false records no sets or rest. */
         trackSets: Boolean = true,
+        raceStart: Long? = null, routine: Routine? = null,
     ): Deferred<StartResult> = scope.async {
         // The row's own write failing counts too: nothing was started then.
         catching {
             lock.withLock {
                 if (_state.value is WorkoutState.Recording) return@withLock StartResult.AlreadyRecording
+                val race = raceStart?.let { id ->
+                    if (!useGps) return@withLock StartResult.Failed
+                    readRace(id, sportType) ?: return@withLock StartResult.Failed
+                }
                 val w = AppWorkout(
                     start = from ?: now(), end = null, sportType = sportType, askToEnd = askToEnd, target = target?.code,
                     useGps = useGps, keepRoute = useGps && keepRoute,
@@ -389,10 +417,15 @@ class WorkoutSession(
                 askSince = w.start
                 minimized.value = false
                 // Half started is not started: begin undid what it took, and the row goes too.
-                val begun = catching { begin(w, maxHeartRate(), seed) { it.copy(logSets = logSets, trackSets = trackSets) } }.onFailure {
+                val begun = catching {
+                    begin(w, maxHeartRate(), seed) {
+                        it.copy(logSets = logSets, trackSets = trackSets, race = race, routine = routine, exercise = routine?.lift(0))
+                    }
+                }.onFailure {
                     log("workout not started: $it")
                     catching { dao.deleteAppWorkout(w.start) }.onFailure { e -> log("workout row not removed: ${e.message}") }
                 }
+                if (begun.isSuccess && (race != null || routine != null)) keepLive()
                 if (begun.isSuccess) StartResult.Started else StartResult.Failed
             }
         }.getOrElse {
@@ -911,7 +944,10 @@ class WorkoutSession(
     fun setDone() = editSets { r ->
         if (!r.inSet) return@editSets r
         val now = now()
-        r.copy(sets = r.sets.dropLast(1) + r.sets.last().copy(end = now), restUntil = now + restRule(r.workout).seconds)
+        r.copy(
+            sets = r.sets.dropLast(1) + r.sets.last().copy(end = now), restUntil = now + restRule(r.workout).seconds,
+            exercise = r.routine?.lift(r.sets.size) ?: r.exercise,
+        )
     }
 
     /** "+30 s". */
@@ -998,7 +1034,9 @@ class WorkoutSession(
     private suspend fun keepLive() {
         val r = _state.value as? WorkoutState.Recording ?: return
         val k = _kcal.value
-        val live = org.openstrap.app.data.settings.WorkoutLive(r.workout.start, r.restExtra, k?.active, k?.total)
+        val live = org.openstrap.app.data.settings.WorkoutLive(
+            r.workout.start, r.restExtra, k?.active, k?.total, r.race?.course?.workout?.start, r.routine,
+        )
         if (live == keptLive) return
         catching { settings.setWorkoutLive(live) }.onSuccess { keptLive = live }.onFailure { log("workout: live figures not kept: $it") }
     }
@@ -1129,6 +1167,18 @@ class WorkoutSession(
     }
     private var heightCm: Int? = null
 
+    private fun raceProgress(r: WorkoutState.Recording, meters: Float, fromSteps: Boolean) {
+        val race = r.race ?: return
+        if (r.paused || ending) return
+        val time = now()
+        val fix = _route.value.lastOrNull()?.takeIf { !fromSteps && time - it.t in 0..12 }
+        val next = race.update(fix?.let { race.course.gap(meters.toDouble(), WorkoutRecorder.activeSeconds(r.workout, time), it) })
+        if (next.ahead != null && race.ahead != null && next.ahead != race.ahead) {
+            buzz(if (next.ahead) WorkoutBuzz.WORK_STARTS else WorkoutBuzz.LONG, "race")
+        }
+        _state.update { s -> (s as? WorkoutState.Recording)?.copy(race = next) ?: s }
+    }
+
     /** Writes new route points (when kept) and the distance so far: GPS when it has fixes, else steps (≈). */
     private suspend fun saveDistance() {
         val r = _state.value as? WorkoutState.Recording ?: return
@@ -1141,6 +1191,7 @@ class WorkoutSession(
                 .onFailure { log("${fresh.size} route points not saved, kept for the next flush: ${it.message}") }
         }
         val (meters, fromSteps) = WorkoutDistance.shown(w, now(), track()) ?: return
+        if (r.race != null) raceProgress(r, meters, fromSteps)
         // A distance goal buzzes at halfway and once reached; when is kept for the summary.
         if (!r.paused) coach.distance(now(), meters)?.let { c ->
             cue(c)

@@ -1,6 +1,7 @@
 package org.openstrap.app.data.settings
 
 import android.content.Context
+import org.openstrap.app.data.Routine
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -243,6 +244,17 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     suspend fun setWorkoutLiveView(view: Int) {
         store.edit { it[workoutLiveViewKey] = view }
+    }
+
+    private val routinesKey = stringPreferencesKey(SettingsKeys.GYM_ROUTINES)
+    val routines = read { it[routinesKey].orEmpty().lines().mapNotNull(org.openstrap.app.data.Routine::parse) }
+
+    suspend fun saveRoutine(name: String, routine: org.openstrap.app.data.Routine?) {
+        store.edit { prefs ->
+            val kept = prefs[routinesKey].orEmpty().lines().mapNotNull(org.openstrap.app.data.Routine::parse)
+                .filterNot { it.name.equals(name, ignoreCase = true) }
+            prefs[routinesKey] = (kept + listOfNotNull(routine)).joinToString("\n") { it.encode() }
+        }
     }
 
     private val workoutSidesKey = stringPreferencesKey(SettingsKeys.WORKOUT_SIDES)
@@ -733,6 +745,7 @@ object SettingsKeys {
     const val WEAR_REMINDER = "wear_reminder"
     const val STRAP_SESSIONS = "strap_sessions"
     const val WORKOUT_LIVE_VIEW = "workout_live_view"
+    const val GYM_ROUTINES = "gym_routines"
     const val WORKOUT_SIDES = "workout_sides"
     const val ASK_END_ON = "ask_end_on"
     const val ASK_END_MOST_MINUTES = "ask_end_most_minutes"
@@ -800,15 +813,29 @@ object SettingsKeys {
  * A recording workout's figures that live only in memory and aren't in its rows: the seconds added to the rest under
  * way, and the live kcal, which never goes down. Without them a restart would cut the rest short and drop the kcal.
  */
-data class WorkoutLive(val start: Long, val restExtra: Long, val kcalActive: Float?, val kcalTotal: Float?) {
-    fun encode(): String = listOf(start, restExtra, kcalActive ?: "", kcalTotal ?: "").joinToString(",")
+data class WorkoutLive(
+    val start: Long, val restExtra: Long, val kcalActive: Float?, val kcalTotal: Float?,
+    val raceStart: Long? = null, val routine: Routine? = null,
+) {
+    fun encode(): String {
+        val figures = listOf(start, restExtra, kcalActive ?: "", kcalTotal ?: "").joinToString(",")
+        if (raceStart == null && routine == null) return figures
+        // Only the saved course's key, never the GPS fixes. Old four-field records still decode.
+        return listOf(figures, raceStart ?: "", routine?.encode().orEmpty()).joinToString("\n")
+    }
 
     companion object {
         private const val FIELDS = 4
 
         fun decode(text: String?): WorkoutLive? {
-            val p = text?.split(",")?.takeIf { it.size == FIELDS } ?: return null
-            return p[0].toLongOrNull()?.let { WorkoutLive(it, p[1].toLongOrNull() ?: 0, p[2].toFloatOrNull(), p.last().toFloatOrNull()) }
+            val lines = text.orEmpty().lines()
+            val p = lines.first().split(",").takeIf { it.size == FIELDS } ?: return null
+            return p[0].toLongOrNull()?.let {
+                WorkoutLive(
+                    it, p[1].toLongOrNull() ?: 0, p[2].toFloatOrNull(), p.last().toFloatOrNull(),
+                    lines.getOrNull(1)?.toLongOrNull(), lines.getOrNull(2)?.let(Routine::parse),
+                )
+            }
         }
     }
 }

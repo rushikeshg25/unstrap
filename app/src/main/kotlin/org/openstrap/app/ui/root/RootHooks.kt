@@ -32,6 +32,15 @@ internal class PageHooks(
     val firmwareVm: FirmwareViewModel,
     val workoutsVm: WorkoutsViewModel,
     val rootVm: AppRootViewModel,
+    val actions: PageActions,
+) {
+    val healthConnect get() = actions.healthConnect
+    val backup get() = actions.backup
+    val startTraining get() = actions.startTraining
+}
+
+internal class PageActions(
     val healthConnect: HealthConnectActions,
     val backup: BackupActions,
+    val startTraining: (org.openstrap.app.data.WorkoutPlan) -> Unit,
 )

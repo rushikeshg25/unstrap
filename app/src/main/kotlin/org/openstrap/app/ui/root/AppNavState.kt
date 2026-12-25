@@ -48,6 +48,7 @@ enum class Page(
     Backup(PageRowKeys.BACKUP),
     DeletedSleep(PageRowKeys.DELETED_SLEEP),
     Diagnostics(PageRowKeys.DIAGNOSTICS),
+    Training("training"),
     GoalsAndBests(PageRowKeys.GOALS_AND_BESTS),
     WorkoutSettings(PageRowKeys.WORKOUTS),
     Appearance(PageRowKeys.APPEARANCE),

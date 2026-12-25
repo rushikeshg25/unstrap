@@ -413,13 +413,17 @@ private fun AppRoot(
         container.workout.start(
             plan.sportType, plan.askToEnd, plan.target, plan.useGps, plan.keepRoute, plan.rest, plan.setsTarget,
             logSets = plan.logSets, structure = plan.structure, trackSets = plan.trackSets,
+            raceStart = plan.raceStart, routine = plan.routine,
         )
         saved?.let { s -> rootVm.saveSportSettings(plan.sportType, s) }
         nav.workoutStarted()
     }
     val pageHooks = PageHooks(
         container, dayVm, deviceVm, firmwareVm, workoutsVm, rootVm,
-        rememberHealthConnectActions(rootVm, deviceVm), rememberBackupActions(deviceVm),
+        org.openstrap.app.ui.root.PageActions(
+            rememberHealthConnectActions(rootVm, deviceVm), rememberBackupActions(deviceVm),
+            startTraining = { plan -> gates.startPlan(plan, null) },
+        ),
     )
     // Back closes what's open first (those screens handle it, registered later so they win). From a tab's root it goes
     // to the tab before, then to Today. On Today looking at a past day, back first returns to today. Only Today's back

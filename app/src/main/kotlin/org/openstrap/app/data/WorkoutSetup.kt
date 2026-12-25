@@ -92,6 +92,8 @@ data class WorkoutPlan(
     val logSets: Boolean = false,
     /** Rounds or periods, as [org.openstrap.app.data.db.AppWorkout.structure]. */
     val structure: String? = null,
+    val raceStart: Long? = null,
+    val routine: Routine? = null,
 )
 
 /** Choose's sports (workouts spec 2.1): [usual] gets the big card with Start, [recent] the small ones, by tile. */

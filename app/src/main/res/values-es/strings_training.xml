@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="training_title">Entrenamiento</string>
+    <string name="training_subtitle">Diario, planes y rutas</string>
+    <string name="training_journal">Diario de hábitos</string>
+    <string name="training_journal_note">Compara hábitos y sueño</string>
+    <string name="training_report">Informe semanal</string>
+    <string name="training_report_note">Compara dos semanas</string>
+    <string name="training_coach">Plan diario</string>
+    <string name="training_coach_note">Elige tu tiempo disponible</string>
+    <string name="training_sleep">Plan de sueño</string>
+    <string name="training_sleep_note">Hora de dormir y reloj interno</string>
+    <string name="training_gym">Rutinas de fuerza</string>
+    <string name="training_gym_note">Planifica series y revisa los músculos</string>
+    <string name="training_records">Récords personales</string>
+    <string name="training_records_note">Mejores marcas y cargas</string>
+    <string name="training_routes">Rutas guardadas</string>
+    <string name="training_routes_note">Mapa de calor y carreras virtuales</string>
+    <string name="training_loading">Cargando</string>
+    <string name="training_retry">Reintentar</string>
+    <string name="training_write_error">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="training_caffeine">Cafeína después de las 16 h</string>
+    <string name="training_meal">Comida dos horas antes de dormir</string>
+    <string name="training_alcohol">Alcohol</string>
+    <string name="training_evening">Entrenamiento nocturno</string>
+    <string name="training_sun">Luz solar por la mañana</string>
+    <string name="training_screen">Pantallas antes de dormir</string>
+    <string name="training_yes">Sí</string>
+    <string name="training_no">No</string>
+    <string name="training_skip">Omitir</string>
+    <string name="training_earlier">Anterior</string>
+    <string name="training_later">Siguiente</string>
+    <string name="training_impacts">Patrones de sueño</string>
+    <string name="training_compare_note">Comparamos el sueño tras cada respuesta durante 90 días, separando los días de ejercicio. Se necesitan cinco pares y solo se muestran asociaciones.</string>
+    <string name="training_difference">Diferencia al responder sí, <xliff:g id="value1">%1$+d</xliff:g> min. Sí en <xliff:g id="value2">%2$d</xliff:g> días y no en <xliff:g id="value3">%3$d</xliff:g>.</string>
+    <string name="training_period">Del <xliff:g id="value1">%1$s</xliff:g> al <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_sessions">Entrenamientos</string>
+    <string name="training_time">Tiempo activo</string>
+    <string name="training_mean_sleep">Sueño medio (<xliff:g id="value1">%1$d</xliff:g>)</string>
+    <string name="training_feeling">Ánimo medio</string>
+    <string name="training_none">Sin datos</string>
+    <string name="training_rating"><xliff:g id="value1">%1$.1f</xliff:g> de 5</string>
+    <string name="training_available">Tiempo disponible</string>
+    <string name="training_minutes"><xliff:g id="value1">%1$d</xliff:g> min</string>
+    <string name="training_learning">Aún no hay una puntuación fiable. Ve con calma si te apetece.</string>
+    <string name="training_rest">Tus señales sugieren un día tranquilo. Valora descansar.</string>
+    <string name="training_load">Alcanzaste tu carga diaria habitual. Puedes dar un paseo corto.</string>
+    <string name="training_easy">La recuperación es baja. Considera un paseo tranquilo.</string>
+    <string name="training_usual">Tu recuperación permite una actividad habitual a un ritmo cómodo.</string>
+    <string name="training_readiness">Recuperación</string>
+    <string name="training_plan"><xliff:g id="value1">%1$s</xliff:g>, <xliff:g id="value2">%2$d</xliff:g> min en zona <xliff:g id="value3">%3$d</xliff:g></string>
+    <string name="training_time_target">Se inicia un temporizador sin GPS. La zona es orientativa.</string>
+    <string name="training_start">Iniciar sesión</string>
+    <string name="training_lights_out">A dormir hacia las <xliff:g id="value1">%1$s</xliff:g></string>
+    <string name="training_need">Sueño necesario</string>
+    <string name="training_debt">Deuda de sueño</string>
+    <string name="training_wake">Despertar a las <xliff:g id="value1">%1$s</xliff:g></string>
+    <string name="training_bed_note">Plan para mañana. Sumamos hasta 45 minutos por sueño pendiente y 15 por un día intenso. No se programa una alarma.</string>
+    <string name="training_clock">Reloj interno</string>
+    <string name="training_need_nights">Para comparar el punto medio, registra tres noches entre semana y dos de fin de semana en 28 días.</string>
+    <string name="training_weekday">Centro entre semana</string>
+    <string name="training_weekend">Centro en fin de semana</string>
+    <string name="training_drift">Tu punto medio de sueño cambia <xliff:g id="value1">%1$d</xliff:g> min el fin de semana.</string>
+    <string name="training_push">Empuje</string>
+    <string name="training_pull">Tracción</string>
+    <string name="training_legs">Piernas</string>
+    <string name="training_name">Nombre de rutina</string>
+    <string name="training_order">Elige un ejercicio por serie, hasta diez series. Repite un ejercicio para añadir otra serie.</string>
+    <string name="training_undo">Deshacer</string>
+    <string name="training_clear">Limpiar</string>
+    <string name="training_replace">Actualizar rutina</string>
+    <string name="training_remove">Eliminar rutina</string>
+    <string name="training_chest">Pecho</string>
+    <string name="training_back">Espalda</string>
+    <string name="training_shoulders">Hombros</string>
+    <string name="training_arms">Brazos</string>
+    <string name="training_core">Abdomen</string>
+    <string name="training_glutes">Glúteos</string>
+    <string name="training_other">Otros</string>
+    <string name="training_muscles">Últimos siete días</string>
+    <string name="training_volume_note">Más brillo indica más series completas. Cada ejercicio cuenta para un grupo principal y el volumen es el peso por las repeticiones.</string>
+    <string name="training_no_sets">Completa una sesión de fuerza con series para ver tu semana.</string>
+    <plurals name="training_volume">
+        <item quantity="one"><xliff:g id="value1">%1$d</xliff:g> serie  <xliff:g id="value2">%2$s</xliff:g></item>
+        <item quantity="many"><xliff:g id="value1">%1$d</xliff:g> series  <xliff:g id="value2">%2$s</xliff:g></item>
+        <item quantity="other"><xliff:g id="value1">%1$d</xliff:g> series  <xliff:g id="value2">%2$s</xliff:g></item>
+    </plurals>
+    <string name="training_empty">Tus marcas aparecerán al registrar entrenamientos.</string>
+    <string name="training_lift_records">Series más pesadas</string>
+    <string name="training_reps"><xliff:g id="value1">%1$d</xliff:g> × <xliff:g id="value2">%2$s</xliff:g></string>
+    <string name="training_routes_explain">Hasta 100 rutas GPS guardadas de más de 100 m. Activa el guardado al empezar un entrenamiento al aire libre.</string>
+    <string name="training_heatmap">Mapa de calor</string>
+    <string name="training_all">Todas</string>
+    <string name="training_similar">Mismo recorrido</string>
+    <string name="training_hide">Ocultar extremos</string>
+    <string name="training_heat_note">El naranja indica visitas repetidas. Ocultar extremos omite 200 m alrededor del inicio y del final en este mapa.</string>
+    <string name="training_masked">No hay ruta visible fuera del área oculta.</string>
+    <string name="training_matched"><xliff:g id="value1">%1$d</xliff:g> rutas similares. Mejor tiempo <xliff:g id="value2">%2$s</xliff:g>.</string>
+    <string name="training_fastest">Más rápida</string>
+    <string name="training_latest">Más reciente</string>
+    <string name="training_race_note">Empieza en el mismo sitio y dirección. Se usa GPS sin guardar otra ruta. Una vibración larga indica retraso y dos cortas indican ventaja.</string>
+    <string name="training_race">Competir con esta marca</string>
+    <string name="training_pick">Elige una ruta</string>
+    <string name="training_align">Buscando ruta</string>
+    <string name="training_even">Al ritmo</string>
+    <string name="training_ahead">Ventaja <xliff:g id="value1">%1$d</xliff:g> s</string>
+    <string name="training_behind">Retraso <xliff:g id="value1">%1$d</xliff:g> s</string>
+</resources>
