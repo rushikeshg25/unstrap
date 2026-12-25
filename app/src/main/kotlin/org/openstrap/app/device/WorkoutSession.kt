@@ -1344,7 +1344,7 @@ class WorkoutSession(
             if (r.workout.start != w.start) return
             val t = now()
             if (tick++ % KCAL_READ_TICKS == 0) {
-                history = catching { dao.appWorkoutHeartRateOnce(w.start).filter { it.fromHistory } }
+                history = catching { dao.appWorkoutHistoryOnce(w.start) }
                     .onFailure { log("kcal: synced heart rate not read: $it") }.getOrDefault(history)
                 synced = catching {
                     dao.activityOnce(r.workout.from - 60, t + 60).filter { it.steps in 0..250 }.associate { it.timestamp / 60 * 60 to it.steps }

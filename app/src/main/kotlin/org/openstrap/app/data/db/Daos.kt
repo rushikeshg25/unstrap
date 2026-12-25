@@ -1000,6 +1000,10 @@ interface RangedReads {
     )
     suspend fun workoutHeartRatePage(from: Long, to: Long, afterStart: Long, afterTime: Long, limit: Int): List<WorkoutHeartRate>
 
+    /** Only the synced gaps. The live calorie ticker already has its per-second readings in memory. */
+    @Query("SELECT * FROM app_workout_hr WHERE workoutStart = :start AND fromHistory = 1 ORDER BY timestamp")
+    suspend fun appWorkoutHistoryOnce(start: Long): List<AppWorkoutHeartRate>
+
     /** As [workoutHeartRatePage], for the phone's workouts. */
     @Query(
         "SELECT * FROM app_workout_hr WHERE workoutStart BETWEEN :from AND :to AND " +
