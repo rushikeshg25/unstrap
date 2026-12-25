@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_plugged">La última lectura indicaba carga.</string>
+    <string name="s36_learning">La estimación requiere una lectura reciente, seis horas de uso y una bajada de al menos tres puntos.</string>
+    <string name="s36_left">Tiempo restante</string>
+    <string name="s36_days">%1$s d</string>
+    <string name="s36_rate">Consumo diario</string>
+    <string name="s36_day_rate">%1$s%%</string>
+    <string name="s36_charge_now">Carga pronto para mantener una reserva.</string>
+    <string name="s36_charge_by">Carga hacia %1$s para reservar un %2$d%%. El consumo puede variar.</string>
+</resources>

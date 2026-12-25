@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_plugged">Last reading showed charging.</string>
+    <string name="s36_learning">A forecast needs a recent reading, six hours of observed use and a drop of at least three points.</string>
+    <string name="s36_left">Estimated time left</string>
+    <string name="s36_days">%1$s d</string>
+    <string name="s36_rate">Average daily use</string>
+    <string name="s36_day_rate">%1$s%%</string>
+    <string name="s36_charge_now">Charge soon to keep a reserve.</string>
+    <string name="s36_charge_by">Charge around %1$s for a %2$d%% reserve. Actual use varies.</string>
+</resources>

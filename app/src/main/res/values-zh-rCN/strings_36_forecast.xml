@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_plugged">上次读数显示正在充电。</string>
+    <string name="s36_learning">预测需要近期读数、至少六小时的使用记录和至少三个百分点的下降。</string>
+    <string name="s36_left">预计剩余时间</string>
+    <string name="s36_days">%1$s 天</string>
+    <string name="s36_rate">平均每日耗电</string>
+    <string name="s36_day_rate">%1$s%%</string>
+    <string name="s36_charge_now">请尽快充电以保留备用电量。</string>
+    <string name="s36_charge_by">建议在 %1$s 左右充电，预留 %2$d%% 电量。实际用量会有变化。</string>
+</resources>
