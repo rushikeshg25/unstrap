@@ -3,7 +3,7 @@ package org.openstrap.app.data
 import kotlin.math.ceil
 
 /** A blended discharge rate across observed use. No extrapolation across gaps, charges or level increases. */
-internal data class ChargeForecast(val emptyAt: Long, val chargeAt: Long, val dailyDrop: Double) {
+internal data class ChargeForecast(val emptyAt: Long, val reserveAt: Long, val dailyDrop: Double) {
     companion object {
         const val RESERVE = 10
         const val DAY = 86_400L

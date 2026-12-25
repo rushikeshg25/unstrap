@@ -13,7 +13,7 @@ class ChargeForecastTest {
             sample(16, 55), sample(17, 30, fresh = true), sample(20, 27))
         val f = requireNotNull(ChargeForecast.estimate(BatteryHistory(points), 21 * 3600))
         assertEquals(47 * 3600L, f.emptyAt)
-        assertEquals(37 * 3600L, f.chargeAt)
+        assertEquals(37 * 3600L, f.reserveAt)
         assertEquals(24.0, f.dailyDrop, 0.01)
     }
 
