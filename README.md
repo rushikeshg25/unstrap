@@ -73,6 +73,8 @@ Bluetooth sync and route previews work offline after pairing. The app contacts Z
 
 ## Good to know
 
+- **Strap battery.** Enable [history](docs/36-history.md) on the Strap page for a local chart, estimated time left and optional reminders before bed or a workout. Turning it off clears the history and reminder times.
+- **Recording quality.** Check connection details on the Strap page. Saved workouts show a [heart rate timeline](docs/36-timeline.md) and a [coverage report](docs/36-report.md) that separates missing minutes from pauses.
 - **Samsung workout Live Updates.** On Android 16 or later, start a run or an indoor cardio workout and tap the notification to return to the live screen. If the timer is missing, check **Settings → Lock screen and AOD → Now bar → Live notifications** for Unstrap Personal. [One UI controls which apps appear there](https://www.samsung.com/uk/support/mobile-devices/how-to-use-the-now-bar-on-the-lock-screen-of-your-samsung-galaxy-device/). If Android disables Live Updates or rejects both formats, the workout keeps its black notification card.
 - **The first pairing still needs Zepp.** The strap only accepts a first pairing Zepp's server has signed. After that, everything is local.
 - **Scores won't match Zepp's.** unstrap uses its own model, written out in plain words in [calculations.md](docs/algorithms/calculations.md), with the research behind it in [evidence-review.md](docs/algorithms/evidence-review.md). Recovery needs about a week of nights before it shows a score, and settles over four weeks.
@@ -96,7 +98,7 @@ For a personal release, use a private Android signing key stored outside the rep
 "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-The default version is `3.5.0-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.5.1-personal.1`. Only the first three numbers determine the Android version code.
+The default version is `3.6.0-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.6.1-personal.1`. Only the first three numbers determine the Android version code.
 
 `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 
