@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_heart_timeline">Cronología del pulso</string>
+    <string name="s36_unavailable">No hay un intervalo disponible.</string>
+    <string name="s36_live">En directo   %1$s</string>
+    <string name="s36_synced">Sincronizado   %1$s</string>
+    <string name="s36_missing">Sin muestra   %1$s</string>
+    <string name="s36_paused">En pausa   %1$s</string>
+    <string name="s36_hr_note">Los minutos sincronizados vienen de la pulsera. El pulso en directo tiene prioridad. Las pausas se indican aparte.</string>
+    <string name="s36_strap_note">Solo se muestran las lecturas guardadas por la pulsera. Puede haber segundos sin muestras entre lecturas.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_heart_timeline">心率时间线</string>
+    <string name="s36_unavailable">暂无时间范围。</string>
+    <string name="s36_live">实时   %1$s</string>
+    <string name="s36_synced">已同步   %1$s</string>
+    <string name="s36_missing">无采样   %1$s</string>
+    <string name="s36_paused">已暂停   %1$s</string>
+    <string name="s36_hr_note">同步的分钟数据来自手环历史记录。优先使用实时读数，暂停时间单独显示。</string>
+    <string name="s36_strap_note">仅显示手环已保存的读数。采样间隔较长时，部分秒数会没有读数。</string>
+</resources>
