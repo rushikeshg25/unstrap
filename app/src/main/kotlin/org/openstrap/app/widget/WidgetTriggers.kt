@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -123,10 +123,13 @@ internal fun CoroutineScope.watchWidgetTriggers(t: WidgetTriggers, changed: (Set
     // ticks on its own, the heart rate needs a redraw.
     launch {
         t.workoutState.map { it is WorkoutState.Recording }.distinctUntilChanged()
-            .flatMapLatest { recording -> if (recording) t.liveHeartRate.distinctUntilChanged().drop(1).conflate() else emptyFlow() }
-            .collect {
-                changed(setOf(WidgetKind.Start, WidgetKind.Moment))
-                delay(HEART_EVERY_MS)
+            .collectLatest { recording ->
+                if (!recording) return@collectLatest
+                // Keep the delay inside this recording. Ending it cancels both the timer and the pending redraw.
+                t.liveHeartRate.distinctUntilChanged().drop(1).conflate().collect {
+                    changed(setOf(WidgetKind.Start, WidgetKind.Moment))
+                    delay(HEART_EVERY_MS)
+                }
             }
     }
     launch {
