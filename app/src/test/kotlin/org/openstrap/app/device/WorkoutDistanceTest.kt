@@ -22,6 +22,26 @@ class WorkoutDistanceTest {
         WorkoutDistance.Track(route, steps, 175, routeSince = since, stepsSince = since, before = before)
 
     @Test
+    fun stepsWhilePausedDoNotInflateDistanceOrCadence() {
+        val samples = track(steps = totals(t0, 5))
+        val paused = AppWorkout(t0, null, SportTypes.WALK, pausedAt = t0 + 60)
+        val resumed = paused.withPause(t0 + 60, t0 + 180)
+        val stride = Activity.stepLength(100, 175)
+        assertEquals(100 * stride, WorkoutDistance.shown(paused, t0 + 180, samples)!!.first, 0.01f)
+        assertEquals(300 * stride, WorkoutDistance.shown(resumed, t0 + 300, samples)!!.first, 0.01f)
+        assertEquals(200 * stride, WorkoutDistance.shown(resumed.copy(shownStart = t0 + 120), t0 + 300, samples)!!.first, 0.01f)
+    }
+
+    @Test
+    fun aStepSampleAcrossAPauseCountsOnlyItsMovingShareBeforeGps() {
+        val w = AppWorkout(t0, t0 + 300, SportTypes.WALK).withPause(t0 + 30, t0 + 90)
+        val route = line(180).map { it.copy(t = it.t + 120) }
+        val gps = WorkoutDistance.shown(w, t0 + 300, track(route))!!
+        val mixed = WorkoutDistance.shown(w, t0 + 300, track(route, totals(t0, 5)))!!
+        assertEquals(gps.first + 100 * Activity.stepLength(100, 175), mixed.first, 0.01f)
+    }
+
+    @Test
     fun anEarlyEndLeavesOutTheRouteAfterIt() {
         val route = line(600)
         val all = WorkoutDistance.shown(AppWorkout(t0, t0 + 600, SportTypes.WALK), t0 + 600, track(route))!!
