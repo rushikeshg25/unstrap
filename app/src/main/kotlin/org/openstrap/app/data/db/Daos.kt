@@ -883,6 +883,19 @@ interface HealthDao : RangedReads {
  */
 @Suppress("TooManyFunctions") // As HealthDao: one function per query.
 interface RangedReads {
+    /** Apply the saved-route limit before loading workout rows into Training. */
+    @Query("SELECT * FROM app_workout WHERE `end` IS NOT NULL AND keepRoute = 1 ORDER BY start DESC LIMIT 100")
+    suspend fun recentRouteWorkouts(): List<AppWorkout>
+
+    /** Completed sets inside the displayed workout and starting in [from, until). */
+    @Query(
+        "SELECT s.* FROM app_workout_set s JOIN app_workout w ON w.start = s.workoutStart " +
+            "WHERE w.`end` >= :from AND s.start >= :from AND s.start < :until " +
+            "AND s.start >= COALESCE(w.shownStart, w.start) AND s.`end` <= w.`end` " +
+            "ORDER BY s.workoutStart, s.`index`",
+    )
+    suspend fun trainingSets(from: Long, until: Long): List<AppWorkoutSet>
+
     /** Only the saved part of a phone session. A trim keeps the original samples for Undo. */
     @Query(
         "SELECT hr.* FROM app_workout AS w JOIN app_workout_hr AS hr ON hr.workoutStart = w.start " +
