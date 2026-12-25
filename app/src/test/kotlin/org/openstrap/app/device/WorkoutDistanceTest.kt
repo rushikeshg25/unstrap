@@ -52,7 +52,8 @@ class WorkoutDistanceTest {
         val gps = WorkoutDistance.shown(w, t0 + 180, track(route))!!
         val mixed = WorkoutDistance.shown(w, t0 + 180, track(route, steps))!!
         assertEquals(gps.first + 150 * stride, mixed.first, 0.01f)
-        assertEquals(75, WorkoutDistance.taken(steps, t0, t0 + 90, listOf(t0 + 75..t0 + 120)))
+        // The pause runs past the cut. At 100 steps per minute, the 75 active seconds give 125 steps.
+        assertEquals(100 * 75 / 60, WorkoutDistance.taken(steps, t0, t0 + 90, listOf(t0 + 75..t0 + 120)))
     }
 
     @Test
