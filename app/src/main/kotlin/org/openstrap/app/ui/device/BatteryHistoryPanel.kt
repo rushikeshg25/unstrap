@@ -51,6 +51,7 @@ internal fun BatteryHistoryRow(history: Flow<BatteryHistory?>, onTrack: (Boolean
         SwitchRow(stringResource(R.string.s36_track), null, log != null, onTrack, divider = false)
         HaloNote(stringResource(R.string.s36_opt_in))
         log?.let { saved ->
+            BatteryForecast(saved)
             BatteryHistoryPanel(saved)
         }
     }
