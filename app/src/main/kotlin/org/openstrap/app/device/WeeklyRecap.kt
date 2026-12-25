@@ -15,9 +15,18 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
+import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.openstrap.app.data.Today
 import org.openstrap.app.MainActivity
 import org.openstrap.app.OpenStrapApp
 import org.openstrap.app.R
@@ -39,10 +48,43 @@ object WeeklyRecap {
     /** The morning hours it may come in. */
     private val MORNING = LocalTime.of(8, 0)..LocalTime.of(12, 0)
 
-    /** Looks every few hours, so one look falls in the morning; a no-op when already scheduled. */
-    fun schedule(context: Context) {
-        val request = PeriodicWorkRequestBuilder<RecapWorker>(3, TimeUnit.HOURS).build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+    private val scheduling = Mutex()
+    private const val WEEK_DAYS = 7L
+    private const val RETRY_HOURS = 1L
+
+    /** Follow the switch even when it is restored from backup. Preserve the existing unique work name on upgrade. */
+    fun schedule(app: OpenStrapApp) {
+        app.container.appScope.launch {
+            val changes = Today.changes(app).onStart { emit(Unit) }
+            combine(app.container.settings.weeklyRecap, changes) { _, _ -> Unit }.collect {
+                plan(app, afterCheck = false)
+            }
+        }
+    }
+
+    internal fun nextCheck(now: ZonedDateTime, firstDay: DayOfWeek, sent: Long?, afterCheck: Boolean): ZonedDateTime {
+        val week = Rewards.weekStart(now.toLocalDate(), firstDay)
+        val start = week.atTime(MORNING.start).atZone(now.zone)
+        val attempt = if (afterCheck) now.plusHours(RETRY_HOURS) else now
+        return when {
+            now.isBefore(start) -> start
+            sent != week.minusWeeks(1).toEpochDay() && attempt.isBefore(week.atTime(MORNING.endInclusive).atZone(now.zone)) -> attempt
+            else -> start.plusWeeks(1)
+        }
+    }
+
+    /** UPDATE leaves a running check alone. A delayed wake always replans in the current local time zone. */
+    internal suspend fun plan(app: OpenStrapApp, afterCheck: Boolean) = scheduling.withLock {
+        val work = WorkManager.getInstance(app)
+        val settings = app.container.settings
+        if (settings.weeklyRecap.first()) {
+            val next = nextCheck(ZonedDateTime.now(), app.container.rewards.firstDay, settings.recapWeek.first(), afterCheck)
+            val request = PeriodicWorkRequestBuilder<RecapWorker>(WEEK_DAYS, TimeUnit.DAYS)
+                .setNextScheduleTimeOverride(next.toInstant().toEpochMilli()).build()
+            work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request).await()
+        } else {
+            work.cancelUniqueWork(WORK).await()
+        }
     }
 
     /** Posts last week's recap when it's the first morning of the week, the switch is on and it hasn't been sent. */
@@ -71,6 +113,7 @@ object WeeklyRecap {
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         // Sent once it has been shown: a denied permission or a failed post leaves the week for the next look this morning.
+        if (!settings.weeklyRecap.first()) return
         val text = RewardsCopy.recapText(week, Rewards.inARow(weeks, lastWeek))
         val shown = catching { show(context, RewardsCopy.weekRange(lastWeek), text) }
             .onFailure { Log.w("unstrap", "weekly recap: not shown: $it") }
@@ -99,10 +142,11 @@ object WeeklyRecap {
     }
 }
 
-/** The recap's look every few hours ([WeeklyRecap.schedule]). A failed look is logged, and the next one tries again. */
+/** Check the local morning window again on delivery, then plan the next eligible check. */
 class RecapWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         catching { WeeklyRecap.check(applicationContext) }.onFailure { Log.w("unstrap", "weekly recap: look failed: $it") }
+        WeeklyRecap.plan(applicationContext as OpenStrapApp, afterCheck = true)
         return Result.success()
     }
 }
