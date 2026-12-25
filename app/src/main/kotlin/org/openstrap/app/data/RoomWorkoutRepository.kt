@@ -163,6 +163,7 @@ class RoomWorkoutRepository(
                     w.pauseRanges, w.effectFromStrap,
                     Structure.parse(w.structure), rounds, below,
                     below?.let { restBefore(w, it) },
+                    usedGps = w.useGps, keptRoute = w.keepRoute,
                 )
             }
 

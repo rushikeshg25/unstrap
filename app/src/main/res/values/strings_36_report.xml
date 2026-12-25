@@ -1,0 +1,14 @@
+<resources>
+    <string name="s36_report">Workout quality</string>
+    <string name="s36_hr_cover">Heart rate coverage</string>
+    <string name="s36_hr_live">Live coverage</string>
+    <string name="s36_gaps">Missing time</string>
+    <string name="s36_longest">Longest gap</string>
+    <string name="s36_gps">GPS coverage</string>
+    <string name="s36_no_route">Unavailable</string>
+    <string name="s36_private_route">Route not saved</string>
+    <string name="s36_no_gps">Off</string>
+    <string name="s36_step_dist">Step estimate</string>
+    <string name="s36_gps_dist">GPS distance</string>
+    <string name="s36_report_note">Heart rate includes synced minutes. GPS counts seconds with usable saved fixes. Pauses are excluded. Distance can include steps before GPS settled.</string>
+</resources>

@@ -146,6 +146,7 @@ fun GlowWorkoutDetailScreen(
             }
             if (shown.heartRate.isNotEmpty() || w.averageHeartRate != null) item { HeartRateCard(shown) }
             item { HeartTimelineButton(shown, null) }
+            item { WorkoutQualityButton(shown, null) }
             val activeKcal = Workouts.activeKcal(shown, bmrPerMinute)
             val facts = WorkoutDetailCopy.facts(
                 shown.distanceMeters, shown.distanceFromSteps,
@@ -241,6 +242,7 @@ private fun PastSummary(
                     // Always there, even before any heart rate, since it holds Trim.
                     HeartRateCard(a, trim)
                     HeartTimelineButton(a, summary)
+                    WorkoutQualityButton(a, summary)
                     val facts = WorkoutDetailCopy.facts(
                         a.distanceMeters, a.distanceFromSteps, (a.durationSeconds - a.activeSeconds).coerceAtLeast(0), w.steps, w.calories,
                         activeKcal = Workouts.activeKcal(a, null),

@@ -1,0 +1,56 @@
+package org.openstrap.app.ui.glow
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import org.openstrap.app.R
+import org.openstrap.app.data.HeartTimeline
+import org.openstrap.app.data.WorkoutAnalysis
+import org.openstrap.app.data.WorkoutQuality
+import org.openstrap.app.data.WorkoutSummaryData
+import org.openstrap.app.presentation.Units
+import java.text.NumberFormat
+
+@Composable
+internal fun WorkoutQualityButton(a: WorkoutAnalysis, summary: WorkoutSummaryData?) {
+    var open by rememberSaveable(a.workout.start) { mutableStateOf(false) }
+    val title = stringResource(R.string.s36_report)
+    HaloButton(title, { open = true }, Modifier.fillMaxWidth())
+    if (open) HaloSheet({ open = false }, title) {
+        val result = remember(a, summary) {
+            val points = summary?.takeIf { it.usedGps && it.keptRoute }?.route
+            HeartTimeline.forWorkout(a, summary)?.let { WorkoutQuality.measure(it, points) }
+        }
+        if (result == null || result.active <= 0) HaloNote(stringResource(R.string.s36_unavailable))
+        else WorkoutQualityPanel(result, a.fromPhone, summary?.usedGps == true, a.distanceMeters, a.distanceFromSteps)
+    }
+}
+
+@Composable
+internal fun WorkoutQualityPanel(q: WorkoutQuality, phone: Boolean, gps: Boolean, metres: Float?, steps: Boolean) {
+    val format = NumberFormat.getPercentInstance().apply { maximumFractionDigits = 1 }
+    fun percent(seconds: Int) = format.format(seconds.toDouble() / q.active)
+    Column {
+        FactRow(stringResource(R.string.s36_hr_cover), percent(q.active - q.missing))
+        if (phone) FactRow(stringResource(R.string.s36_hr_live), percent(q.live))
+        FactRow(stringResource(R.string.s36_gaps), Units.workoutClock(q.missing.toLong()))
+        FactRow(stringResource(R.string.s36_longest), Units.workoutClock(q.longestGap.toLong()))
+        val gpsLabel = when {
+            q.gpsSeconds != null -> percent(q.gpsSeconds)
+            !phone -> stringResource(R.string.s36_no_route)
+            gps -> stringResource(R.string.s36_private_route)
+            else -> stringResource(R.string.s36_no_gps)
+        }
+        FactRow(stringResource(R.string.s36_gps), gpsLabel)
+        val distance = metres?.let { Units.distance(it, Units.Precision.Workout, steps) }
+        if (distance != null) FactRow(stringResource(if (steps) R.string.s36_step_dist else R.string.s36_gps_dist), distance)
+        HaloNote(stringResource(if (phone) R.string.s36_report_note else R.string.s36_strap_note))
+    }
+}
