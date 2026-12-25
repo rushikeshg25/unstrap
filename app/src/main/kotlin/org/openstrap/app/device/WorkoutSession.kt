@@ -440,6 +440,10 @@ class WorkoutSession(
     private fun pauseFrom(toStrap: Boolean) = update { w ->
         if (w.pausedAt != null) w else {
             flush()
+            if (w.useGps) {
+                location.stop()
+                _gps.value = GpsState.Off
+            }
             w.copy(pausedAt = now()).also { strapState(org.openstrap.protocol.services.SportSession.State.PAUSE, it, send = toStrap) }
         }
     }
@@ -459,7 +463,11 @@ class WorkoutSession(
     fun resume() = resumeFrom(toStrap = true)
 
     private fun resumeFrom(toStrap: Boolean) = update { w ->
-        (w.pausedAt?.let { w.withPause(it, now()) } ?: w).also { if (it != w) strapState(org.openstrap.protocol.services.SportSession.State.RESUME, it, send = toStrap) }
+        val since = w.pausedAt ?: return@update w
+        if (w.useGps) {
+            _gps.value = if (location.start(resuming = true)) GpsState.Searching else GpsState.Unavailable
+        }
+        w.withPause(since, now()).also { strapState(org.openstrap.protocol.services.SportSession.State.RESUME, it, send = toStrap) }
     }
 
     /* ---------------------------------- The strap's own session (0x0019) ---------------------------------- */
@@ -1161,9 +1169,9 @@ class WorkoutSession(
     private val location = WorkoutLocation(context) { p ->
         val r = _state.value as? WorkoutState.Recording ?: return@WorkoutLocation
         // Nothing after End began: the route is read for the stored workout.
-        if (ending) return@WorkoutLocation
+        if (ending || r.paused) return@WorkoutLocation
         _gps.value = GpsState.Fixed
-        if (!r.paused) _route.update { it + p }
+        _route.update { it + p }
     }
     private var heightCm: Int? = null
 
@@ -1238,12 +1246,13 @@ class WorkoutSession(
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
         // No permission or no GPS provider: the workout says it doesn't use GPS, and measures from the strap's steps.
         _gps.value = GpsState.Off
-        val w = if (w0.useGps && !location.start()) {
+        val startGps = w0.useGps && w0.pausedAt == null
+        val w = if (startGps && !location.start()) {
             log("workout: GPS not available, distance from the strap's steps")
             _gps.value = GpsState.Unavailable
             w0.copy(useGps = false).also { catching { dao.upsertAppWorkout(it) }.onFailure { e -> log("workout not saved: ${e.message}") } }
         } else {
-            if (w0.useGps) _gps.value = GpsState.Searching
+            if (startGps) _gps.value = GpsState.Searching
             w0
         }
         ending = false
