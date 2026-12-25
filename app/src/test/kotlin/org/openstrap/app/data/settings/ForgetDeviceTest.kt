@@ -57,12 +57,29 @@ class ForgetDeviceTest {
         val strap = setOf(
             "device_address", "device_auth_key", "device_name",
             "companion_association_id", "companion_declined", "held_disconnected",
-            "strap_battery", "strap_charging", "strap_last_sync_done", "strap_sync_failing_since",
+            "battery_log", "strap_battery", "strap_charging", "strap_last_sync_done", "strap_sync_failing_since",
             "zepp_app_token", "zepp_user_id", "zepp_api_base", "zepp_china", "zepp_login_token", "zepp_app_token_at", "zepp_app_ttl",
             "last_sync_gdsp_1", "last_sync_gdsp_16",
         )
         assertEquals(all.toSet() - strap, store.data.first().asMap().keys.map { it.name }.toSet())
         assertEquals(strap - setOf("last_sync_gdsp_1", "last_sync_gdsp_16"), SettingsStore.STRAP_KEYS)
+    }
+
+    @Test fun batteryLogIsOptInAndCannotReturnAfterDisablingOrChangingStraps() = runTest {
+        val reading = org.openstrap.app.data.BatteryPoint(120, 90, false, false)
+        settings.savePairedDevice(PairedDevice("A", "key", "strap"))
+        settings.recordBattery(reading)
+        assertEquals(null, settings.batteryHistory.first())
+        settings.setBatteryHistory(true)
+        settings.recordBattery(reading)
+        assertEquals(listOf(reading), settings.batteryHistory.first()?.points)
+        settings.setBatteryHistory(false)
+        settings.recordBattery(reading)
+        assertEquals(null, settings.batteryHistory.first())
+        settings.setBatteryHistory(true)
+        settings.recordBattery(reading)
+        settings.savePairedDevice(PairedDevice("B", "another", "new"))
+        assertEquals(null, settings.batteryHistory.first())
     }
 
     @Test fun `a failure is kept from its first time and a full sync's success ends it`() = runTest {

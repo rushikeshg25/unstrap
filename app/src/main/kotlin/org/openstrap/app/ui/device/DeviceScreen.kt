@@ -266,6 +266,9 @@ fun DeviceScreen(
         } else if (connection is ConnectionState.Disconnected || failed != null) item {
             HaloNote(stringResource(R.string.you_strap_away_note), variant = NoteVariant.Footnote)
         }
+        item {
+            BatteryHistoryRow(vm.batteryHistory, vm::trackBattery)
+        }
         val connected = connection is ConnectionState.Connected
         // "As last read" only says something where a row has a value read from the strap.
         val anyRead = alarmsSummary(alarms) != null || healthAlertsSummary(alarms) != null

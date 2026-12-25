@@ -1,6 +1,8 @@
 package org.openstrap.app.data.settings
 
 import android.content.Context
+import org.openstrap.app.data.BatteryHistory
+import org.openstrap.app.data.BatteryPoint
 import org.openstrap.app.data.Routine
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -142,6 +144,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
 
     suspend fun savePairedDevice(device: PairedDevice) {
         store.edit {
+            if (it[address] != device.address) it.remove(batteryLog)
             it[address] = device.address
             it[authKey] = device.authKeyHex
             it[name] = device.name
@@ -561,6 +564,25 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[hcSynced] = epochSeconds }
     }
 
+    // Presence is the opt-in. Removing the key atomically disables recording and deletes the history.
+    private val batteryLog = stringPreferencesKey(SettingsKeys.BATTERY_LOG)
+    internal val batteryEnabled = read { it.contains(batteryLog) }
+    internal val batteryHistory = read { it[batteryLog] }.map { it?.let(BatteryHistory::decode) }
+
+    internal suspend fun setBatteryHistory(on: Boolean) {
+        store.edit { prefs ->
+            if (!on) prefs.remove(batteryLog)
+            else if (prefs.contains(address) && !prefs.contains(batteryLog)) prefs[batteryLog] = ""
+        }
+    }
+
+    internal suspend fun recordBattery(point: BatteryPoint) {
+        store.edit { prefs ->
+            val old = prefs[batteryLog] ?: return@edit
+            prefs[batteryLog] = BatteryHistory.decode(old).append(point).encode()
+        }
+    }
+
     private val strapBattery = androidx.datastore.preferences.core.intPreferencesKey(SettingsKeys.STRAP_BATTERY)
     private val strapCharging = androidx.datastore.preferences.core.booleanPreferencesKey(SettingsKeys.STRAP_CHARGING)
     private val syncDone = longPreferencesKey(SettingsKeys.STRAP_LAST_SYNC_DONE)
@@ -714,7 +736,7 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
             setOf(
                 DEVICE_ADDRESS, DEVICE_AUTH_KEY, DEVICE_NAME,
                 COMPANION_ASSOCIATION_ID, COMPANION_DECLINED, HELD_DISCONNECTED,
-                STRAP_BATTERY, STRAP_CHARGING, STRAP_LAST_SYNC_DONE, STRAP_SYNC_FAILING_SINCE,
+                BATTERY_LOG, STRAP_BATTERY, STRAP_CHARGING, STRAP_LAST_SYNC_DONE, STRAP_SYNC_FAILING_SINCE,
                 ZEPP_APP_TOKEN, ZEPP_USER_ID, ZEPP_API_BASE, ZEPP_CHINA, ZEPP_LOGIN_TOKEN, ZEPP_APP_TOKEN_AT, ZEPP_APP_TTL,
             )
         }
@@ -788,6 +810,7 @@ object SettingsKeys {
     const val HEALTH_CONNECT_AUTO = "health_connect_auto"
     const val HEALTH_CONNECT_SYNCED = "health_connect_synced"
     const val HEALTH_CONNECT_AUTO_STOPPED = "health_connect_auto_stopped"
+    const val BATTERY_LOG = "battery_log"
     const val STRAP_BATTERY = "strap_battery"
     const val STRAP_CHARGING = "strap_charging"
     const val STRAP_LAST_SYNC_DONE = "strap_last_sync_done"
