@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
 import org.openstrap.app.data.answerHabit
+import org.openstrap.app.data.Days
 import org.openstrap.app.data.JOURNAL_DAYS
 import org.openstrap.app.data.RaceTrack
 import org.openstrap.app.data.RecoveryResult
@@ -83,15 +84,13 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     val recovery = if (tool == Tool.Coach || tool == Tool.Sleep) {
         container.health.recovery(today, container.settings.profile.first())
     } else null
-    val sets = if (tool == Tool.Records || tool == Tool.Routines) {
-        val finished = dao.appWorkoutsAll().filter { it.end != null }.associateBy { it.start }
-        dao.setsAll().filter { set ->
-            val workout = finished[set.workoutStart]
-            workout != null && set.end != null && set.start >= workout.from && set.end <= requireNotNull(workout.end)
-        }
-    } else emptyList()
+    val sets = when (tool) {
+        Tool.Records -> dao.trainingSets(Long.MIN_VALUE, Long.MAX_VALUE)
+        Tool.Routines -> dao.trainingSets(Days.start(today.minusDays(6), zone), Days.end(today, zone))
+        else -> emptyList()
+    }
     val courses = if (tool == Tool.Routes) {
-        dao.appWorkoutsAll().filter { it.keepRoute && it.end != null }.sortedByDescending { it.start }.take(100).mapNotNull { w ->
+        dao.recentRouteWorkouts().mapNotNull { w ->
             RaceTrack.from(w, dao.routeOnce(w.start).map { it.point })
         }
     } else emptyList()
@@ -146,7 +145,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Report -> Report(history)
         Tool.Coach -> Coach(history, requireNotNull(data.recovery), idle, hooks.startTraining)
         Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
-        Tool.Routines -> Routines(hooks, data.sets, idle, today)
+        Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }

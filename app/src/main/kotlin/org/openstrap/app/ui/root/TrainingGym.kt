@@ -52,7 +52,7 @@ import org.openstrap.app.ui.theme.SportColors
 import org.openstrap.app.data.settings.Units as Weight
 
 @Composable
-internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle: Boolean, today: java.time.LocalDate) {
+internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle: Boolean) {
     val settings = hooks.container.settings
     val saved by settings.routines.collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
@@ -106,7 +106,7 @@ internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle:
             }, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, enabled = idle && order.isNotEmpty(),
         )
     }
-    MuscleMap(sets, today)
+    MuscleMap(sets)
 }
 
 private val muscles = listOf(
@@ -117,7 +117,7 @@ private val muscles = listOf(
 // This APK includes all three translations. We read old lift names in isolated contexts without switching the UI locale.
 @android.annotation.SuppressLint("AppBundleLocaleChanges")
 @Composable
-private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>, today: java.time.LocalDate) {
+private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val lookup = remember(context, configuration) {
@@ -130,10 +130,7 @@ private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>, today: java.time.LocalD
             }
         }
     }
-    val zone = java.time.ZoneId.systemDefault()
-    val volumes = remember(sets, today, lookup) {
-        Gym.volumes(sets.filter { Days.date(it.start, zone) in today.minusDays(6)..today }, lookup)
-    }
+    val volumes = remember(sets, lookup) { Gym.volumes(sets, lookup) }
     TrainingTitle(stringResource(R.string.training_muscles))
     TrainingNote(stringResource(R.string.training_volume_note))
     var picked by rememberSaveable { mutableStateOf<Muscle?>(null) }
