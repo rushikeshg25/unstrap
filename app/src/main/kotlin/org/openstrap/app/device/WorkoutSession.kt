@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -1303,17 +1304,19 @@ class WorkoutSession(
                     stepTotals = stepTotals + (t to s.steps)
                 }
             }
-            launch { countKcal(w, maxHr) }
+            launch { countKcal(w, maxHr, this) }
             // Strength rest is timed to the second, not to the flush.
             if (w.sportType in org.openstrap.app.data.SportTypes.STRENGTH) launch {
                 while (isActive) {
                     delay(1_000)
+                    _state.waitWhilePaused()
                     checkRest()
                 }
             }
             // So are a structured workout's rounds, screen on or off.
             if (org.openstrap.app.data.Structure.parse(w.structure) != null) launch {
                 while (isActive) {
+                    _state.waitWhilePaused()
                     stepRounds(skip = false)
                     delay(1_000 - System.currentTimeMillis() % 1_000)
                 }
@@ -1326,7 +1329,10 @@ class WorkoutSession(
                     flush()
                     saveDistance()
                 }
-                _history.value = synchronized(allReadings) { allReadings.toList() }
+                // Readings only append within a session. A flush still retries failed writes while paused.
+                synchronized(allReadings) {
+                    if (_history.value.size != allReadings.size) _history.value = allReadings.toList()
+                }
                 if (++tick % STOP_CHECK_TICKS == 0) checkStopped()
             }
         }
@@ -1337,7 +1343,7 @@ class WorkoutSession(
      * workout's kcal uses ([org.openstrap.app.data.WorkoutEffectEngine]), so the figure at the end is about the one
      * saved. Minutes a history fill wrote and the strap's own step minutes are read again every [KCAL_READ_TICKS].
      */
-    private suspend fun countKcal(w: AppWorkout, maxHr: Int) {
+    private suspend fun countKcal(w: AppWorkout, maxHr: Int, recording: CoroutineScope) {
         val profile = catching { settings.profile.first() }.onFailure { log("kcal: profile not read: $it") }.getOrNull() ?: return
         if (org.openstrap.app.data.EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return
         val zone = java.time.ZoneId.systemDefault()
@@ -1345,6 +1351,8 @@ class WorkoutSession(
         val resting = catching { org.openstrap.app.data.WorkoutEffectEngine(dao).restingHr(w.from, zone) }
             .onFailure { log("kcal: resting heart rate not read: $it") }.getOrDefault(DEFAULT_RESTING_HR.toFloat())
         val vo2 = catching { RecoveryEngine(dao).vo2max(profile, date, zone) }.onFailure { log("kcal: VO2 max not read: $it") }.getOrNull()
+        // Remember even a sync that finishes while a paused read is in flight. Scoped to the recording job.
+        val syncs = strap.syncEnded.runningFold(0L) { version, _ -> version + 1 }.stateIn(recording, SharingStarted.Eagerly, 0L)
         var history = emptyList<AppWorkoutHeartRate>()
         var synced = emptyMap<Long, Int>()
         var tick = 0
@@ -1352,7 +1360,8 @@ class WorkoutSession(
             val r = _state.value as? WorkoutState.Recording ?: return
             if (r.workout.start != w.start) return
             val t = now()
-            if (tick++ % KCAL_READ_TICKS == 0) {
+            val version = syncs.value
+            if (r.paused || tick++ % KCAL_READ_TICKS == 0) {
                 history = catching { dao.appWorkoutHistoryOnce(w.start) }
                     .onFailure { log("kcal: synced heart rate not read: $it") }.getOrDefault(history)
                 synced = catching {
@@ -1371,8 +1380,11 @@ class WorkoutSession(
                 cue(c)
                 update { it.copy(targetReachedAt = t) }
             }
-            if (tick % KCAL_READ_TICKS == 1) lock.withLock { keepLive() }
-            delay(KCAL_TICK_MS)
+            if (r.paused || tick % KCAL_READ_TICKS == 1) lock.withLock { keepLive() }
+            if (r.paused) {
+                awaitCalorieChange(_state, syncs, w.start, version)
+                tick = 0 // Refresh the saved minutes immediately on resume or backfill.
+            } else delay(KCAL_TICK_MS)
         }
     }
 
