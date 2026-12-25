@@ -763,7 +763,7 @@ private fun ManualPairSheet(
     LifecycleResumeEffect(Unit) {
         locationOff = BlePermissions.scanNeedsLocationOn &&
             context.getSystemService(LocationManager::class.java)?.isLocationEnabled == false
-        onPauseOrDispose { }
+        onPauseOrDispose { vm.stopScan() }
     }
     var showKey by rememberSaveable { mutableStateOf(false) }
 

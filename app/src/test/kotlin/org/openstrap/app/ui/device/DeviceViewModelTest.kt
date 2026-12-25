@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -27,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.openstrap.app.ble.FoundDevice
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
 import org.openstrap.app.data.db.OpenStrapDatabase
@@ -63,13 +65,17 @@ class DeviceViewModelTest {
     private val backups = FakeBackups()
     private lateinit var vm: DeviceViewModel
 
+    private val main = UnconfinedTestDispatcher()
+    private val devices = MutableSharedFlow<FoundDevice>()
+    private var scan: Flow<FoundDevice> = devices
+
     @Before fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(main)
         db = inMemoryDb()
         val strap = recordingStrap()
         val exporter = HealthConnectExporter(context, db.healthDao())
         vm = DeviceViewModel(
-            settings, strap, CompanionLink(context, settings), { emptyFlow() }, backups,
+            settings, strap, CompanionLink(context, settings), { scan }, backups,
             AutoBackup(context, settings, flowOf(true), MutableStateFlow<WorkoutState>(WorkoutState.Idle), backups),
             exporter, HealthConnectAutoSync(context, settings, exporter, strap, scope), sampleData = {},
         )
@@ -78,6 +84,35 @@ class DeviceViewModelTest {
     @After fun tearDown() {
         endMain(vm.viewModelScope.coroutineContext[Job], scope.coroutineContext[Job])
         db.close()
+    }
+
+    @Test fun `discovery expires even with results and keeps them available for pairing`() {
+        vm.startScan()
+        val strap = FoundDevice("AA:BB:CC:DD:EE:FF", "Stuttgart", -60)
+        main.scheduler.advanceTimeBy(29_000)
+        runBlocking { devices.emit(strap) }
+        assertEquals(true, vm.scan.value.scanning)
+        main.scheduler.advanceTimeBy(1_001)
+        assertEquals(0, devices.subscriptionCount.value)
+        assertEquals(ScanUiState(found = listOf(strap)), vm.scan.value)
+    }
+
+    @Test fun `a restarted scan owns its full window and can still be stopped early`() {
+        vm.startScan()
+        main.scheduler.advanceTimeBy(15_000)
+        vm.startScan()
+        main.scheduler.advanceTimeBy(16_000)
+        assertEquals(true, vm.scan.value.scanning)
+        assertEquals(1, devices.subscriptionCount.value)
+        vm.stopScan()
+        assertEquals(0, devices.subscriptionCount.value)
+        assertEquals(false, vm.scan.value.scanning)
+    }
+
+    @Test fun `a scanner failure still shows its message`() {
+        scan = flow { error("Bluetooth is off") }
+        vm.startScan()
+        assertEquals(ScanUiState(error = "Bluetooth is off"), vm.scan.value)
     }
 
     @Test fun `the strap's buttons reach the strap through the view model`() {

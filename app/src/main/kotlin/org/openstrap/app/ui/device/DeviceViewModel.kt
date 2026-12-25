@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import org.openstrap.app.R
 import org.openstrap.app.ble.FoundDevice
@@ -104,9 +105,13 @@ class DeviceViewModel(
         scanJob?.cancel()
         _scan.value = ScanUiState(scanning = true)
         scanJob = viewModelScope.launch {
-            scanStraps()
-                .catch { e -> _scan.update { it.copy(scanning = false, error = e.message) } }
-                .collect { d -> _scan.update { s -> s.copy(found = (s.found.filter { it.address != d.address } + d).sortedByDescending { it.rssi }) } }
+            // The low-latency discovery scan is only for manual pairing. Keep results selectable after it stops.
+            withTimeoutOrNull(SCAN_WINDOW_MS) {
+                scanStraps()
+                    .catch { e -> _scan.update { it.copy(error = e.message) } }
+                    .collect { d -> _scan.update { s -> s.copy(found = (s.found.filter { it.address != d.address } + d).sortedByDescending { it.rssi }) } }
+            }
+            _scan.update { it.copy(scanning = false) }
         }
     }
 
@@ -308,6 +313,7 @@ class DeviceViewModel(
     }
 
     companion object {
+        private const val SCAN_WINDOW_MS = 30_000L
         const val DEFAULT_NAME = "Amazfit Helio Strap"
         private val MAC = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
 
