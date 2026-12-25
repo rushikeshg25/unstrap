@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,6 +78,29 @@ class WidgetTriggersTest {
     }
 
     @After fun tearDown() = scope.cancel()
+
+    @Test fun `a burst of heart readings leaves no queued refresh after ending`() {
+        val heart = MutableStateFlow<Int?>(null)
+        val t = WidgetTriggers(goals, sides, snapshot, sync, steps, ended, workout, sleepEdits, profiles, clock, liveHeartRate = heart) { NOW }
+        scope.watchWidgetTriggers(t, { changed += it }, {})
+        workout.value = recording
+        scope.runCurrent()
+        changed.clear()
+        for (bpm in 100..120) {
+            heart.value = bpm
+            scope.runCurrent()
+        }
+        assertEquals(listOf(both), changed)
+        scope.advanceTimeBy(HEART_EVERY_MS)
+        scope.runCurrent()
+        assertEquals(listOf(both, both), changed)
+        workout.value = WorkoutState.Idle
+        scope.runCurrent()
+        assertEquals(listOf(both, both, both), changed)
+        scope.advanceTimeBy(HEART_EVERY_MS * 30)
+        scope.runCurrent()
+        assertEquals(listOf(both, both, both), changed)
+    }
 
     @Test fun `a process start refreshes no widget`() {
         watch()
