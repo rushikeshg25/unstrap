@@ -6,7 +6,9 @@
     <string name="s36_level">上次电量 %1$d%%</string>
     <string name="s36_graph_key">自 %1$s 起。蓝色为日常使用，橙色为运动，绿色为充电。断开处表示数据缺失。</string>
     <string name="s36_drain">运动耗电</string>
-    <string name="s36_points">%1$d 个百分点</string>
+    <plurals name="s36_points">
+        <item quantity="other">%1$d 个百分点</item>
+    </plurals>
     <string name="s36_charges">充电次数</string>
     <string name="s36_charge_range">%1$s   从 %2$d%% 到 %3$d%%</string>
     <string name="s36_partial">%1$s   从 %2$d%% 到 %3$d%%（未完成）</string>

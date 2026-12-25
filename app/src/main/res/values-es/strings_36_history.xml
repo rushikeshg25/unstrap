@@ -6,7 +6,10 @@
     <string name="s36_level">Último nivel %1$d%%</string>
     <string name="s36_graph_key">Desde %1$s. Azul para uso normal, ámbar para ejercicio y verde para carga. Los espacios indican datos ausentes.</string>
     <string name="s36_drain">Gasto al entrenar</string>
-    <string name="s36_points">%1$d puntos</string>
+    <plurals name="s36_points">
+        <item quantity="one">%1$d punto</item>
+        <item quantity="other">%1$d puntos</item>
+    </plurals>
     <string name="s36_charges">Sesiones de carga</string>
     <string name="s36_charge_range">%1$s   Del %2$d%% al %3$d%%</string>
     <string name="s36_partial">%1$s   Del %2$d%% al %3$d%% (incompleta)</string>

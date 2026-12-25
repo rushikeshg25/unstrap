@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,7 +76,8 @@ internal fun BatteryHistoryPanel(history: BatteryHistory) {
         FactRow(stringResource(R.string.s36_level, last.level), batteryTime(last.at))
         BatteryGraph(history)
         HaloNote(stringResource(R.string.s36_graph_key, batteryTime(first.at)))
-        FactRow(stringResource(R.string.s36_drain), stringResource(R.string.s36_points, history.trainingDrop()))
+        val drop = history.trainingDrop()
+        FactRow(stringResource(R.string.s36_drain), pluralStringResource(R.plurals.s36_points, drop, drop))
         FactRow(stringResource(R.string.s36_charges), sessions.size.toString())
         for (session in sessions.takeLast(SHOWN_SESSIONS).asReversed()) {
             val s = session.start
