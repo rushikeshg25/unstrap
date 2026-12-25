@@ -883,6 +883,10 @@ interface HealthDao : RangedReads {
  */
 @Suppress("TooManyFunctions") // As HealthDao: one function per query.
 interface RangedReads {
+    /** Only the latest finished sport is needed for the notification's shortcut. */
+    @Query("SELECT sportType FROM app_workout WHERE `end` IS NOT NULL ORDER BY start DESC LIMIT 1")
+    suspend fun lastFinishedSport(): Int?
+
     /** Apply the saved-route limit before loading workout rows into Training. */
     @Query("SELECT * FROM app_workout WHERE `end` IS NOT NULL AND keepRoute = 1 ORDER BY start DESC LIMIT 100")
     suspend fun recentRouteWorkouts(): List<AppWorkout>
