@@ -1,5 +1,6 @@
 package org.openstrap.app.device
 
+import kotlin.math.roundToInt
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.db.AppWorkout
@@ -83,20 +84,29 @@ internal object WorkoutDistance {
      */
     private fun steps(w: AppWorkout, track: Track, from: Long, to: Long): Float? {
         val height = track.heightCm
-        val taken = taken(track.stepTotals, from, to)
-        if (height == null || taken <= 0 || w.sportType !in org.openstrap.app.data.SportTypes.ON_FOOT) return null
+        if (height == null || w.sportType !in org.openstrap.app.data.SportTypes.ON_FOOT) return null
+        val pauses = w.pauseRanges + listOfNotNull(w.pausedAt?.let { it..to })
+        val taken = taken(track.stepTotals, from, to, pauses)
         val minutes = (active(w, from, to) / SECONDS_PER_MINUTE).coerceAtLeast(1f)
-        return taken * org.openstrap.app.data.Activity.stepLength((taken / minutes).toInt(), height)
+        return if (taken > 0) taken * org.openstrap.app.data.Activity.stepLength((taken / minutes).toInt(), height) else null
     }
 
     /**
-     * Steps from the last total at or before [from] (else the first) to the last one by [to]. Only the rises count, so
-     * the total going back to 0 at midnight costs nothing but the steps just before it.
+     * A rise covers the interval between two totals. As in WorkoutRecorder.minuteSteps, spread it evenly
+     * when the samples straddle a boundary. Count only the active share and round once across the workout.
      */
-    fun taken(totals: List<Pair<Long, Int>>, from: Long, to: Long): Int {
-        val first = totals.indexOfLast { it.first <= from }.coerceAtLeast(0)
-        val window = totals.subList(first, totals.size).takeWhile { it.first <= to }
-        return window.zipWithNext().sumOf { (a, b) -> (b.second - a.second).coerceAtLeast(0) }
+    fun taken(totals: List<Pair<Long, Int>>, from: Long, to: Long, pauses: List<LongRange> = emptyList()): Int {
+        var steps = 0.0
+        for (i in 1 until totals.size) {
+            val (start, before) = totals[i - 1]
+            val (end, after) = totals[i]
+            val lo = maxOf(start, from)
+            val hi = minOf(end, to)
+            if (hi <= lo || after <= before) continue
+            val paused = pauses.sumOf { (minOf(it.last, hi) - maxOf(it.first, lo)).coerceAtLeast(0) }
+            steps += (after - before) * (hi - lo - paused).coerceAtLeast(0).toDouble() / (end - start)
+        }
+        return steps.roundToInt()
     }
 
     /** [w]'s moving seconds from [from] to [to]. */
