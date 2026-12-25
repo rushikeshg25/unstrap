@@ -241,7 +241,6 @@ fun GlowWorkoutReadyScreen(
     }
 }
 
-/** An outdoor sport with no indoor side whose location is off: says so, with Turn on location. */
 /** Only warm up the receiver while Ready is in front. Recording owns a separate location request. */
 @Composable
 internal fun rememberReadyAccuracy(useGps: Boolean): Float? {
@@ -258,6 +257,7 @@ internal fun rememberReadyAccuracy(useGps: Boolean): Float? {
     return accuracy
 }
 
+/** An outdoor sport with no indoor side whose location is off: says so, with Turn on location. */
 @Composable
 private fun LocationOffRow(onTurnOn: () -> Unit) = ReadyRows {
     HaloRow(
