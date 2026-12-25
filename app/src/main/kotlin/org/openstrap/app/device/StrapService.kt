@@ -20,7 +20,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -33,6 +36,7 @@ import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.HealthDao
+import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.data.WorkoutTarget
 import org.openstrap.app.data.MomentLead
@@ -42,6 +46,10 @@ import org.openstrap.app.presentation.StrapBands
 import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.presentation.WorkoutColors
 import org.openstrap.app.presentation.WorkoutWords
+
+/** Emit on visibility changes and once per completed sync, including partial writes before a failure. */
+internal fun figureRefreshes(visible: Flow<Boolean>, ended: SharedFlow<Unit>): Flow<Boolean> =
+    combine(visible.distinctUntilChanged(), ended.onSubscription { emit(Unit) }) { shown, _ -> shown }
 
 /**
  * Keeps the process alive while connected so syncing and live HR survive the app being backgrounded, and for the
@@ -136,10 +144,14 @@ class StrapService : LifecycleService() {
         // "End?" falls back to the usual actions if nobody answers.
         lifecycleScope.launch { confirmEnd.collectLatest { until -> if (until > 0) { delay(CONFIRM_MS); confirmEnd.value = 0 } } }
         lifecycleScope.launch(Dispatchers.Default) {
-            strap.sync.distinctUntilChangedBy { it is SyncState.Done }.collectLatest {
+            val visible = combine(hidden, workout.state) { dismissed, state ->
+                dismissed == null && state !is WorkoutState.Recording
+            }
+            figureRefreshes(visible, strap.syncEnded).collectLatest { needed ->
+                if (!needed) return@collectLatest
                 while (true) {
                     // A failed read keeps the figures shown.
-                    figures.value = catching { loadFigures(dao, container.settings, strap, container.strapMoment) }
+                    figures.value = catching { loadFigures(dao, container.settings, strap, container.strapMoment, container.health) }
                         .onFailure { e -> (strap as? StrapManager)?.log("service: notification figures not read: $e") }
                         .getOrNull() ?: figures.value
                     delay(FIGURES_REFRESH_MS)
@@ -421,11 +433,13 @@ class StrapService : LifecycleService() {
      * name and Today's sentence for it); the model runs in a few hundred ms.
      */
     private suspend fun loadFigures(
-        dao: HealthDao, settings: SettingsStore, strap: StrapController, readMoment: suspend () -> StrapMoment?,
+        dao: HealthDao, settings: SettingsStore, strap: StrapController,
+        readMoment: suspend () -> StrapMoment?, health: HealthRepository,
     ): Figures {
-        val r = org.openstrap.app.data.RecoveryEngine(dao).compute(java.time.LocalDate.now(), settings.profile.first())
-        val sport = dao.appWorkoutsAll().maxByOrNull { it.start }?.sportType ?: Workouts.DEFAULT_SPORTS.first()
-        val syncedAt = (strap.sync.value as? SyncState.Done)?.atEpochSeconds ?: figures.value?.syncedAt
+        val r = health.recovery(java.time.LocalDate.now(), settings.profile.first())
+        val sport = dao.lastFinishedSport() ?: Workouts.DEFAULT_SPORTS.first()
+        val syncedAt = (strap.sync.value as? SyncState.Done)?.atEpochSeconds
+            ?: strap.syncRecord.value.lastSuccess ?: figures.value?.syncedAt
         // A moment that can't be read leaves the notification on its numbers alone.
         val moment = catching { readMoment() }
             .onFailure { e -> (strap as? StrapManager)?.log("service: notification moment not read: $e") }
