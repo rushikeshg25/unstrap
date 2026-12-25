@@ -1,0 +1,10 @@
+<resources>
+    <string name="s36_heart_timeline">Heart rate timeline</string>
+    <string name="s36_unavailable">No time range available.</string>
+    <string name="s36_live">Live   %1$s</string>
+    <string name="s36_synced">Synced   %1$s</string>
+    <string name="s36_missing">No sample   %1$s</string>
+    <string name="s36_paused">Paused   %1$s</string>
+    <string name="s36_hr_note">Synced minutes come from strap history. Live readings take priority. Pauses are separate.</string>
+    <string name="s36_strap_note">Only saved strap readings are shown. Wider sampling intervals can leave empty seconds.</string>
+</resources>
