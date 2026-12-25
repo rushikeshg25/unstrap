@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -158,13 +157,7 @@ fun GlowWorkoutReadyScreen(
         // Strength, HIIT and games set no goal here; one saved from before still counts where nothing replaces it.
         else -> WorkoutTarget.parse(settings.goal)?.takeIf { rounds == null && WorkoutSetup.offered(it, hasDistance, kcal = false) }
     }
-    // GPS warms up while Ready shows, so the fix is often there by Start.
-    var accuracy by remember(useGps) { mutableStateOf<Float?>(null) }
-    if (useGps) DisposableEffect(Unit) {
-        val location = WorkoutLocation(context) { accuracy = it.accuracy }
-        location.start()
-        onDispose { location.stop() }
-    }
+    val accuracy = rememberReadyAccuracy(useGps)
     val haptics = rememberHaptics()
     // Keeps the live heart rate coming for the top bar.
     org.openstrap.app.ui.components.HoldLiveHeartRate()
@@ -246,6 +239,22 @@ fun GlowWorkoutReadyScreen(
             )
         }
     }
+}
+
+/** Only warm up the receiver while Ready is in front. Recording owns a separate location request. */
+@Composable
+internal fun rememberReadyAccuracy(useGps: Boolean): Float? {
+    val context = LocalContext.current
+    var accuracy by remember(useGps) { mutableStateOf<Float?>(null) }
+    if (useGps) LifecycleResumeEffect(context) {
+        val location = WorkoutLocation(context) { accuracy = it.accuracy }
+        location.start()
+        onPauseOrDispose {
+            location.stop()
+            accuracy = null
+        }
+    }
+    return accuracy
 }
 
 /** An outdoor sport with no indoor side whose location is off: says so, with Turn on location. */
