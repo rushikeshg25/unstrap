@@ -106,7 +106,6 @@ class HardcodedEnglishTest {
             ("device/LeftRecording.kt" to "End") to "Why a workout left recording was ended, for the diagnostics log",
             ("data/settings/SettingsStore.kt" to "PairedDevice") to "The strap's product name, a name in every language",
             ("device/StrapManager.kt" to "step") to "Connection steps named in the diagnostics log",
-            ("device/StrapPresenceService.kt" to "appeared") to "Presence events named in the diagnostics log",
             ("device/WorkoutGapFill.kt" to "") to "Its result line for the diagnostics log",
             ("device/WorkoutSession.kt" to "buzz") to "Buzz reasons named in the diagnostics log",
             ("device/WorkoutSession.kt" to "End") to "Why a workout left recording was ended, for the diagnostics log",
