@@ -1,0 +1,13 @@
+<resources>
+    <string name="s36_battery">Batería de la pulsera</string>
+    <string name="s36_track">Guardar historial</string>
+    <string name="s36_opt_in">Registra cambios de batería y horarios de ejercicio en este teléfono. Al desactivarlo se borra el historial.</string>
+    <string name="s36_wait">Esperando una lectura de batería.</string>
+    <string name="s36_level">Último nivel %1$d%%</string>
+    <string name="s36_graph_key">Desde %1$s. Azul para uso normal, ámbar para ejercicio y verde para carga. Los espacios indican datos ausentes.</string>
+    <string name="s36_drain">Gasto al entrenar</string>
+    <string name="s36_points">%1$d puntos</string>
+    <string name="s36_charges">Sesiones de carga</string>
+    <string name="s36_charge_range">%1$s   Del %2$d%% al %3$d%%</string>
+    <string name="s36_partial">%1$s   Del %2$d%% al %3$d%% (incompleta)</string>
+</resources>

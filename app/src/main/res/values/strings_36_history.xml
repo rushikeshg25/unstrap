@@ -1,0 +1,13 @@
+<resources>
+    <string name="s36_battery">Strap battery</string>
+    <string name="s36_track">Keep battery history</string>
+    <string name="s36_opt_in">Records battery changes and workout times on this phone. Turning this off clears the history.</string>
+    <string name="s36_wait">Waiting for a battery reading.</string>
+    <string name="s36_level">Last level %1$d%%</string>
+    <string name="s36_graph_key">Since %1$s. Blue shows normal use, amber shows workouts and green shows charging. Breaks indicate missing data.</string>
+    <string name="s36_drain">Workout drop</string>
+    <string name="s36_points">%1$d points</string>
+    <string name="s36_charges">Charging sessions</string>
+    <string name="s36_charge_range">%1$s   %2$d%% to %3$d%%</string>
+    <string name="s36_partial">%1$s   %2$d%% to %3$d%% (incomplete)</string>
+</resources>

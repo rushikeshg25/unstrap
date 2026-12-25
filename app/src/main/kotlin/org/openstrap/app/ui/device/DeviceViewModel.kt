@@ -91,6 +91,11 @@ class DeviceViewModel(
 
     fun setWearReminder(on: Boolean) = viewModelScope.launch { settings.setWearReminder(on) }
 
+    internal val batteryHistory = settings.batteryHistory
+    internal fun trackBattery(on: Boolean) {
+        viewModelScope.launch { settings.setBatteryHistory(on) }
+    }
+
     private val _scan = MutableStateFlow(ScanUiState())
     val scan = _scan.asStateFlow()
 

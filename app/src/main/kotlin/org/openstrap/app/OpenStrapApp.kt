@@ -13,6 +13,7 @@ import org.openstrap.app.data.HealthRepository
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.BlePermissions
+import org.openstrap.app.device.recordBattery
 import org.openstrap.app.device.CompanionLink
 import org.openstrap.app.device.StrapController
 import org.openstrap.app.device.StrapManager
@@ -85,6 +86,7 @@ class AppContainer(val app: Application) {
         org.openstrap.app.data.RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
 
     init {
+        appScope.recordBattery(settings, strap.connection, workout.state)
         // The Recovery cache follows the data from here on.
         health.start(appScope, HealthRepository.recoveryInputs(database))
     }

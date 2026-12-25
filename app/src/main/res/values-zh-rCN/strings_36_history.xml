@@ -1,0 +1,13 @@
+<resources>
+    <string name="s36_battery">手环电量</string>
+    <string name="s36_track">记录电量历史</string>
+    <string name="s36_opt_in">在本机记录电量变化及运动时间。关闭后将清除历史记录。</string>
+    <string name="s36_wait">正在等待电量读数。</string>
+    <string name="s36_level">上次电量 %1$d%%</string>
+    <string name="s36_graph_key">自 %1$s 起。蓝色为日常使用，橙色为运动，绿色为充电。断开处表示数据缺失。</string>
+    <string name="s36_drain">运动耗电</string>
+    <string name="s36_points">%1$d 个百分点</string>
+    <string name="s36_charges">充电次数</string>
+    <string name="s36_charge_range">%1$s   从 %2$d%% 到 %3$d%%</string>
+    <string name="s36_partial">%1$s   从 %2$d%% 到 %3$d%%（未完成）</string>
+</resources>
