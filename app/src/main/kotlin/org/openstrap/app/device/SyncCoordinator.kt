@@ -267,7 +267,7 @@ internal class SyncCoordinator(
         val key = org.openstrap.app.data.DailyCaloriesHistory.profileKey(profile)
         val changed = settings.lastSync(DAILY_CALORIES_PROFILE) != key
         val written = org.openstrap.app.data.DailyCaloriesHistory(dao).update(profile, profileChanged = changed)
-        settings.setLastSync(DAILY_CALORIES_PROFILE, key)
+        if (changed) settings.setLastSync(DAILY_CALORIES_PROFILE, key)
         if (written > 0) log("daily energy: $written days")
     }
 

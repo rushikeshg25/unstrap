@@ -32,7 +32,8 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         if (EnergyExpenditure.bmrPerMinute(profile, profile.age()) == null) return 0
         val effects = WorkoutEffectEngine(dao)
         // A new profile moves every phone workout's kcal, and the days fit their minutes to it, so those go first.
-        for (w in dao.appWorkoutsAll()) if (w.end != null && (w.totalKcal == null || profileChanged)) {
+        val workouts = if (profileChanged) dao.appWorkoutsAll() else dao.missingWorkoutCalories()
+        for (w in workouts) {
             catching { effects.backfillKcal(w, profile, zone, again = profileChanged) }
                 .onFailure { log("phone workout ${w.start} kcal", it) }
         }

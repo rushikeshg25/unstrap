@@ -56,6 +56,26 @@ class WorkoutGapFillTest {
         dao.insertAppWorkoutHeartRate((from * 60L until to * 60L).map { AppWorkoutHeartRate(t0, t0 + it, 140) })
     }
 
+    @Test fun minuteCoverageKeepsTheActualLastSecondAndIncludesBackfill() = runBlocking {
+        live(0, 3)
+        dao.insertAppWorkoutHeartRate(listOf(
+            AppWorkoutHeartRate(t0, t0 + 240, 73, fromHistory = true),
+            AppWorkoutHeartRate(t0, t0 + 305, 83),
+            AppWorkoutHeartRate(t0 + 1, t0 + 355, 83),
+        ))
+        val coverage = dao.coveredWorkoutMinutes(t0)
+        assertEquals(listOf(59L, 119L, 179L, 240L, 305L), coverage.map { it - t0 }.sorted())
+        assertEquals(emptyList<Long>(), dao.coveredWorkoutMinutes(t0 - 1))
+    }
+
+    @Test fun unchangedProfileNeedsOnlyMissingCaloriesFromFinishedWorkouts() = runBlocking {
+        dao.upsertAppWorkout(AppWorkout(t0, t0 + 300, 1, totalKcal = 0f))
+        dao.upsertAppWorkout(AppWorkout(t0 + 400, t0 + 500, 1))
+        dao.upsertAppWorkout(AppWorkout(t0 + 600, null, 1))
+        assertEquals(listOf(t0 + 400), dao.missingWorkoutCalories().map { it.start })
+        assertEquals(listOf(t0, t0 + 400), dao.appWorkoutsAll().map { it.start })
+    }
+
     private fun filled() = runBlocking { dao.appWorkoutHeartRateOnce(t0).filter { it.fromHistory }.map { (it.timestamp - t0) / 60 } }
 
     @Test
