@@ -1,13 +1,91 @@
 package org.openstrap.app.device
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Zepp's `yt00` on a step push: notify goes off only behind the app, with no phone workout, once per 1.5 s. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class StepsNotifyTest {
+    @Test fun `a workout keeps one subscription across app visibility changes`() = runTest {
+        val visible = MutableStateFlow(true)
+        val recording = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
+        runCurrent()
+        assertEquals(listOf(true), sent)
+        visible.value = false
+        advanceTimeBy(500)
+        recording.value = true
+        advanceTimeBy(2_000)
+        visible.value = true
+        advanceTimeBy(2_000)
+        visible.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true), sent)
+        recording.value = false
+        advanceTimeBy(1_501)
+        assertEquals(listOf(true, false), sent)
+    }
+
+    @Test fun `a background workout subscribes and disconnect cancels a pending change`() = runTest {
+        val visible = MutableStateFlow(false)
+        val recording = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        val link = backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
+        runCurrent()
+        visible.value = true
+        advanceTimeBy(500)
+        visible.value = false
+        advanceTimeBy(2_000)
+        assertTrue(sent.isEmpty())
+        recording.value = true
+        advanceTimeBy(1_501)
+        assertEquals(listOf(true), sent)
+        recording.value = false
+        advanceTimeBy(500)
+        link.cancel()
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true), sent)
+    }
+
+    @Test fun `a missing reply does not suppress the next request or start an endless retry`() = runTest {
+        val visible = MutableStateFlow(false)
+        val recording = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        backgroundScope.launch {
+            StepsNotify.follow(visible, recording) {
+                sent += it
+                sent.size > 1
+            }
+        }
+        runCurrent()
+        visible.value = true
+        advanceTimeBy(30_000)
+        assertEquals(listOf(true), sent)
+        recording.value = true
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, true), sent)
+        visible.value = false
+        advanceTimeBy(2_000)
+        recording.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, true, false), sent)
+    }
+
     private val push = byteArrayOf(0x07, 0x01, 0x10, 0x27, 0x00, 0x00)
     private val longAgo = 10_000L
+
+    @Test fun `a push cannot close the subscription during a handoff`() {
+        assertFalse(StepsNotify.offOnPush(push, appVisible = false, workoutActive = false, sinceLastOffMs = longAgo, subscribed = true))
+    }
 
     @Test fun `a push behind the app with no workout turns notify off`() {
         assertTrue(StepsNotify.offOnPush(push, appVisible = false, workoutActive = false, sinceLastOffMs = longAgo))
