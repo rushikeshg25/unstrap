@@ -140,6 +140,10 @@ class StrapManager(
 
     override fun autoConnect() = connections.autoConnect()
 
+    internal fun reportAbsence(missing: AbsentStrap?) {
+        connections.retry.absent.value = missing
+    }
+
     override fun backgroundConnect() = connections.backgroundConnect()
 
     override fun connect() = connections.connect()
@@ -670,6 +674,7 @@ class StrapManager(
     override fun setAppVisible(visible: Boolean) {
         if (visible == appVisible) return
         appVisible = visible
+        connections.retry.inUse.value = visible || workoutActive
         live.setAppVisible(visible)
         syncs.setAppVisible(visible)
         val s = activeSession ?: return
@@ -695,6 +700,7 @@ class StrapManager(
 
     override fun setWorkoutActive(active: Boolean) {
         workoutActive = active
+        connections.retry.inUse.value = active || appVisible
         live.setWorkoutActive(active)
     }
 

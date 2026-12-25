@@ -215,6 +215,9 @@ class StrapConnectTest {
         strap.connection.first { it == ConnectionState.Connecting }
         strap.disconnect()
         strap.connection.first { it == ConnectionState.Disconnected }
+        // A disappearance and return cannot undo the user's Disconnect.
+        strap.reportAbsence(AbsentStrap(address = address))
+        strap.reportAbsence(null)
         // Presence events, a workout starting and the widget's Sync now all come through here.
         strap.backgroundConnect()
         delay(1_000)

@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -85,6 +84,7 @@ internal class ConnectionManager(
     @Volatile private var reconnectJob: Job? = null
     /** True while the user wants the strap connected; cleared by [disconnect]. */
     @Volatile private var wantConnected = false
+    val retry = IdleRetry()
     private var retries = 0
     /**
      * Set when a connect failed in a way retrying can't fix ([ConnectErrors.isFinal]: no permission, a bad address, a
@@ -195,10 +195,13 @@ internal class ConnectionManager(
         }
         val wait = RETRY_SECONDS[minOf(retries, RETRY_SECONDS.lastIndex)]
         retries++
-        log("reconnecting in ${wait}s")
         reconnectJob?.cancel()
         reconnectJob = onLane {
-            delay(wait * MILLIS_PER_SECOND)
+            retry.waitForRetry(wait * MILLIS_PER_SECOND, { ms ->
+                log("reconnecting in ${ms / MILLIS_PER_SECOND}s")
+            }) { missing ->
+                missing.matches(settings.pairedDevice.first()?.address, settings.companionAssociation.first())
+            }
             startConnect()
         }
     }
@@ -249,6 +252,7 @@ internal class ConnectionManager(
                 if (!client.connected.value) throw GattException("Link lost during setup")
                 connection.value = hooks.connectedState()
                 retries = 0
+                retry.absent.value = null
                 hooks.onConnected(this, s)
             } catch (e: AuthException) {
                 log("auth failed: ${e.message}")
@@ -335,6 +339,7 @@ internal class ConnectionManager(
             reconnectJob?.cancel()
             connectJob?.cancel()
             // Nothing to end at start-up, and the facade's hooks may not be wired yet.
+            retry.absent.value = null
             val state = connection.value
             if (gatt != null || (state != ConnectionState.Disconnected && state != ConnectionState.NotPaired)) {
                 hooks.onLinkEnded()
