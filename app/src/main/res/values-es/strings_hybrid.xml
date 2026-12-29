@@ -1,0 +1,16 @@
+<resources>
+    <string name="hybrid_five">Correr y fuerza · 5 km</string>
+    <string name="hybrid_ten">Correr y fuerza · 10 km</string>
+    <string name="hybrid_half">Correr y fuerza · media maratón</string>
+    <string name="hybrid_quality">Intervalos</string>
+    <string name="hybrid_long">Tirada larga</string>
+    <string name="hybrid_summary">Últimos siete días · carreras %1$d · %2$.1f km registrados · fuerza %3$d</string>
+    <string name="hybrid_choose">Elige de dos a cuatro días para correr. El último es para la tirada larga.</string>
+    <string name="hybrid_week">Semana %1$d de %2$d</string>
+    <string name="hybrid_outside">Elige una carrera dentro del periodo del programa.</string>
+    <string name="hybrid_legs">Trabajo de piernas hoy o ayer. Considera una carrera suave.</string>
+    <string name="hybrid_swap">Sugerencia para hoy · %1$s. El plan no cambia.</string>
+    <string name="hybrid_time">%1$s · %2$d min</string>
+    <string name="hybrid_clash">Días intensos juntos. Considera torso o descanso antes de correr.</string>
+    <string name="hybrid_help">Elige días de carrera y una rutina de fuerza. Incluye semanas suaves y descanso antes de competir. Inicio sin GPS.</string>
+</resources>

@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.DailyCoach
+import org.openstrap.app.data.HybridPlan
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.Routine
 import org.openstrap.app.data.SportTypes
@@ -30,6 +31,7 @@ import java.time.LocalDate
 
 private val goals = listOf(
     R.string.week_maintain, R.string.week_cardio, R.string.week_strength, R.string.week_five, R.string.week_ten, R.string.training_sleep,
+    R.string.hybrid_five, R.string.hybrid_ten, R.string.hybrid_half,
 )
 private val sessions = listOf(
     R.string.week_rest, R.string.week_easy, R.string.week_run, R.string.week_lift, R.string.week_walk, R.string.week_race,
@@ -50,17 +52,26 @@ internal fun CalendarPanel(hooks: PageHooks, recovery: RecoveryResult, idle: Boo
     Choices {
         WeekPlan.Goal.entries.forEach { goal ->
             HaloChip(
-                stringResource(goals[goal.ordinal]), { save { it.copy(goal = goal) } },
+                stringResource(goals[goal.ordinal]), {
+                    val weeks = HybridPlan.weeks(goal)
+                    save { current ->
+                        if (current.goal == goal && current.event != null) return@save current
+                        val end = weeks?.let { recovery.date.plusWeeks(it.toLong()).minusDays(1) }
+                        current.copy(goal = goal, event = end ?: current.event.takeIf { HybridPlan.weeks(current.goal) == null })
+                    }
+                },
                 variant = ChipVariant.Choice, selected = plan.goal == goal,
             )
         }
     }
-    if (plan.goal == WeekPlan.Goal.Strength) Choices {
+    val hybrid = HybridPlan.weeks(plan.goal) != null
+    if (hybrid) TrainingNote(stringResource(R.string.hybrid_help))
+    if (hybrid || plan.goal == WeekPlan.Goal.Strength) Choices {
         saved.forEach { row ->
             HaloChip(row.name, { save { it.copy(routine = row.name) } }, variant = ChipVariant.Choice, selected = routine == row)
         }
     }
-    if (plan.goal in listOf(WeekPlan.Goal.Five, WeekPlan.Goal.Ten)) {
+    if (hybrid || plan.goal in listOf(WeekPlan.Goal.Five, WeekPlan.Goal.Ten)) {
         RaceDay(plan.event, recovery.date) { day -> save { it.copy(event = day) } }
     }
     TrainingNote(stringResource(R.string.week_days))
@@ -73,7 +84,8 @@ internal fun CalendarPanel(hooks: PageHooks, recovery: RecoveryResult, idle: Boo
             )
         }
     }
-    Schedule(plan, routine, recovery, idle, hooks.startTraining)
+    if (hybrid) HybridPanel(hooks, plan, recovery, routine, idle)
+    else Schedule(plan, routine, recovery, idle, hooks.startTraining)
 }
 
 @Composable
