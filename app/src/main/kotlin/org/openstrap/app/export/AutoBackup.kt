@@ -145,7 +145,9 @@ class AutoBackup(
             val aside = BackupFiles.asideName(today)
             if (dir.findFile(aside) != null) throw Failed(BackupFailure.CantWrite)
             val previous = dir.findFile(name)
-            if (previous != null && !previous.renameTo(aside)) throw Failed(BackupFailure.CantWrite)
+            if (previous != null && (!previous.isFile || !previous.renameTo(aside))) {
+                throw Failed(BackupFailure.CantWrite)
+            }
             var installed = false
             try {
                 if (!temp.renameTo(name)) copyAs(dir, temp, name)
@@ -194,7 +196,7 @@ class AutoBackup(
     }
 
     private fun deleteQuietly(file: DocumentFile) {
-        runCatching { file.delete() }.onFailure { Log.w("unstrap", "backup: ${file.name} not deleted: $it") }
+        runCatching { if (file.isFile) file.delete() }.onFailure { Log.w("unstrap", "backup: ${file.name} not deleted: $it") }
     }
 
     companion object {

@@ -30,6 +30,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
+import org.openstrap.app.data.settings.BackupFailure
 import org.openstrap.app.data.settings.BackupKeep
 import org.openstrap.app.data.settings.SettingsStore
 import org.openstrap.app.device.WorkoutState
@@ -122,6 +123,14 @@ class AutoBackupFolderTest {
         old(10)
         run()
         assertEquals("mine", File(mine, "inside").readText())
+    }
+
+    @Test fun sameDayFolderAndItsContentsSurviveBackupReplacement() = runBlocking {
+        val mine = File(dir, BackupFiles.name(today)).apply { mkdir() }
+        val important = File(mine, "inside").apply { writeText("mine") }
+        val result = backup.run()
+        assertEquals("mine", important.readText())
+        assertEquals(AutoBackup.Outcome.Failed(BackupFailure.CantWrite), result)
     }
 
     @Test fun `a backup that fails deletes nothing`() = runBlocking {
