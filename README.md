@@ -53,6 +53,12 @@ Open **You → Training** to use these tools. They work on your phone and do not
 - **Training insights.** Compare recovery with strap scores and check-ins, run two-week habit experiments and review workout effort. The training calendar, sleep planner, stress timeline, breathing sessions and workout questions use local data.
 - **Workout tools.** Review lifting progress, running splits and drift, or set optional water and fuel reminders. Under **Phone battery**, select a GPS interval and inspect activity timers. [How to test phone power and background steps](docs/phone-power-checks.md).
 
+### Recording and export in the 3.8 development build
+
+- In **Running efficiency**, a pause or a GPS gap splits a run into separate efforts. You can still get a fastest kilometre within an uninterrupted section. After three steady runs of at least 20 minutes with enough live heart rate, compare pace near your usual heart rate over 30 and 90 days.
+- A steady outdoor run with saved GPS and at least ten aligned minutes of step data can suggest a running step length. Choose **Use this step length** to apply it to future step estimates within 10 steps per minute of that cadence. **Reset step length** restores the default estimate. For a treadmill workout you can enter the machine distance in the workout summary. A later trim scales that distance by active time.
+- In **Phone battery**, Precision remains the default. Adaptive requests fewer GPS fixes during steady movement. **Try pause savings** is a separate experiment that resets when the app process exits. [Compare recording quality and battery use on your phone](docs/phone-power-checks.md).
+
 The heatmap counts separate workouts per area. It hides the first and last 200 m around each route endpoint by default. This display option does not erase GPS data or make a shared screenshot anonymous. Backups include journal entries, habit experiments, workout ratings, saved routines and routes you chose to keep.
 
 ## Install

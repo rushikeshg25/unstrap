@@ -117,6 +117,7 @@ fun GlowWorkoutSummaryScreen(
     /** What it earned ([RewardsCopy.summary]), null while it's worked out. */
     rewards: SummaryRewards? = null,
     celebrations: Celebrations? = null,
+    onTreadmill: TreadmillEdit? = null,
 ) {
     val a = summary?.analysis
     // A workout too short to count toward the goal and the badges sets no longest-workout best either.
@@ -230,6 +231,7 @@ fun GlowWorkoutSummaryScreen(
         TrimNote(summary, trim.undo, Modifier.padding(horizontal = Space.S4), onCard = false)
         val weekStarts = remember(workouts) { workoutDayStarts(workouts) }
         FamilySection(family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures)
+        TreadmillDistance(summary, onTreadmill)
         EarnedChips(earned)
         // The drop only with heart rate to show: recorded in the workout, or arriving live after it.
         val live = calmDown?.takeIf { it.start == w.start }

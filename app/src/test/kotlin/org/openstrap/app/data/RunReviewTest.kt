@@ -29,6 +29,37 @@ class RunReviewTest {
         assertTrue(requireNotNull(result.drift) in 6.8..7.0)
     }
 
+    @Test fun oneMissedEnduranceFixRetainsOnlyContiguousBests() {
+        val fixes = route.filter { it.t % 8 == 0L && it.t != 904L }
+        val result = requireNotNull(RunReview.review(run, fixes, heart))
+        assertTrue(result.partial)
+        assertEquals(333L, result.best[1])
+        assertNull(result.best[3])
+        assertNull(result.best[5])
+        assertNull(result.drift)
+        assertNull(result.split)
+        val paused = requireNotNull(RunReview.review(run.withPause(800, 1000), route, heart))
+        assertTrue(paused.partial)
+        assertNull(paused.best[3])
+    }
+
+    @Test fun comparisonUsesTheMedianOfSteadyRunsAndRequiresHistory() {
+        val rows = listOf(149, 151, 175).map { bpm ->
+            requireNotNull(RunReview.review(run, route, heart.map { it.copy(bpm = bpm) }))
+        }
+        assertNull(RunReview.reference(rows.take(2)))
+        assertEquals(151, RunReview.reference(rows))
+        assertEquals(150, RunReview.reference(rows + rows.first()))
+        assertEquals(2, rows.count { it.near(151) })
+    }
+
+    @Test fun onlyIsolatedSecondsAreSuspect() {
+        val input = listOf(1L to 140, 2L to 195, 3L to 141, 4L to 182, 5L to 185, 6L to 139)
+        assertEquals(setOf(2L), SignalQuality.spikes(input))
+        assertTrue(SignalQuality.spikes(input.drop(1)).isEmpty())
+        assertTrue(SignalQuality.spikes(input.filter { it.first != 3L }).isEmpty())
+    }
+
     @Test fun pausesHolesAndSparseOrSyncedHeartDataCannotFakeDrift() {
         assertNull(RunReview.analyze(run.withPause(10, 20), route, heart))
         assertNull(RunReview.analyze(run, route.filter { it.t !in 30..90 }, heart))

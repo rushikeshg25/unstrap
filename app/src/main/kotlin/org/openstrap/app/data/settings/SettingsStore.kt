@@ -253,6 +253,13 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[workoutLiveViewKey] = view }
     }
 
+    private val strideKey = stringPreferencesKey(SettingsKeys.RUN_STEP)
+    internal val runCalibration = read { org.openstrap.app.data.RunCalibration.parse(it[strideKey]) }
+
+    internal suspend fun calibrateRun(value: org.openstrap.app.data.RunCalibration?) {
+        store.edit { if (value == null) it.remove(strideKey) else it[strideKey] = value.encode() }
+    }
+
     private val gpsKey = stringPreferencesKey(SettingsKeys.GPS_RATE)
     val gpsRate = read { org.openstrap.app.data.GpsRate.read(it[gpsKey]) }
 
@@ -814,6 +821,7 @@ object SettingsKeys {
     const val WEAR_REMINDER = "wear_reminder"
     const val STRAP_SESSIONS = "strap_sessions"
     const val WORKOUT_LIVE_VIEW = "workout_live_view"
+    const val RUN_STEP = "run_step_length"
     const val GPS_RATE = "gps_rate"
     const val SLEEP_WEEK = "sleep_week"
     const val WEEK_PLAN = "week_plan"

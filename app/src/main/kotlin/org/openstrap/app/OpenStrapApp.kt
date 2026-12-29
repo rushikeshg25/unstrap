@@ -48,6 +48,7 @@ class AppContainer(val app: Application) {
         // Keeps the distance system on the profile's choice for the app's life, whether or not a screen is reading it.
         appScope.launch { settings.profile.collect { } }
     }
+    internal val runs by lazy { org.openstrap.app.data.RunHistory(database.healthDao(), database.invalidationTracker) }
     val health = HealthRepository(database.healthDao())
     /** The max heart rate every zone goes by: `maxHeartRates.current` to follow it, `maxHeartRates.now()` to read it once. */
     val maxHeartRates = org.openstrap.app.data.MaxHeartRates(database.healthDao(), settings.profile)

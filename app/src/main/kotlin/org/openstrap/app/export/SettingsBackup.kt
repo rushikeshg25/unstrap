@@ -49,6 +49,7 @@ object SettingsBackup {
             WORKOUT_LIVE_VIEW to Type.INT,
             WORKOUT_SIDES to Type.STRING,
             GPS_RATE to Type.STRING,
+            RUN_STEP to Type.STRING,
             SLEEP_WEEK to Type.STRING,
             WEEK_PLAN to Type.STRING,
             WORKOUT_REMINDERS to Type.STRING,

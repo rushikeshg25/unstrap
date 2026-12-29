@@ -21,6 +21,24 @@ class WorkoutDistanceTest {
     private fun track(route: List<Route.Point> = emptyList(), steps: List<Pair<Long, Int>> = emptyList(), since: Long = t0, before: AppWorkout? = null) =
         WorkoutDistance.Track(route, steps, 175, routeSince = since, stepsSince = since, before = before)
 
+    @Test fun stepLengthIsUsedOnlyForRunsNearTheChosenCadence() {
+        val points = (0..600).map { Route.Point(t0 + it, it * 3.0 / 111195, 0.0, 3f) }
+        val minutes = (0..9).map { org.openstrap.app.data.db.ActivityMinute(t0 + it * 60L, 150, 0, 0, null) }
+        val step = requireNotNull(org.openstrap.app.data.RunCalibration.learn(points, minutes))
+        assertEquals(120, step.cm)
+        val invalid = points.dropLast(1) + points.last().copy(lat = Double.NaN)
+        assertEquals(null, org.openstrap.app.data.RunCalibration.learn(invalid, minutes))
+        assertEquals(null, org.openstrap.app.data.RunCalibration.learn(points, minutes.drop(1)))
+        assertEquals(null, org.openstrap.app.data.RunCalibration.parse("100,999"))
+        val w = AppWorkout(t0, t0 + 600, SportTypes.TREADMILL)
+        val track = track(steps = (0..10).map { (t0 + 60L * it) to (it * 150) })
+        val chosen = track.copy(calibration = step)
+        assertEquals(1800f, WorkoutDistance.shown(w, t0 + 600, chosen)!!.first, 0.01f)
+        val walk = w.copy(sportType = SportTypes.WALK)
+        assertEquals(WorkoutDistance.shown(walk, t0 + 600, track), WorkoutDistance.shown(walk, t0 + 600, chosen))
+        assertEquals(null, step.metresAt(175))
+    }
+
     @Test
     fun stepsWhilePausedDoNotInflateDistanceOrCadence() {
         val samples = track(steps = totals(t0, 5))

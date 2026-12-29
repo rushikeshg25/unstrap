@@ -24,6 +24,7 @@ internal object WorkoutDistance {
         val routeSince: Long,
         val stepsSince: Long,
         val before: AppWorkout? = null,
+        val calibration: org.openstrap.app.data.RunCalibration? = null,
     )
 
     /**
@@ -86,11 +87,14 @@ internal object WorkoutDistance {
      */
     private fun steps(w: AppWorkout, track: Track, from: Long, to: Long): Float? {
         val height = track.heightCm
-        if (height == null || w.sportType !in org.openstrap.app.data.SportTypes.ON_FOOT) return null
+        if (w.sportType !in org.openstrap.app.data.SportTypes.ON_FOOT) return null
         val pauses = w.pauseRanges + listOfNotNull(w.pausedAt?.let { it..to })
         val taken = taken(track.stepTotals, from, to, pauses)
         val minutes = (active(w, from, to) / SECONDS_PER_MINUTE).coerceAtLeast(1f)
-        return if (taken > 0) taken * org.openstrap.app.data.Activity.stepLength((taken / minutes).toInt(), height) else null
+        val cadence = (taken / minutes).toInt()
+        val personal = if (w.sportType in org.openstrap.app.data.SportTypes.RUNS) track.calibration?.metresAt(cadence) else null
+        val length = personal ?: height?.let { org.openstrap.app.data.Activity.stepLength(cadence, it) }
+        return if (taken > 0 && length != null) taken * length else null
     }
 
     /**

@@ -100,13 +100,14 @@ fun GlowWorkoutDetailScreen(
     /** The active kcal of the workout's day, for In your day, and the way to that day's Calories. */
     dayActiveKcal: Float? = null,
     onOpenDay: (() -> Unit)? = null,
+    onTreadmill: TreadmillEdit? = null,
 ) {
     BackHandler(onBack = onBack)
     // A workout recorded on the phone opens as its summary did, per kind (workouts spec 2.8), with a back arrow.
     if (a?.fromPhone == true && summary != null) {
         PastSummary(
             summary, workouts, contentPadding, onBack, onDelete, onTrim, onUndoTrim, dayActiveKcal, onOpenDay,
-            foundTag = !a.startedByYou,
+            foundTag = !a.startedByYou, onTreadmill = onTreadmill,
         )
         return
     }
@@ -189,6 +190,7 @@ private fun PastSummary(
     dayActiveKcal: Float?,
     onOpenDay: (() -> Unit)?,
     foundTag: Boolean,
+    onTreadmill: TreadmillEdit?,
 ) {
     val a = summary.analysis
     val w = a.workout
@@ -243,6 +245,7 @@ private fun PastSummary(
                     HeartRateCard(a, trim)
                     HeartTimelineButton(a, summary)
                     WorkoutQualityButton(a, summary)
+                    TreadmillDistance(summary, onTreadmill)
                     val facts = WorkoutDetailCopy.facts(
                         a.distanceMeters, a.distanceFromSteps, (a.durationSeconds - a.activeSeconds).coerceAtLeast(0), w.steps, w.calories,
                         activeKcal = Workouts.activeKcal(a, null),

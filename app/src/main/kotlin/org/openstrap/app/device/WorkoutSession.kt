@@ -1173,6 +1173,9 @@ class WorkoutSession(
     /** Puts back what an early end or a trim left out: the workout as recorded. */
     fun undoTrim(start: Long) = editor.undoTrim(start)
 
+    suspend fun treadmillDistance(start: Long, from: Long, end: Long, metres: Float): Boolean =
+        editor.treadmillDistance(start, from, end, metres)
+
     /** Shows a saved workout from [from] to [to], both inside what was recorded; nothing is deleted. */
     fun trim(start: Long, from: Long, to: Long) = editor.trim(start, from, to)
 
@@ -1218,6 +1221,7 @@ class WorkoutSession(
         _route.update { it.append(p) }
     }
     private var heightCm: Int? = null
+    private var runStep: org.openstrap.app.data.RunCalibration? = null
 
     private fun raceProgress(r: WorkoutState.Recording, meters: Float, fromSteps: Boolean) {
         val race = r.race ?: return
@@ -1277,7 +1281,7 @@ class WorkoutSession(
     }
 
     /** What the distance is worked out from ([WorkoutDistance]): GPS once it has settled, else the strap's steps. */
-    private fun track() = WorkoutDistance.Track(_route.value, stepTotals, heightCm, routeSince, stepsSince, before)
+    private fun track() = WorkoutDistance.Track(_route.value, stepTotals, heightCm, routeSince, stepsSince, before, runStep)
 
     /**
      * Starts recording [w]: its state is [setup] of a fresh one, and [seed] (the readings so far, when started late) is recorded
@@ -1294,6 +1298,9 @@ class WorkoutSession(
         coach = org.openstrap.app.data.Coach(org.openstrap.app.data.WorkoutTarget.parse(w0.target), w0.targetReachedAt)
         strapSessions = catching { settings.strapSessions.first() }
             .onFailure { log("workout: strap sessions setting not read: $it") }.getOrDefault(true)
+        runStep = if (w0.sportType in org.openstrap.app.data.SportTypes.RUNS) {
+            catching { settings.runCalibration.first() }.getOrNull()
+        } else null
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
         // No permission or no GPS provider: the workout says it doesn't use GPS, and measures from the strap's steps.
         _gps.value = GpsState.Off

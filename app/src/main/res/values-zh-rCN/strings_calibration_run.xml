@@ -1,0 +1,12 @@
+<resources>
+    <string name="stride_active">无 GPS 跑步时，步频接近每分钟 %2$d 次时每步使用 %1$d 厘米。</string>
+    <string name="stride_suggest">本次跑步平均每步 %1$d 厘米，步频每分钟 %2$d 步。以后在步频相近且无 GPS 时使用此步长吗？</string>
+    <string name="stride_accept">使用此步长</string>
+    <string name="stride_clear">重置步长</string>
+    <string name="treadmill_edit">跑步机距离</string>
+    <string name="treadmill_note">输入跑步机显示的距离，仅用于本次训练。裁剪后按运动时长等比调整。</string>
+    <string name="treadmill_save">保存距离</string>
+    <string name="signal_spikes">有 %1$d 次孤立的心率突变，峰值仅供参考。</string>
+    <string name="signal_route">暂停之外有 %1$d 处定位中断，期间配速可能不准。</string>
+    <string name="signal_low">实时读数较少，短时运动和峰值心率可能不完整。</string>
+</resources>

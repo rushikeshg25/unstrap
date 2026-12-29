@@ -20,7 +20,7 @@ The app does not poll GitHub or download or install app updates. It includes no 
 
 ## Training
 
-Habit comparisons, weekly reports, workout suggestions, sleep planning and route comparisons run locally. Journal answers and saved gym routines are included in the unencrypted backup ZIP. Choose **Skip** to clear an answer. Previously exported copies remain in the folder you selected.
+Habit comparisons, weekly reports, workout suggestions, sleep planning and route comparisons run locally. Journal answers, saved gym routines and any accepted running step length and cadence are included in the unencrypted backup ZIP. Choose **Skip** to clear an answer. Previously exported copies remain in the folder you selected.
 
 The route heatmap draws from saved GPS tracks without fetching map tiles. **Hide ends** masks points within 200 m of each route's own start and finish on that view. It leaves the saved data intact. Other routes and distinctive landmarks may still identify a place.
 

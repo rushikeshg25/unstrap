@@ -346,6 +346,7 @@ private fun WorkoutSummary(
     GlowWorkoutSummaryScreen(
         summary, calmDown.takeIf { !state.preview }, if (state.preview) emptyList() else route, workouts, usualDrop, padding,
         onDone = session::dismissSummary, onDelete = { session.discard(state.start) },
+        onTreadmill = session::treadmillDistance,
         onTrim = { from, to -> session.trim(state.start, from, to) }, onUndoTrim = { session.undoTrim(state.start) },
         rewards = rewards.takeIf { !state.preview },
         celebrations = Celebrations(
