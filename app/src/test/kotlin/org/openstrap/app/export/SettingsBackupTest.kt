@@ -52,6 +52,8 @@ class SettingsBackupTest {
         val json = JSONObject().put("version", 9).put("settings", JSONObject()
             .put("goal_steps", 12_000)
             .put("goal_sleep_minutes", "eight hours")
+            .put("profile_weight_kg", -10)
+            .put("profile_body_measured_at", Long.MAX_VALUE)
             .put("profile_height_cm", 170.5)
             .put("device_auth_key", "00112233445566778899aabbccddeeff")
             .put("something_new", true)).toString()

@@ -523,15 +523,12 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         Key("day_tag", "day", "day_epoch", part = Unique("tag", "tag"), day = TAG_DAY),
         { d, f, t -> d.dayTagsAll().legacyIn(f, t) { it.day } }, { legacy(it.day).let { m -> listOf(iso(m), m, it.tag, it.day) } },
         { DayTagRow(it.date(TAG_DAY), it.string("tag")) }, { d, r -> d.insertDayTags(r) }),
-    // The weight log, the removed entries too: without them an older one would come back from Health Connect.
+    // Keep removal markers to block stale restores, never the deleted measurement.
     CsvTable("weigh_in.csv", "id,time,epoch,kg,source,origin,updated_ms,deleted",
         Key("weigh_in", "time", "epoch", unique = Unique("id", "id")),
-        { d, f, t -> d.weighInsAll().filter { it.time in f..t } },
+        { d, f, t -> d.weighInsAll().filter { it.time in f..t }.map { it.redacted() } },
         { listOf(it.id, iso(it.time), it.time, it.kg, it.source, it.origin, it.updatedAt, it.deleted) },
-        {
-            WeighIn(it.string("id"), it.long("epoch"), it.float("kg"), it.intOrNull("source") ?: WeighIn.TYPED,
-                if (it.has("origin")) it.string("origin") else null, it.longOrNull("updated_ms") ?: 0, it.bool("deleted"))
-        },
+        ::restoredWeighIn,
         { d, r -> d.upsertWeighIns(r) }),
     CsvTable("night_metrics.csv", "day,day_epoch,updated_epoch,hrv_ln,hrv_samples,rhr_lowest30,rhr_mean_sleep,rhr_p10,hr_minutes,strap_hrv,strap_resting_hr,date",
         Key("night_metrics", "day", "day_epoch", day = NIGHT_DAY),
@@ -571,3 +568,15 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         },
         { d, r -> d.insertDailyCalories(r) }),
 )
+
+private fun WeighIn.redacted() = if (deleted) copy(kg = 0f, origin = null) else this
+
+internal fun restoredWeighIn(row: CsvRow): WeighIn {
+    val value = WeighIn(
+        row.string("id"), row.long("epoch"), row.float("kg"), row.intOrNull("source") ?: WeighIn.TYPED,
+        if (row.has("origin")) row.string("origin") else null, row.longOrNull("updated_ms") ?: 0, row.bool("deleted"),
+    )
+    require(value.id.isNotBlank() && value.time in 0..Instant.now().epochSecond)
+    require(value.deleted || value.kg in org.openstrap.app.data.Weights.RANGE_KG)
+    return value.redacted()
+}

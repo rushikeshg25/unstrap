@@ -92,14 +92,20 @@ object SettingsBackup {
         val settings = JSONObject(json).optJSONObject("settings") ?: return emptyMap()
         return buildMap {
             for (key in settings.keys()) {
-                val type = typeOf(key) ?: continue
-                convert(settings.get(key), type)?.let { put(key, it) }
+                val value = typeOf(key)?.let { convert(settings.get(key), it) }
+                if (value != null && valid(key, value)) put(key, value)
             }
         }
     }
 
     /** What a restore writes: the settings this phone has never set ([present] are the keys it has). */
     fun missing(backup: Map<String, Any>, present: Set<String>): Map<String, Any> = backup.filterKeys { it !in present }
+
+    private fun valid(key: String, value: Any): Boolean = when (key) {
+        SettingsKeys.PROFILE_WEIGHT_KG -> value is Float && value in org.openstrap.app.data.Weights.RANGE_KG
+        SettingsKeys.PROFILE_BODY_MEASURED_AT -> value is Long && value in 0..java.time.Instant.now().epochSecond
+        else -> true
+    }
 
     private fun convert(v: Any, type: Type): Any? = when (type) {
         Type.INT -> (v as? Number)?.takeIf { it.toDouble() == it.toInt().toDouble() }?.toInt()

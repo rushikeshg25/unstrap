@@ -97,11 +97,22 @@ class CsvBackupsTest {
         val zip = file("weight.zip")
         oldPhone.exportCsv(zip)
         newPhone.importCsv(zip)
-        assertEquals(old, newDb.healthDao().weighInsAll())
+        val expected = listOf(old[0], old[1].copy(kg = 0f), old[2])
+        assertEquals(expected, newDb.healthDao().weighInsAll())
         assertEquals(78.4f to day + 172_800, newSettings.profile.first().let { it.weightKg to it.bodyMeasuredAt })
         newDb.healthDao().upsertWeighIns(listOf(old[0].copy(deleted = true, updatedAt = 9)))
         newPhone.importCsv(zip)
         assertEquals(listOf("c"), newDb.healthDao().weighInsOnce().map { it.id })
+    }
+
+    @Test fun invalidMeasurementsCannotBecomeTheProfileWeight() {
+        val header = listOf("id", "epoch", "kg", "deleted").withIndex().associate { it.value to it.index }
+        fun read(kg: String, time: String = "100") = runCatching {
+            restoredWeighIn(CsvRow(header, listOf("test", time, kg, "false")))
+        }
+        assertEquals(72.5f, read("72.5").getOrThrow().kg)
+        for (bad in listOf("NaN", "Infinity", "-1", "301")) assertEquals(true, read(bad).isFailure)
+        assertEquals(true, read("72", Long.MAX_VALUE.toString()).isFailure)
     }
 
     @Test fun `a backup from before the weight log gives its profile's weight`() = runBlocking {
