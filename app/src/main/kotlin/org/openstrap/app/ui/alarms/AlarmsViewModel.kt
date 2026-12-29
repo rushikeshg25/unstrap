@@ -145,7 +145,7 @@ class AlarmsViewModel(private val strap: StrapController) : ViewModel() {
             strap.writeHealthSettings(g.version, changes)
         } catch (e: StrapCommandException) {
             (strap as? StrapManager)?.log("strap setting not taken")
-            throw StrapCommandException(R.string.you_strap_setting_not_taken)
+            throw StrapCommandException(R.string.you_strap_setting_not_taken, e)
         }
     }
 
