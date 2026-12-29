@@ -1,0 +1,22 @@
+<resources>
+    <string name="night_title">睡眠日历与趋势</string>
+    <string name="night_month">当月，%1$d 晚，平均 %2$s，小睡 %3$s</string>
+    <string name="night_year">当年，%1$d 晚，平均 %2$s，小睡 %3$s</string>
+    <string name="night_asleep">睡眠时长</string>
+    <string name="night_nap">小睡</string>
+    <string name="night_edited">已手动编辑，不参与训练对比。</string>
+    <string name="night_dip">睡眠较平时短。仅按起床时间估算，%1$s 至 %2$s 可能困倦。请勿用于安全决策。</string>
+    <string name="night_eff">记录时段内睡眠占 %1$d%%</string>
+    <string name="night_long">最长连续睡眠</string>
+    <string name="night_breaks">醒来次数</string>
+    <string name="night_conf">心率覆盖，%1$d%% 的分钟数</string>
+    <string name="night_low">可信度有限，请检查缺失分期、心率空缺或编辑时间。</string>
+    <string name="night_hr">前半夜 → 后半夜，次/分</string>
+    <string name="night_hrv">两段心率变异性，毫秒</string>
+    <string name="night_effect">训练后的睡眠</string>
+    <string name="night_sample">所选年份，每组至少五晚。混合训练日可能计入两组。仅表示相关性。</string>
+    <string name="night_average">%1$s（%2$d）</string>
+    <string name="night_split">低于睡眠中位数与不低于中位数时的次日表现。括号内为天数。</string>
+    <string name="night_run">约 5 公里户外跑，%1$.0f 秒/公里（%2$d）与 %3$.0f 秒/公里（%4$d）</string>
+    <string name="night_lift">%1$s 估计最大重量，%2$.1f 公斤（%3$d）与 %4$.1f 公斤（%5$d）</string>
+</resources>
