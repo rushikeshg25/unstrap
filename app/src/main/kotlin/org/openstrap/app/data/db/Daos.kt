@@ -223,6 +223,10 @@ interface HealthDao : RangedReads {
     @Query("SELECT * FROM app_workout WHERE start = :start")
     suspend fun appWorkoutOnce(start: Long): AppWorkout?
 
+    /** Change only the label. A concurrent trim or calorie calculation must survive this edit. */
+    @Query("UPDATE app_workout SET name = :name WHERE start = :start AND end IS NOT NULL AND sportType = :sport")
+    suspend fun nameWorkout(start: Long, sport: Int, name: String?)
+
     @Query("SELECT * FROM app_workout_hr WHERE workoutStart = :start ORDER BY timestamp")
     fun appWorkoutHeartRate(start: Long): Flow<List<AppWorkoutHeartRate>>
 

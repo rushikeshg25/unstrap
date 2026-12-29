@@ -110,7 +110,8 @@ internal class SavedWorkoutEditor(
         scope.launch {
             lock.withLock {
                 val w = catching { dao.appWorkoutOnce(start) }.getOrNull()?.takeIf { it.end != null && it.name != kept } ?: return@withLock
-                catching { dao.upsertAppWorkout(w.copy(name = kept)) }.onFailure { log("workout not named") }
+                if (!org.openstrap.app.data.SportGroups.canName(w.sportType)) return@withLock
+                catching { dao.nameWorkout(start, w.sportType, kept) }.onFailure { log("workout not named") }
                     .getOrElse { return@withLock }
             }
         }
