@@ -45,7 +45,7 @@ internal class StrapCommands(
         val reply = catching {
             s.request(endpoint, request, timeoutMs, matches = matches)
         }.getOrElse { throw StrapCommandException(R.string.system_command_no_answer) }
-        log("cmd %04x > %s < %s".format(Locale.ROOT, endpoint, request.toHex(), reply.toHex()))
+        log("cmd %04x, %d bytes sent, %d received".format(Locale.ROOT, endpoint, request.size, reply.size))
         return reply
     }
 
