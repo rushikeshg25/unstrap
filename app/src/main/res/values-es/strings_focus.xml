@@ -1,0 +1,12 @@
+<resources>
+    <string name="focus_title">Equilibrio de carga</string>
+    <string name="focus_title_note">Cuatro semanas y esfuerzo percibido</string>
+    <string name="focus_rule">Las semanas terminan en la fecha indicada. Las zonas estiman intensidad por pulso y excluyen fuerza.</string>
+    <string name="focus_easier">El tiempo intenso superó al suave. Prueba una sesión más ligera.</string>
+    <string name="focus_days">%1$d días activos, %2$d sesiones valoradas y %3$d puntos de esfuerzo.</string>
+    <string name="focus_low">Suave Z1 a 2</string>
+    <string name="focus_high">Intenso Z3 a 4</string>
+    <string name="focus_peak">Pico Z5</string>
+    <string name="focus_monotony">Monotonía de duración %1$.1f. Un valor alto indica días similares.</string>
+    <string name="focus_rpe">Puntúa de 1 fácil a 10 máximo. Toca de nuevo para borrar, los puntos son esfuerzo por minutos activos.</string>
+</resources>

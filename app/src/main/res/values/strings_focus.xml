@@ -1,0 +1,12 @@
+<resources>
+    <string name="focus_title">Training balance</string>
+    <string name="focus_title_note">Four weeks and perceived effort</string>
+    <string name="focus_rule">Weeks end on the date shown. Zones estimate intensity from recorded heart rate and exclude strength sessions.</string>
+    <string name="focus_easier">Harder time exceeded easy time. Consider a lighter next session.</string>
+    <string name="focus_days">Active days %1$d, rated sessions %2$d, effort points %3$d.</string>
+    <string name="focus_low">Easy Z1 to 2</string>
+    <string name="focus_high">Hard Z3 to 4</string>
+    <string name="focus_peak">Peak Z5</string>
+    <string name="focus_monotony">Duration monotony %1$.1f. Higher means more similar days.</string>
+    <string name="focus_rpe">Rate effort from 1 easy to 10 maximal. Tap again to clear, points equal effort times active minutes.</string>
+</resources>
