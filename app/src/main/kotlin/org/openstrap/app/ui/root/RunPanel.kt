@@ -19,6 +19,7 @@ import org.openstrap.app.presentation.Units
 @Composable
 internal fun RunPanel(hooks: PageHooks, history: TrainingHistory, runs: TrainingRows<RunReview>) {
     StepSetting(hooks)
+    ShoeLog(hooks, history)
     TrainingNote(stringResource(R.string.run_require))
     if (runs.isEmpty()) {
         TrainingNote(stringResource(R.string.training_empty))
@@ -31,6 +32,7 @@ internal fun RunPanel(hooks: PageHooks, history: TrainingHistory, runs: Training
     best[FIVE_K]?.let {
         TrainingNote(stringResource(R.string.run_predict, Units.workoutClock(RunReview.prediction(it))))
     }
+    FitnessPanel(runs)
     val reference = RunReview.reference(runs)
     if (reference == null) TrainingNote(stringResource(R.string.run_learn))
     else PaceReference(history, runs, reference)
@@ -61,9 +63,10 @@ private fun RunDetails(hooks: PageHooks, history: TrainingHistory, runs: Trainin
     }
     if (row.partial) {
         TrainingNote(stringResource(R.string.run_partial))
-        row.best.forEach { (km, time) -> FactRow(stringResource(R.string.run_best, km), Units.workoutClock(time)) }
+        row.best.filterKeys { it in RunReview.targets }.forEach { (km, time) -> FactRow(stringResource(R.string.run_best, km), Units.workoutClock(time)) }
         return
     }
+    RunTechnique(hooks, row.start)
     if (row.meanBpm != null) LearnStep(hooks, row.start)
     row.split?.let { TrainingNote(stringResource(R.string.run_split, it)) }
     row.efficiency?.let { TrainingNote(stringResource(R.string.run_efficiency, it)) }

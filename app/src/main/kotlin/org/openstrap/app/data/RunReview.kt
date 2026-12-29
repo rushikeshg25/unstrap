@@ -25,6 +25,10 @@ internal data class RunReview(
         private const val BAND = 3
         private const val EXPONENT = 1.06
         val targets = listOf(1, 3, 5, 10)
+        // Preserve the original kilometre keys. Extra efforts use metre keys.
+        @Suppress("MagicNumber") // Common race distances in metres.
+        val extra = listOf(400, 800, 1609, 15000, 21098, 42195)
+        private val efforts = targets.associateWith { it * KM } + extra.associateWith { it }
 
         suspend fun recent(dao: HealthDao, from: Long, to: Long): List<RunReview> {
             val runs = dao.appWorkoutsOnce(from, to).filter {
@@ -62,7 +66,9 @@ internal data class RunReview(
                 val piece = points.subList(from, to)
                 val d = distances(piece)
                 if (d != null && piece.size >= 2) {
-                    for (n in targets) fastest(piece, d, n * KM)?.let { best[n] = minOf(it, best[n] ?: Long.MAX_VALUE) }
+                    for ((n, metres) in efforts) {
+                        fastest(piece, d, metres)?.let { best[n] = minOf(it, best[n] ?: Long.MAX_VALUE) }
+                    }
                 }
             }
             return if (best.isEmpty()) null else RunReview(start, best, null, null, null, null, partial = true)
@@ -93,7 +99,7 @@ internal data class RunReview(
         private fun report(
             w: AppWorkout, route: List<Route.Point>, d: DoubleArray, duration: Long, readings: List<AppWorkoutHeartRate>,
         ): RunReview {
-            val best = targets.mapNotNull { n -> fastest(route, d, n * KM)?.let { n to it } }.toMap()
+            val best = efforts.mapNotNull { (n, metres) -> fastest(route, d, metres)?.let { n to it } }.toMap()
             val middle = w.from + duration / 2
             val total = d.last()
             val split = if (total >= KM) {
