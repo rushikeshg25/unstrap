@@ -96,9 +96,16 @@ fun GlowWorkoutLiveScreen(
     onSkip: () -> Unit = {},
     onAddRest: () -> Unit = {},
 ) {
+    var showHeart by remember(r.workout.start) { androidx.compose.runtime.mutableStateOf(false) }
+    if (showHeart) {
+        val measured = liveHeartRate.takeIf { !r.paused && connection is ConnectionState.Connected }
+        SessionHeart(r.workout.start, r.maxHeartRate, measured, zoneSeconds, history, recent) {
+            showHeart = false
+        }
+    }
     // Kept across the once-a-second recompositions, so what takes the controls can skip them.
-    val controls = remember(onPause, onResume, onEnd, onMinimize, onEndAtPrompt, onKeepGoing) {
-        LiveControls(onPause, onResume, onEnd, onMinimize, onEndAtPrompt, onKeepGoing)
+    val controls = remember(r.workout.start, onPause, onResume, onEnd, onMinimize, onEndAtPrompt, onKeepGoing) {
+        LiveControls(onPause, onResume, onEnd, onMinimize, onEndAtPrompt, onKeepGoing) { showHeart = true }
     }
     // The merged readings are remembered where a screen takes them: built anew each recomposition, they grow with the
     // workout and stop the screens that take them from skipping.

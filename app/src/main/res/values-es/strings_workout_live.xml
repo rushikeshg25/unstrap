@@ -205,4 +205,6 @@
     <string name="workout_live_not_saved_note">No se pudo guardar el entrenamiento, así que sigue grabando.</string>
     <string name="workout_live_try_again">Intentar de nuevo</string>
     <string name="workout_live_total_paused">%1$s, en pausa</string>
+    <string name="session_heart">Pulso de la sesión</string>
+    <string name="session_heart_empty">Esperando el pulso</string>
 </resources>
