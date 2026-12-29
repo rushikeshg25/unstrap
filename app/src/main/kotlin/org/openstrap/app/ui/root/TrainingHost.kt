@@ -54,6 +54,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Routines(R.string.training_gym, R.string.training_gym_note),
     Records(R.string.training_records, R.string.training_records_note),
     Calibration(R.string.compare_title, R.string.compare_title_note),
+    Experiments(R.string.trial_title, R.string.trial_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -78,13 +79,13 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     val dao = container.database.healthDao()
     val zone = ZoneId.systemDefault()
     val since = today.minusDays(JOURNAL_DAYS)
-    val journal = tool == Tool.Journal || tool == Tool.Report || tool == Tool.Sleep
+    val journal = tool in setOf(Tool.Journal, Tool.Report, Tool.Sleep, Tool.Experiments)
     val nights = if (journal) SleepSource(dao).sessionsOnce(
         since.minusDays(1).atStartOfDay(zone).toEpochSecond(), today.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1,
     ) else emptyList()
     val scores = if (tool == Tool.Report || tool == Tool.Calibration) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
     val profile = container.settings.profile.first()
-    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration)) {
+    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments)) {
         container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
@@ -99,7 +100,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     } else emptyList()
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
-        TrainingRows(if (tool == Tool.Journal) dao.dayTagsOnce(since, today) else emptyList()), recovery,
+        TrainingRows(if (tool == Tool.Journal || tool == Tool.Experiments) dao.dayTagsOnce(since, today) else emptyList()), recovery,
         TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
     )
 }
@@ -151,6 +152,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)
         Tool.Calibration -> CalibrationPanel(history, requireNotNull(data.recovery))
+        Tool.Experiments -> Experiments(hooks, history, data.tags, requireNotNull(data.recovery))
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
