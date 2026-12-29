@@ -1,6 +1,7 @@
 package org.openstrap.app.export
 
 import android.net.Uri
+import androidx.core.net.toUri
 import java.net.URLEncoder
 import java.util.UUID
 import org.json.JSONObject
@@ -10,7 +11,7 @@ internal const val WRITE = "activity:write"
 
 internal class Consent(val id: String, val secret: String, val at: Long) {
     private val nonce = UUID.randomUUID().toString()
-    fun authorize(): Uri = Uri.parse("https://www.strava.com/oauth/mobile/authorize").buildUpon()
+    fun authorize(): Uri = "https://www.strava.com/oauth/mobile/authorize".toUri().buildUpon()
         .appendQueryParameter("client_id", id).appendQueryParameter("response_type", "code")
         .appendQueryParameter("redirect_uri", CALLBACK).appendQueryParameter("approval_prompt", "force")
         .appendQueryParameter("scope", WRITE).appendQueryParameter("state", nonce).build()
