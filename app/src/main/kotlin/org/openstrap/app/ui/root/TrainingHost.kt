@@ -59,6 +59,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Power(R.string.phone_power, R.string.phone_power_note),
     Stress(R.string.balance_title, R.string.balance_title_note),
     Breathe(R.string.breathe_title, R.string.breathe_title_note),
+    Lifts(R.string.lift_title, R.string.lift_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -95,6 +96,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
+        Tool.Lifts -> dao.trainingSets(Days.start(since, zone), Days.end(today, zone))
         Tool.Records -> dao.trainingSets(Long.MIN_VALUE, Long.MAX_VALUE)
         Tool.Routines -> dao.trainingSets(Days.start(today.minusDays(6), zone), Days.end(today, zone))
         else -> emptyList()
@@ -107,7 +109,9 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
         TrainingRows(
-            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe)) dao.dayTagsOnce(since, today) else emptyList(),
+            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts)) {
+                dao.dayTagsOnce(since, today)
+            } else emptyList(),
         ),
         recovery,
         TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
@@ -166,6 +170,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Power -> PhonePower(hooks)
         Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
         Tool.Breathe -> BreathingPanel(hooks, data.tags, requireNotNull(data.recovery))
+        Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
