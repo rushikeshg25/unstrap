@@ -1,0 +1,13 @@
+<resources>
+    <string name="guide_title">比赛配速</string>
+    <string name="guide_note">重启前适用于新建普通户外 GPS 跑。默认匀速，两次振动表示加速，一次长振表示减速。</string>
+    <string name="guide_km">距离（1–100 公里）</string>
+    <string name="guide_pace">每公里秒数（120–1200）</string>
+    <string name="guide_fast">后程加速</string>
+    <string name="guide_buzz">配速提示</string>
+    <string name="guide_audio">离线播报公里数</string>
+    <string name="guide_pause">静止几秒后自动暂停（0 为关闭）。走六步可恢复，缺少步数时请手动恢复。</string>
+    <string name="guide_strategy">完赛 %1$s · 首公里 %2$s · 末公里 %3$s</string>
+    <string name="guide_apply">用于新跑步</string>
+    <string name="guide_spoken">已跑 %1$d 公里</string>
+</resources>

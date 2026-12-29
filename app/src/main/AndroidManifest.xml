@@ -65,6 +65,7 @@
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 
     <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- Open Health Connect on the You page: its screen for unstrap's data, on Android 14 and up and before. -->
         <intent>
