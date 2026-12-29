@@ -1,0 +1,13 @@
+<resources>
+    <string name="answer_title">训练问答</string>
+    <string name="answer_title_note">根据本地记录解答</string>
+    <string name="answer_recovery">哪些因素影响恢复？</string>
+    <string name="answer_week">训练时间增加了吗？</string>
+    <string name="answer_effort">恢复低时训练更费力吗？</string>
+    <string name="answer_sessions">近七天训练 %1$d 次，前一周 %2$d 次。</string>
+    <string name="answer_more">增加 %1$s</string>
+    <string name="answer_less">减少 %1$s</string>
+    <string name="answer_days">近 30 天评分训练日中，恢复低于 65 的有 %1$d 天，至少 65 的有 %2$d 天。</string>
+    <string name="answer_needed">请在训练平衡中记录主观强度。每组需五天。</string>
+    <string name="answer_gap">低分日的平均主观强度减去高分日为 %1$+.1f。训练内容不同也能造成差异。</string>
+</resources>
