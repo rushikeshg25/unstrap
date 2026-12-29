@@ -1,0 +1,15 @@
+<resources>
+    <string name="trial_title">Habit experiments</string>
+    <string name="trial_title_note">Compare two weeks of a habit</string>
+    <string name="trial_name">Custom habit</string>
+    <string name="trial_info">Log a habit for 14 days. Skip days you cannot remember.</string>
+    <string name="trial_start">Start experiment</string>
+    <string name="trial_dates">%1$s to %2$s</string>
+    <string name="trial_sleep">Sleep in minutes</string>
+    <string name="trial_score">Recovery points</string>
+    <string name="trial_hrv">HRV in ms</string>
+    <string name="trial_limits">Yes minus no, using the next morning and matching training or rest days. Scores and HRV cover 30 days and cannot prove cause.</string>
+    <string name="trial_counts">Answers with data. Yes %1$d, no %2$d.</string>
+    <string name="trial_more">Needs five comparable pairs.</string>
+    <string name="trial_result">Estimated difference %1$+d</string>
+</resources>

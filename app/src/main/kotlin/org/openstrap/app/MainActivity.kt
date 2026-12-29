@@ -413,7 +413,7 @@ private fun AppRoot(
         container.workout.start(
             plan.sportType, plan.askToEnd, plan.target, plan.useGps, plan.keepRoute, plan.rest, plan.setsTarget,
             logSets = plan.logSets, structure = plan.structure, trackSets = plan.trackSets,
-            raceStart = plan.raceStart, routine = plan.routine,
+            raceStart = plan.raceStart, routine = plan.routine, goal = plan.goal,
         )
         saved?.let { s -> rootVm.saveSportSettings(plan.sportType, s) }
         nav.workoutStarted()

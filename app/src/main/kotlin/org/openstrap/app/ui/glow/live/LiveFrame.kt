@@ -2,6 +2,10 @@
 
 package org.openstrap.app.ui.glow.live
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.openstrap.app.data.ReminderClock
+import org.openstrap.app.data.Recovery
+import org.openstrap.app.data.strain
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.SideTag
 import org.openstrap.app.ui.glow.HeaderVariant
@@ -152,6 +156,11 @@ internal fun LiveFrame(
     CompositionLocalProvider(LocalPageColumn provides if (landscape) GlowLayout.MaxContentWidth else LocalPageColumn.current) {
         HaloPageColumn(contentPadding, scroll = false) {
             LiveTopBar(r, connected, controls, title, time, status, battery, quiet)
+            r.reminders?.let { ReminderNotice(it) }
+            r.progress?.let {
+                val current by it.current.collectAsStateWithLifecycle()
+                HaloNote(stringResource(R.string.guide_live, current, Recovery.strain(it.goal.low), Recovery.strain(it.goal.high)))
+            }
             if (landscape) {
                 LandscapePanes(
                     r, connected, controls, bottomRoom != null, paused,
@@ -340,6 +349,18 @@ internal fun SideAction(text: String, icon: androidx.compose.ui.graphics.vector.
 private val HintInk = Ink.Disabled
 
 /** The total time under the sport's name, read in its own scope so only it is composed again each second. */
+@Composable
+private fun ReminderNotice(timer: ReminderClock) {
+    val notice by timer.notice.collectAsStateWithLifecycle()
+    val message = when (notice) {
+        ReminderClock.Cue.Drink -> R.string.remind_drink
+        ReminderClock.Cue.Fuel -> R.string.remind_fuel
+        ReminderClock.Cue.Both -> R.string.remind_title
+        null -> null
+    }
+    if (message != null) HaloNote(stringResource(message))
+}
+
 @Composable
 private fun TotalTime(time: () -> Long, paused: Boolean) {
     val clock = workoutClock(time())

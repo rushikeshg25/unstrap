@@ -1,0 +1,14 @@
+<resources>
+    <string name="run_title">跑步效率</string>
+    <string name="run_title_note">心率漂移、分段与最快路段</string>
+    <string name="run_require">近 90 天保存轨迹的连续跑步。排除暂停或缺口超过 12 秒的记录。</string>
+    <string name="run_best">最快 %1$d 公里</string>
+    <string name="run_predict">按最快 5 公里估计，10 公里用时 %1$s。地形和环境会影响成绩。</string>
+    <string name="run_reference">约 140 次每分的配速</string>
+    <string name="run_days">%1$d 天（%2$d 次）</string>
+    <string name="run_rule">配速仅统计至少 20 分钟且平均心率 140 ± 3 的匀速跑。漂移为正表示后半程每次心跳移动距离减少。</string>
+    <string name="run_split">后半程比前半程用时变化 %1$+d 秒。负数表示更快。</string>
+    <string name="run_efficiency">每次心跳移动 %1$.2f 米。</string>
+    <string name="run_drift">心率漂移 %1$+.1f%%。</string>
+    <string name="run_no_drift">计算漂移需要匀速且前后半程均有至少 85% 的实时心率。</string>
+</resources>

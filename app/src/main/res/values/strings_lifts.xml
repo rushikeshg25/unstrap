@@ -1,0 +1,12 @@
+<resources>
+    <string name="lift_title">Strength progress</string>
+    <string name="lift_title_note">Lift history and muscle load</string>
+    <string name="lift_volume">Weekly sets</string>
+    <string name="lift_compare">Last seven days against the prior three weeks per muscle. Unlogged sets are missing from these estimates.</string>
+    <string name="lift_sets">%1$d vs %2$.1f</string>
+    <string name="lift_fatigue">Volume is at least 50 percent higher. Check for local fatigue before adding sets.</string>
+    <string name="lift_max">Estimated single</string>
+    <string name="lift_formula">Best per session over 90 days, newest first. Epley estimate for up to ten reps including reserve.</string>
+    <string name="lift_reserve">Reps in reserve</string>
+    <string name="lift_hint">For recent sets, choose how many more reps you could do. Tap again to clear.</string>
+</resources>

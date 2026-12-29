@@ -82,6 +82,8 @@ data class RecoveryResult(
     val disturbancesUsual: History.Normal? = null,
     /** A run on [date] much longer than any in the month before it ([Recovery.longRun]), for the Load screen. */
     val longRun: LongRun? = null,
+    val mornings: List<Morning> = emptyList(),
+    val stillStress: List<Pair<Long, Int>> = emptyList(),
 )
 
 /** Loads what [Recovery] needs from the database and runs it. All work happens off the main thread by the caller. */
@@ -124,17 +126,22 @@ class RecoveryEngine(private val dao: HealthDao) {
             d to if (back == 0) readiness.score else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
         }
         // Recovery's usual: each night of the last 30 days as its morning had it, today's only with a night.
+        val mornings = mutableListOf<Morning>()
         val readinessUsual = History.normal(
             (History.NORMAL_DAYS - 1 downTo 0).mapNotNull { back ->
                 val d = date.minusDays(back.toLong())
                 val m = DayWindow.of(d, zone).from
                 val score = if (back == 0) readiness.score?.takeIf { base.tonight != null }
                 else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
+                val night = if (back == 0) base.tonight else base.nights.lastOrNull { it.day == m }
+                night?.let {
+                    mornings += Morning(d, score, it.strapDay?.let(reads.strapNights::get)?.score, it.hrv?.takeIf { _ -> it.valid })
+                }
                 score?.toFloat()?.let { DayStat(d, it, it, it, 1) }
             },
             date,
         )
-        val stressThreshold = stressThreshold(span, reads, base)
+        val (stressThreshold, stillStress) = stressThreshold(span, reads, base)
         val charge = charge(span, reads, base, readiness, stressThreshold, readinessOf)
         val activity = activity(span, reads, base, profile)
 
@@ -174,7 +181,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             dailyLoads = base.loadDays.map { span.dayOf(it.first) to it.second }
                 .filter { it.first >= date.minusDays(RECENT_LOAD_DAYS.toLong()) },
             strapScore = tonight?.strapDay?.let(reads.strapNights::get)?.score,
-            readinessUsual = readinessUsual,
+            readinessUsual = readinessUsual, mornings = mornings, stillStress = stillStress,
             disturbancesWeek = (TREND_DAYS - 1 downTo 0).map { back ->
                 val d = date.minusDays(back.toLong())
                 val m = DayWindow.of(d, zone).from
@@ -402,7 +409,7 @@ class RecoveryEngine(private val dao: HealthDao) {
     }
 
     /** The personal stress threshold, from the calm readings of the last [Recovery.STRESS_BASELINE_DAYS] days. */
-    private fun stressThreshold(span: Span, reads: Reads, base: Basis): Recovery.StressThreshold {
+    private fun stressThreshold(span: Span, reads: Reads, base: Basis): Pair<Recovery.StressThreshold, List<Pair<Long, Int>>> {
         val calmFrom = span.calmFrom
         val to = span.to
         // Minutes in or just after a workout are left out ([Recovery.stressExcluded]).
@@ -410,7 +417,9 @@ class RecoveryEngine(private val dao: HealthDao) {
         val stressExcluded = Recovery.stressExcluded(base.workoutRanges, reads.stressTails)
         val calmReadings = reads.stress.within(calmFrom, to) { it.timestamp }.map { it.timestamp to it.value }
         val calm = Recovery.calmStress(calmReadings, base.hr.toMap(), calmSteps, base.restingHr, base.maxHr, stressExcluded, base.asleep)
-        return Recovery.stressThreshold(calm) { Instant.ofEpochSecond(it).atZone(span.zone).toLocalDate().toEpochDay() }
+        val threshold = Recovery.stressThreshold(calm) { Instant.ofEpochSecond(it).atZone(span.zone).toLocalDate().toEpochDay() }
+        val off = reads.activity.filter { Recovery.offWrist(it.kind) }.mapTo(HashSet()) { it.timestamp / 60 }
+        return threshold to calm.filter { (t, value) -> t / 60 !in off && value in 0..MAX_STRESS_VALUE && t <= span.now }
     }
 
     /**
@@ -823,6 +832,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             return Math.floorMod(Math.round(kotlin.math.atan2(sin, cos) / (2 * Math.PI) * DAY_SECONDS).toInt(), DAY_SECONDS)
         }
 
+        private const val MAX_STRESS_VALUE = 100
         private const val DAY_SECONDS = 86_400
         private const val HALF_DAY = DAY_SECONDS / 2
 

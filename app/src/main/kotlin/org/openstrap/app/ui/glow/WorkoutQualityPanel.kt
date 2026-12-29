@@ -39,7 +39,16 @@ internal fun WorkoutQualityPanel(q: WorkoutQuality, phone: Boolean, gps: Boolean
     fun percent(seconds: Int) = format.format(seconds.toDouble() / q.active)
     Column {
         FactRow(stringResource(R.string.s36_hr_cover), percent(q.active - q.missing))
-        if (phone) FactRow(stringResource(R.string.s36_hr_live), percent(q.live))
+        if (phone) {
+            FactRow(stringResource(R.string.s36_hr_live), percent(q.live))
+            FactRow(stringResource(R.string.quality_history), Units.workoutClock(q.recovered.toLong()))
+            val message = when (q.advice) {
+                WorkoutQuality.Advice.Gap -> R.string.quality_gaps
+                WorkoutQuality.Advice.Recovered -> R.string.quality_coarse
+                WorkoutQuality.Advice.Live -> R.string.quality_live
+            }
+            HaloNote(stringResource(message))
+        }
         FactRow(stringResource(R.string.s36_gaps), Units.workoutClock(q.missing.toLong()))
         FactRow(stringResource(R.string.s36_longest), Units.workoutClock(q.longestGap.toLong()))
         val gpsLabel = when {
@@ -49,6 +58,7 @@ internal fun WorkoutQualityPanel(q: WorkoutQuality, phone: Boolean, gps: Boolean
             else -> stringResource(R.string.s36_no_gps)
         }
         FactRow(stringResource(R.string.s36_gps), gpsLabel)
+        if (q.gpsSeconds != null) HaloNote(stringResource(R.string.gps_density))
         val distance = metres?.let { Units.distance(it, Units.Precision.Workout, steps) }
         if (distance != null) FactRow(stringResource(if (steps) R.string.s36_step_dist else R.string.s36_gps_dist), distance)
         HaloNote(stringResource(if (phone) R.string.s36_report_note else R.string.s36_strap_note))

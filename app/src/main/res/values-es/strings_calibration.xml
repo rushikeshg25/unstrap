@@ -1,0 +1,9 @@
+<resources>
+    <string name="compare_title">Revisar recuperación</string>
+    <string name="compare_title_note">Pulsera, app y registro matinal</string>
+    <string name="compare_samples">%1$d noches con ambos valores en 30 días, %2$d con registro.</string>
+    <string name="compare_gap">Diferencia media de %1$d puntos</string>
+    <string name="compare_thin">Se necesitan cinco noches con ambas puntuaciones.</string>
+    <string name="compare_shift">La media de la app en 14 días cambió %1$+d puntos frente a los 14 anteriores.</string>
+    <string name="compare_key">Puntos de la app y la pulsera sobre 100, luego tu sensación sobre 5. La diferencia no modifica tus puntos.</string>
+</resources>

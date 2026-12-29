@@ -9,6 +9,16 @@ internal data class WorkoutQuality(
     val longestGap: Int,
     val gpsSeconds: Int?,
 ) {
+    val recovered get() = (active - live - missing).coerceAtLeast(0)
+
+    enum class Advice { Gap, Recovered, Live }
+
+    val advice get() = when {
+        missing > 0 -> Advice.Gap
+        recovered > 0 -> Advice.Recovered
+        else -> Advice.Live
+    }
+
     companion object {
         fun measure(timeline: HeartTimeline, route: List<Route.Point>?): WorkoutQuality {
             var longest = 0
