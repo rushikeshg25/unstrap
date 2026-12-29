@@ -57,6 +57,21 @@ class CsvBackupsTest {
 
     private fun file(name: String): Uri = Uri.fromFile(File(folder.root, name))
 
+    @Test fun restoredRowsInvalidateCaloriesOnceWithoutGrantingFolderAccess() = runBlocking {
+        oldDb.healthDao().insertHeartRate(listOf(HeartRateSample(1792195200L, 60)))
+        oldSettings.setBackupEvery(org.openstrap.app.data.settings.BackupEvery.WEEK)
+        val zip = file("old.zip")
+        oldPhone.exportCsv(zip)
+        newSettings.setLastSync("daily_energy_model", 2)
+        newPhone.importCsv(zip)
+        assertEquals(0L, newSettings.lastSync("daily_energy_model"))
+        assertEquals(false, newSettings.backup.first().on)
+        assertEquals(org.openstrap.app.data.settings.BackupEvery.WEEK, newSettings.backup.first().every)
+        newSettings.setLastSync("daily_energy_model", 2)
+        newPhone.importCsv(zip)
+        assertEquals(2L, newSettings.lastSync("daily_energy_model"))
+    }
+
     @Test fun `a copy restores its records and settings on another phone`() = runBlocking {
         val day = 1792195200L
         oldDb.healthDao().insertHeartRate((0 until 48).map { HeartRateSample(day + it * 3600L, 60 + it % 10) })

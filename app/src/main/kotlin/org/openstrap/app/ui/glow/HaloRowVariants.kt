@@ -64,8 +64,10 @@ internal fun ZoneRow(
 @Composable
 internal fun ChoiceRow(
     name: String, picked: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, divider: Boolean = true,
+    line: String? = null,
 ) = HaloRow(
     name, modifier, titleLines = 2,
+    line = line?.let { { RowLine(it) } },
     trail = { RowTrail.Radio(picked) },
     onClick = onClick, role = Role.RadioButton,
     tapModifier = Modifier.semantics { this.selected = picked; this.role = Role.RadioButton },
