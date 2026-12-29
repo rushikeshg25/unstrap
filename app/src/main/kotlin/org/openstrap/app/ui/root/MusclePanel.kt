@@ -100,7 +100,8 @@ internal fun PlateCalculator() {
     val plates = StrengthCoach.perSide(target, empty)
     if (plates == null) TrainingNote(stringResource(R.string.plate_invalid))
     else {
-        FactRow(stringResource(R.string.plate_side), plates.joinToString(" + ").ifEmpty { "—" })
-        FactRow(stringResource(R.string.plate_warm), StrengthCoach.warmup(target, empty).joinToString(" → ").ifEmpty { "—" })
+        val missing = stringResource(R.string.training_none)
+        FactRow(stringResource(R.string.plate_side), plates.joinToString(" + ").ifEmpty { missing })
+        FactRow(stringResource(R.string.plate_warm), StrengthCoach.warmup(target, empty).joinToString(" → ").ifEmpty { missing })
     }
 }

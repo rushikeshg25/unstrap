@@ -1,19 +1,19 @@
 <resources>
     <string name="load_title">肌肉负荷</string>
     <string name="load_note">条形表示近两天的估计负荷。每周统计不含热身，次要肌群计一半。点按记录或取消今天的酸痛，并非实测恢复度。</string>
-    <string name="load_week">7 天 · 等效 %1$.1f 组 · %2$.1f 公斤</string>
+    <string name="load_week">7 天，等效 %1$.1f 组，%2$.1f 公斤</string>
     <string name="load_recent">近期训练过</string>
     <string name="load_high">近期负荷较高</string>
     <string name="load_sore">今天酸痛</string>
     <string name="load_light">记录负荷较低</string>
     <string name="load_next">下次训练建议与次数纪录</string>
-    <string name="load_last">上次正式组 · %1$.2f 公斤</string>
+    <string name="load_last">上次正式组，%1$.2f 公斤</string>
     <string name="load_raise">动作稳定时可考虑最小幅度加重。</string>
     <string name="load_repeat">极限用力后保持原重量。</string>
     <string name="load_add">尝试用相同重量多做一次标准动作。</string>
     <string name="load_flat">连续三次同重量最佳次数无变化，请检查休息与动作。</string>
     <string name="load_ease">多次重复次数较低。若目标至少八次，可考虑减重。</string>
-    <string name="load_band">次数 %1$d–%2$d</string>
+    <string name="load_band">次数 %1$d 至 %2$d</string>
     <string name="load_kg">%1$.2f 公斤</string>
     <string name="plate_title">杠铃片与热身</string>
     <string name="plate_total">含杆总重量（公斤）</string>

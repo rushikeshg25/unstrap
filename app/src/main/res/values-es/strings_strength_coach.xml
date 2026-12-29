@@ -1,19 +1,19 @@
 <resources>
     <string name="load_title">Carga muscular</string>
     <string name="load_note">Barras de esfuerzo de dos días. Totales semanales sin calentamiento y media serie por músculo secundario. Toca dolor para cambiar hoy. No mide la recuperación.</string>
-    <string name="load_week">7 días · %1$.1f series equivalentes · %2$.1f kg</string>
+    <string name="load_week">7 días, %1$.1f series equivalentes, %2$.1f kg</string>
     <string name="load_recent">Entrenado hace poco</string>
     <string name="load_high">Carga reciente alta</string>
     <string name="load_sore">Dolor hoy</string>
     <string name="load_light">Poca carga registrada</string>
     <string name="load_next">Próxima sesión y récords por repeticiones</string>
-    <string name="load_last">Último peso · %1$.2f kg</string>
+    <string name="load_last">Último peso, %1$.2f kg</string>
     <string name="load_raise">Prueba el incremento mínimo si mantuviste la técnica.</string>
     <string name="load_repeat">Mantén el peso tras un esfuerzo máximo.</string>
     <string name="load_add">Prueba otra repetición controlada con el mismo peso.</string>
     <string name="load_flat">Misma marca con este peso en tres sesiones. Revisa descanso y técnica.</string>
     <string name="load_ease">Pocas repeticiones consecutivas. Considera menos peso si buscas ocho o más.</string>
-    <string name="load_band">Repeticiones %1$d–%2$d</string>
+    <string name="load_band">Repeticiones %1$d a %2$d</string>
     <string name="load_kg">%1$.2f kg</string>
     <string name="plate_title">Discos y calentamiento</string>
     <string name="plate_total">Peso con barra en kg</string>
