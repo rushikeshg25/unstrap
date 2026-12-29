@@ -24,15 +24,20 @@ internal object StressReview {
             val stop = minOf(now, point.t + POINT_SECONDS, points.getOrNull(index + 1)?.t ?: now)
             val length = ((stop - point.t).coerceAtLeast(0) / MINUTE).toInt()
             if (length == 0) return@forEachIndexed
-            val hour = Instant.ofEpochSecond(point.t).atZone(zone).hour
-            val old = totals[hour] ?: Slice(0, 0)
-            when (point.state) {
-                Recovery.State.Relax -> totals[hour] = old.copy(calm = old.calm + length)
-                Recovery.State.Stress -> totals[hour] = old.copy(high = old.high + length)
-                else -> Unit
-            }
+            if (point.state != Recovery.State.Relax && point.state != Recovery.State.Stress) return@forEachIndexed
+            val start = Instant.ofEpochSecond(point.t).atZone(zone)
+            // A partial first sample or an offset change can straddle a local hour.
+            val first = minOf(length, MINUTE - start.minute)
+            add(totals, start.hour, point.state, first)
+            if (first < length) add(totals, start.plusMinutes(first.toLong()).hour, point.state, length - first)
         }
         return totals
+    }
+
+    private fun add(totals: MutableMap<Int, Slice>, hour: Int, state: Recovery.State, length: Int) {
+        val old = totals[hour] ?: Slice(0, 0)
+        totals[hour] = if (state == Recovery.State.Relax) old.copy(calm = old.calm + length)
+        else old.copy(high = old.high + length)
     }
 
     fun summarize(values: List<Int>) = Samples(values.size, values.takeIf { it.size >= MIN_SAMPLES }?.average()?.roundToInt())
