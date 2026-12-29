@@ -34,6 +34,13 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import org.openstrap.app.BuildConfig
+import org.openstrap.app.R
+import org.openstrap.app.ui.workout.sportFamilyColor
+import org.openstrap.app.ui.theme.SportIcons
+import org.openstrap.app.ui.theme.AppIcons
+import org.openstrap.app.i18n.Strings
+import org.openstrap.app.presentation.StartSport
+import org.openstrap.app.data.settings.AppShortcuts
 import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.SampleData
 import org.openstrap.app.data.settings.UserProfile
@@ -44,6 +51,9 @@ import org.openstrap.app.ui.alarms.AlarmsViewModel
 import org.openstrap.app.ui.alarms.HealthAlertsScreen
 import org.openstrap.app.ui.alarms.MoveReminderPage
 import org.openstrap.app.ui.device.AppearancePage
+import org.openstrap.app.ui.device.AppShortcutsPage
+import org.openstrap.app.ui.device.ShortcutList
+import org.openstrap.app.ui.device.ShortcutLook
 import org.openstrap.app.ui.device.WorkoutSettingsScreen
 import org.openstrap.app.ui.components.GrowFromButton
 import org.openstrap.app.ui.components.GrowProgress
@@ -241,6 +251,14 @@ private fun DataPage(
             val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
             AppearancePage(plainNumbers, padding, onPlainNumbers = hooks.rootVm::setPlainNumbers, onBack = close)
         }
+        Page.AppShortcuts -> {
+            val shortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
+            val sides by hooks.rootVm.workoutSides.collectAsStateWithLifecycle()
+            AppShortcutsPage(
+                ShortcutList(shortcuts), { id -> shortcutLook(id, sides) }, padding,
+                onChange = hooks.rootVm::setAppShortcuts, onBack = close,
+            )
+        }
         Page.Diagnostics -> {
             val log by container.strap.log.collectAsStateWithLifecycle()
             DiagnosticsScreen(log, padding, onBack = close)
@@ -284,6 +302,7 @@ private fun YouPageHost(
     val youMaxHr by hooks.workoutsVm.maxHeartRate.collectAsStateWithLifecycle()
     val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()
     val plainNumbers by hooks.rootVm.plainNumbers.collectAsStateWithLifecycle()
+    val appShortcuts by hooks.rootVm.appShortcuts.collectAsStateWithLifecycle()
     // The Sleep goal row's own sheet, a small picker in place of the five goals.
     var sleepGoalOpen by rememberSaveable { mutableStateOf(false) }
     // Permissions can be taken back in Health Connect while away: the row says so on return.
@@ -304,6 +323,8 @@ private fun YouPageHost(
         onWorkouts = { open(Page.WorkoutSettings) },
         plainNumbers = plainNumbers,
         onAppearance = { open(Page.Appearance) },
+        appShortcutCount = appShortcuts.size,
+        onAppShortcuts = { open(Page.AppShortcuts) },
         healthConnectAuto = hcAuto,
         healthConnectAvailability = hcAvailability,
         onHealthConnect = { open(Page.HealthConnect) },
@@ -413,3 +434,10 @@ private fun BackupPageHost(hooks: PageHooks, padding: PaddingValues, onBack: () 
 
 /** The .dev and .demo apps install beside the real one with their own data, so made-up days can't reach a real history. */
 private val isTestApp = BuildConfig.APPLICATION_ID.endsWith(".dev") || BuildConfig.APPLICATION_ID.endsWith(".demo")
+
+/** A shortcut's row on the App icon shortcuts page: a sport's name, icon and colour on [sides], or Your strap's. */
+private fun shortcutLook(id: String, sides: Map<Int, Boolean>): ShortcutLook {
+    val sport = AppShortcuts.sportOf(id)?.let { StartSport.of(it, sides) }
+        ?: return ShortcutLook(Strings.app.get(R.string.you_strap_title), AppIcons.Refresh04, null)
+    return ShortcutLook(sport.name, SportIcons.of(sport.shownType), sportFamilyColor(sport.shownType))
+}
