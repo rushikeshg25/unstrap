@@ -16,6 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
+import androidx.compose.runtime.mutableStateOf
+import org.openstrap.app.data.SleepWeek
+import org.openstrap.app.data.SportTypes
+import org.openstrap.app.data.StrainGoal
+import org.openstrap.app.data.strain
 import org.openstrap.app.data.DailyCoach
 import org.openstrap.app.data.Habit
 import org.openstrap.app.data.Recovery
@@ -35,7 +40,6 @@ import org.openstrap.app.ui.glow.HaloCard
 import org.openstrap.app.ui.glow.HaloChip
 import org.openstrap.app.ui.theme.Space
 import java.time.LocalDate
-import java.time.LocalTime
 
 private const val WEEK_BACK = 6L
 private const val SECONDS_PER_MINUTE = 60L
@@ -121,11 +125,20 @@ internal fun Report(history: TrainingHistory) {
 private val RecoveryResult.busy: Boolean get() = chronicLoad?.let { it > 0 && load >= it } == true
 
 @Composable
-internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, idle: Boolean, start: (WorkoutPlan) -> Unit) {
+internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, female: Boolean, idle: Boolean, start: (WorkoutPlan) -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(20) }
     val readiness = recovery.readiness
     val recent = history.workouts.filter { it.startedByYou }.sortedByDescending { it.shownStart }.take(20)
-    val suggestion = DailyCoach.suggest(readiness.score, readiness.strainAlert, recovery.busy, minutes, recent.map { it.workout.sportType })
+    val initial = DailyCoach.suggest(readiness.score, readiness.strainAlert, recovery.busy, minutes, recent.map { it.workout.sportType })
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    var sound by rememberSaveable { mutableStateOf(false) }
+    val suggestion = if (initial.reason == DailyCoach.Reason.Usual) initial.copy(sport = selected ?: initial.sport) else initial
+    val goal = StrainGoal.plan(recovery, initial.reason, female, sound)
+    if (initial.reason == DailyCoach.Reason.Usual) Choices {
+        listOf(SportTypes.WALK, SportTypes.OUTDOOR_RUN, SportTypes.INDOOR_CYCLING).forEach { sport ->
+            HaloChip(Workouts.sportName(sport), { selected = sport }, variant = ChipVariant.Choice, selected = sport == suggestion.sport)
+        }
+    }
     TrainingTitle(stringResource(R.string.training_available))
     Choices {
         durations.forEach { n ->
@@ -142,11 +155,17 @@ internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, idle: Boo
     HaloCard {
         readiness.score?.let { FactRow(stringResource(R.string.training_readiness), it.toString()) }
         TrainingNote(stringResource(explanation))
-        if (suggestion.minutes > 0) {
+        goal?.let {
+            TrainingNote(stringResource(R.string.guide_live, recovery.strain, Recovery.strain(it.low), Recovery.strain(it.high)))
+            TrainingNote(stringResource(R.string.guide_finish, it.forecast(suggestion.minutes, suggestion.zone)))
+            if (it.start >= it.low) TrainingNote(stringResource(R.string.guide_done))
+            else HaloChip(stringResource(R.string.guide_sound), { sound = !sound }, variant = ChipVariant.Choice, selected = sound)
+        }
+        if (suggestion.minutes > 0 && (goal == null || goal.start < goal.high)) {
             TrainingTitle(stringResource(R.string.training_plan, Workouts.sportName(suggestion.sport), suggestion.minutes, suggestion.zone))
             TrainingNote(stringResource(R.string.training_time_target))
             HaloButton(
-                stringResource(R.string.training_start), { start(suggestion.plan()) }, Modifier.fillMaxWidth(),
+                stringResource(R.string.training_start), { start(suggestion.plan().copy(goal = goal)) }, Modifier.fillMaxWidth(),
                 variant = HaloButtonVariant.Primary, enabled = idle,
             )
         }
@@ -154,24 +173,40 @@ internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, idle: Boo
 }
 
 @Composable
-internal fun SleepPlan(history: TrainingHistory, recovery: RecoveryResult) {
+internal fun SleepPlan(history: TrainingHistory, recovery: RecoveryResult, plan: SleepWeek, now: Long, save: (SleepWeek) -> Unit) {
     val context = LocalContext.current
-    var wakeMinutes by rememberSaveable { mutableIntStateOf(420) }
-    val wake = LocalTime.MIDNIGHT.plusMinutes(wakeMinutes.toLong())
+    val tomorrow = history.today.plusDays(1)
     val debt = recovery.readiness.contributors.map { it.detail }.filterIsInstance<Recovery.Detail.SleepDebt>().firstOrNull()?.minutes ?: 0
-    val bed = DailyCoach.bedtime(wake, recovery.sleepNeed, debt, recovery.busy)
+    val bed = plan.bed(tomorrow, history.zone, recovery.sleepNeed, debt, recovery.busy).atZone(history.zone).toLocalTime()
     HaloCard {
         TrainingTitle(stringResource(R.string.training_lights_out, TimeOfDay.format(bed)))
         FactRow(stringResource(R.string.training_need), Units.duration(recovery.sleepNeed * SECONDS_PER_MINUTE))
         FactRow(stringResource(R.string.training_debt), Units.duration(debt * SECONDS_PER_MINUTE))
-        HaloButton(stringResource(R.string.training_wake, TimeOfDay.format(wake)), {
-            TimePickerDialog(
-                context, { _, hour, minute -> wakeMinutes = hour * MINUTES_PER_HOUR + minute },
-                wake.hour, wake.minute, DateFormat.is24HourFormat(context),
-            ).show()
-        })
+        listOf(false, true).forEach { weekend ->
+            val minutes = if (weekend) plan.weekend else plan.weekday
+            val wake = java.time.LocalTime.MIDNIGHT.plusMinutes(minutes.toLong())
+            TrainingNote(stringResource(if (weekend) R.string.training_weekend else R.string.training_weekday))
+            HaloButton(stringResource(R.string.training_wake, TimeOfDay.format(wake)), {
+                TimePickerDialog(
+                    context, { _, hour, minute ->
+                        val value = hour * MINUTES_PER_HOUR + minute
+                        save(if (weekend) plan.copy(weekend = value) else plan.copy(weekday = value))
+                    }, wake.hour, wake.minute, DateFormat.is24HourFormat(context),
+                ).show()
+            })
+        }
+        TrainingNote(stringResource(R.string.sleep_latency))
+        Choices {
+            SleepWeek.latencyChoices.forEach { n ->
+                HaloChip(
+                    stringResource(R.string.training_minutes, n), { save(plan.copy(latency = n)) },
+                    variant = ChipVariant.Choice, selected = n == plan.latency,
+                )
+            }
+        }
     }
     TrainingNote(stringResource(R.string.training_bed_note))
+    Bedtimes(history, plan, recovery.sleepNeed, debt, recovery.busy, now)
     TrainingTitle(stringResource(R.string.training_clock))
     val clock = history.bodyClock()
     if (clock == null) TrainingNote(stringResource(R.string.training_need_nights))

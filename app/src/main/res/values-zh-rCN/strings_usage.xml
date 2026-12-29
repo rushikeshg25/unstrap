@@ -1,0 +1,12 @@
+<resources>
+    <string name="usage_title">手机活动</string>
+    <string name="usage_note">应用启动后的请求次数与手机唤醒期间的时长。时长可能重叠，不代表电量百分比。</string>
+    <string name="usage_ble">蓝牙连接</string>
+    <string name="usage_stream">实时心率</string>
+    <string name="usage_location">定位请求</string>
+    <string name="usage_lock">训练唤醒锁</string>
+    <string name="usage_sync">手环同步</string>
+    <string name="usage_export">后台导出</string>
+    <string name="usage_pair">%1$d 次  %2$s</string>
+    <string name="usage_update">刷新统计</string>
+</resources>

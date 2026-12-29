@@ -1,0 +1,15 @@
+<resources>
+    <string name="trial_title">习惯实验</string>
+    <string name="trial_title_note">比较两周的习惯</string>
+    <string name="trial_name">自定义习惯</string>
+    <string name="trial_info">记录 14 天的习惯。记不清时可跳过。</string>
+    <string name="trial_start">开始实验</string>
+    <string name="trial_dates">%1$s 至 %2$s</string>
+    <string name="trial_sleep">睡眠分钟数</string>
+    <string name="trial_score">恢复分数</string>
+    <string name="trial_hrv">心率变异性（毫秒）</string>
+    <string name="trial_limits">比较训练日或休息日次晨的数据，用是减去否。评分和心率变异性仅含近 30 天，不能证明因果。</string>
+    <string name="trial_counts">有数据的记录中，是 %1$d 次，否 %2$d 次。</string>
+    <string name="trial_more">需要五组可比数据。</string>
+    <string name="trial_result">预计相差 %1$+d</string>
+</resources>

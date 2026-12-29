@@ -204,7 +204,13 @@ class HealthConnectAutoSync(
 /** The debounced write after a sync; its result is always success, so WorkManager never retries in a loop. */
 class HealthConnectWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        (applicationContext as OpenStrapApp).container.autoHealthConnect.syncRecent()
+        val timer = org.openstrap.app.device.PowerStats.export
+        timer.start()
+        try {
+            (applicationContext as OpenStrapApp).container.autoHealthConnect.syncRecent()
+        } finally {
+            timer.stop()
+        }
         return Result.success()
     }
 }

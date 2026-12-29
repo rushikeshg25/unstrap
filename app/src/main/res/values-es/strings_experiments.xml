@@ -1,0 +1,15 @@
+<resources>
+    <string name="trial_title">Pruebas de hábitos</string>
+    <string name="trial_title_note">Compara dos semanas de un hábito</string>
+    <string name="trial_name">Hábito personal</string>
+    <string name="trial_info">Registra un hábito durante 14 días. Omite los días que no recuerdes.</string>
+    <string name="trial_start">Empezar prueba</string>
+    <string name="trial_dates">Del %1$s al %2$s</string>
+    <string name="trial_sleep">Minutos de sueño</string>
+    <string name="trial_score">Puntos de recuperación</string>
+    <string name="trial_hrv">VFC en ms</string>
+    <string name="trial_limits">Sí menos no, según la mañana siguiente y días de entreno o descanso similares. La puntuación y VFC cubren 30 días y no prueban causalidad.</string>
+    <string name="trial_counts">Con datos, %1$d sí y %2$d no.</string>
+    <string name="trial_more">Se necesitan cinco pares comparables.</string>
+    <string name="trial_result">Diferencia estimada %1$+d</string>
+</resources>

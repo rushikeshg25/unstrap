@@ -1,0 +1,9 @@
+<resources>
+    <string name="compare_title">恢复对比</string>
+    <string name="compare_title_note">手环、应用和晨间感受</string>
+    <string name="compare_samples">30 天内有 %1$d 晚双评分，其中 %2$d 晚有晨间记录。</string>
+    <string name="compare_gap">平均相差 %1$d 分</string>
+    <string name="compare_thin">需要五晚双评分才能对比。</string>
+    <string name="compare_shift">应用近 14 天平均分比前 14 天变化 %1$+d 分。</string>
+    <string name="compare_key">依次为应用和手环评分（百分制）、感受（五分制）。差异不会改变评分。</string>
+</resources>

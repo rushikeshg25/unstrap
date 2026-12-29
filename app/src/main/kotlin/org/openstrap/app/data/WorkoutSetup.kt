@@ -94,6 +94,7 @@ data class WorkoutPlan(
     val structure: String? = null,
     val raceStart: Long? = null,
     val routine: Routine? = null,
+    val goal: StrainGoal? = null,
 )
 
 /** Choose's sports (workouts spec 2.1): [usual] gets the big card with Start, [recent] the small ones, by tile. */

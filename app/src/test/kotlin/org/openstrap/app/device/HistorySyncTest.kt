@@ -442,6 +442,8 @@ class HistorySyncTest {
         ts to if (steps == null) ByteArray(8) { 0xFF.toByte() } else byteArrayOf(0x70, 10, steps.toByte(), 80, 5, 0, 0, 0)
 
     @Test fun `activity counts unwritten minutes and stops at the first one after now`() = runTest {
+        // Hold the same minute while the simulated transfer and its assertions run.
+        val now = this@HistorySyncTest.now
         val start = (now - 600) / 60 * 60
         cursors.values[key(HistoryDataType.ACTIVITY)] = start
         // 10 minutes back to 2 minutes ahead: 3 unwritten in the past, the one in progress, then unwritten ahead.
@@ -451,7 +453,7 @@ class HistorySyncTest {
         }
         strap.records[HistoryDataType.ACTIVITY.code] = minutes
         strap.perChunk[HistoryDataType.ACTIVITY.code] = 4
-        runSync()
+        HistorySync(gattOnlySession(), strap, dao, cursors, state, { synchronized(log) { log += it } }, nowSeconds = { now }).run()
 
         // Each next START is the header + 4 minutes, unwritten ones counted.
         val asked = strap.starts.filter { it.first == HistoryDataType.ACTIVITY.code }.map { it.second }

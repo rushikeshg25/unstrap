@@ -1,0 +1,5 @@
+<resources>
+    <string name="steps_trial">Background steps</string>
+    <string name="steps_trial_note">Request live steps when a workout starts with the app in the background. This test resets when the app process ends.</string>
+    <string name="steps_trial_option">Try background starts</string>
+</resources>

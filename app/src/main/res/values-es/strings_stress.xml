@@ -1,0 +1,12 @@
+<resources>
+    <string name="balance_title">Estrés del día</string>
+    <string name="balance_title_note">Estrés y tiempo de descanso</string>
+    <string name="balance_today">Hoy por hora</string>
+    <string name="balance_help">Minutos de calma y estrés alto según muestras de cinco minutos de Energía. Solo se muestran horas con alguno de esos estados.</string>
+    <string name="balance_pair">%1$d calma, %2$d alto</string>
+    <string name="balance_fortnight">Últimos 14 días</string>
+    <string name="balance_still">Estrés medio en reposo y muestras. Se necesitan tres lecturas despierto fuera del entreno y su recuperación.</string>
+    <string name="balance_work">Laborables 9 a 17</string>
+    <string name="balance_bed">Dos horas antes de dormir</string>
+    <string name="balance_samples">%1$d (%2$d)</string>
+</resources>

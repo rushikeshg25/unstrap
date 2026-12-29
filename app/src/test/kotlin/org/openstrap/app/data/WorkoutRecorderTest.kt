@@ -269,6 +269,24 @@ class WorkoutRecorderTest {
         assertEquals(mapOf(start to 250), WorkoutRecorder.minuteSteps(listOf(start to 0, start + 60 to 900)))
     }
 
+    @Test
+    fun cachedTicksMatchFullRecalculationAcrossPausesAndBackfill() {
+        val cache = LiveCalories(60f, 190f, man, age, 42f)
+        val live = mutableListOf<Pair<Long, Int>>()
+        var w = AppWorkout(start, null, 1)
+        var prior: WorkoutRecorder.Kcal? = null
+        for (offset in 0L..1500 step 5) {
+            val now = start + offset
+            if (offset == 600L) w = w.copy(pausedAt = now)
+            if (offset == 900L) w = w.copy(pausedAt = null, pauses = "${start + 600}-${now - 1}")
+            if (w.pausedAt == null) live += now to (120 + (offset % 45).toInt())
+            val steps = if (offset > 950) mapOf(start to 200) else emptyMap()
+            val expected = WorkoutRecorder.liveKcalTick(w, live, emptyList(), emptyList(), steps, 60f, 190f, man, age, 42f, now, prior)
+            assertEquals("tick $offset", expected, cache.tick(w, live, emptyList(), emptyList(), steps, now, prior))
+            prior = expected
+        }
+    }
+
     private fun tick(w: AppWorkout, live: List<Pair<Long, Int>>, now: Long, previous: WorkoutRecorder.Kcal? = null, totals: List<Pair<Long, Int>> = emptyList()) =
         WorkoutRecorder.liveKcalTick(w, live, emptyList(), totals, emptyMap(), 60f, 190f, man, age, 42f, now, previous)
 

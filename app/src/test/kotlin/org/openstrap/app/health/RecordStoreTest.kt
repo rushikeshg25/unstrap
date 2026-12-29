@@ -84,6 +84,20 @@ class RecordStoreTest {
         }
     }
 
+    @Test fun unchangedCaloriesStayWhileMovedEndpointsStillWrite() = runTest {
+        val kind = androidx.health.connect.client.records.ActiveCaloriesBurnedRecord::class
+        fun record(end: Long) = androidx.health.connect.client.records.ActiveCaloriesBurnedRecord(
+            Instant.EPOCH, ZoneOffset.UTC, Instant.ofEpochSecond(end), ZoneOffset.UTC,
+            androidx.health.connect.client.units.Energy.kilocalories(15.0),
+            Metadata.autoRecorded(androidx.health.connect.client.records.metadata.Device(type = 0), clientRecordId = "active:0"),
+        )
+        val store = FakeStore(listOf(record(900)))
+        assertEquals(0, store.write(listOf(record(900)), listOf(kind to range)))
+        assertEquals(listOf(record(900)), store.records)
+        assertEquals(1, store.write(listOf(record(1800)), listOf(kind to range)))
+        assertEquals(listOf("insert"), store.calls)
+    }
+
     @Test fun `new records go in, then only stale ones go`() = runTest {
         val store = FakeStore(listOf(sleep(1000, "openstrap:sleep:1000", "a"), sleep(9000, "openstrap:sleep:9000", "b")))
         // The nap at 9000 was folded into the night: only the night is written again.

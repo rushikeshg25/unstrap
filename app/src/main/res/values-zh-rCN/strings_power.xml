@@ -1,0 +1,10 @@
+<resources>
+    <string name="phone_power">手机电池</string>
+    <string name="phone_power_note">训练定位与耗电</string>
+    <string name="gps_rate">定位间隔</string>
+    <string name="gps_tradeoff">下次使用定位记录时生效。低频采样可省电，但可能漏掉转弯，延迟距离显示并影响配速。</string>
+    <string name="gps_precision">精确 1 秒</string>
+    <string name="gps_balance">均衡 3 秒</string>
+    <string name="gps_endurance">续航 8 秒</string>
+    <string name="gps_density">定位仅统计有有效位置的秒数。间隔越长，该比例自然越低。</string>
+</resources>
