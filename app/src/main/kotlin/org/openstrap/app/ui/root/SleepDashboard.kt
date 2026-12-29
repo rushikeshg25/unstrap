@@ -108,7 +108,8 @@ private fun Details(detail: NightDetail, edited: Boolean) {
     detail.interruptions?.let { FactRow(stringResource(R.string.night_breaks), it.toString()) }
     TrainingNote(stringResource(R.string.night_conf, detail.coverage))
     if (edited || detail.coverage < NightDetail.RELIABLE || detail.longest == null) TrainingNote(stringResource(R.string.night_low))
-    fun trend(values: List<Int?>) = values.joinToString(" → ") { it?.toString() ?: "—" }
+    val missing = stringResource(R.string.training_none)
+    fun trend(values: List<Int?>) = values.joinToString(" → ") { it?.toString() ?: missing }
     FactRow(stringResource(R.string.night_hr), trend(detail.pulse))
     FactRow(stringResource(R.string.night_hrv), trend(detail.hrv))
 }
@@ -121,7 +122,7 @@ private fun SleepEffects(data: SleepReport) {
     val labels = listOf(R.string.week_run, R.string.week_lift, R.string.week_rest)
     days.forEachIndexed { i, value ->
         val result = value?.let { stringResource(R.string.night_average, Units.duration(it.second), it.first) }
-        FactRow(stringResource(labels[i]), result ?: "—")
+        FactRow(stringResource(labels[i]), result ?: stringResource(R.string.training_none))
     }
     TrainingNote(stringResource(R.string.night_split))
     val run = remember(data) { data.runComparison() }

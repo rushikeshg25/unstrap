@@ -1,22 +1,22 @@
 <resources>
     <string name="night_title">Sleep calendar and trends</string>
-    <string name="night_month">Month · nights %1$d · average %2$s · naps %3$s</string>
-    <string name="night_year">Year · nights %1$d · average %2$s · naps %3$s</string>
+    <string name="night_month">Month, nights %1$d, average %2$s, naps %3$s</string>
+    <string name="night_year">Year, nights %1$d, average %2$s, naps %3$s</string>
     <string name="night_asleep">Time asleep</string>
     <string name="night_nap">Naps</string>
     <string name="night_edited">Manually edited. Excluded from training comparisons.</string>
-    <string name="night_dip">Shorter than usual. Possible dip in alertness around %1$s–%2$s based on wake time alone. Do not use for safety decisions.</string>
+    <string name="night_dip">Shorter than usual. Possible dip in alertness around %1$s to %2$s based on wake time alone. Do not use for safety decisions.</string>
     <string name="night_eff">Asleep for %1$d%% of the recorded sleep window</string>
     <string name="night_long">Longest unbroken sleep</string>
     <string name="night_breaks">Awakenings</string>
-    <string name="night_conf">Heart rate coverage · %1$d%% of minutes</string>
+    <string name="night_conf">Heart rate coverage %1$d%% of minutes</string>
     <string name="night_low">Limited confidence. Check missing stages, pulse gaps or edited times.</string>
-    <string name="night_hr">First → second half · bpm</string>
-    <string name="night_hrv">HRV by half · ms</string>
+    <string name="night_hr">First → second half (bpm)</string>
+    <string name="night_hrv">HRV by half (ms)</string>
     <string name="night_effect">Sleep after training</string>
     <string name="night_sample">Selected year. At least five nights per group. Mixed days can count twice. Associations only.</string>
     <string name="night_average">%1$s (%2$d)</string>
     <string name="night_split">Next-day performance after shorter sleep vs at least your median. Parentheses show days compared.</string>
-    <string name="night_run">Outdoor runs near 5 km · %1$.0f s/km (%2$d) vs %3$.0f s/km (%4$d)</string>
-    <string name="night_lift">%1$s estimated max · %2$.1f kg (%3$d) vs %4$.1f kg (%5$d)</string>
+    <string name="night_run">Outdoor runs near 5 km, %1$.0f s/km (%2$d) vs %3$.0f s/km (%4$d)</string>
+    <string name="night_lift">%1$s estimated max, %2$.1f kg (%3$d) vs %4$.1f kg (%5$d)</string>
 </resources>
