@@ -5,6 +5,7 @@ import org.openstrap.app.ui.theme.Space
 import org.openstrap.app.ui.theme.Greys
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
