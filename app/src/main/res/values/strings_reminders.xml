@@ -1,0 +1,10 @@
+<resources>
+    <string name="remind_title">Water and fuel</string>
+    <string name="remind_title_note">Workout reminders and water log</string>
+    <string name="remind_note">Optional reminders use active minutes on your next workout. Your phone beeps if sound is on.</string>
+    <string name="remind_drink">Water break</string>
+    <string name="remind_fuel">Fuel break</string>
+    <string name="remind_off">Off</string>
+    <string name="remind_log">Logged today %1$d ml</string>
+    <string name="remind_step">%1$+d ml</string>
+</resources>

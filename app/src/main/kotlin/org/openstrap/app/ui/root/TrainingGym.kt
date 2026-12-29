@@ -109,7 +109,7 @@ internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle:
     MuscleMap(sets)
 }
 
-private val muscles = listOf(
+internal val muscles = listOf(
     R.string.training_chest, R.string.training_back, R.string.training_shoulders, R.string.training_arms,
     R.string.training_core, R.string.training_glutes, R.string.training_legs,
 )
@@ -117,10 +117,10 @@ private val muscles = listOf(
 // This APK includes all three translations. We read old lift names in isolated contexts without switching the UI locale.
 @android.annotation.SuppressLint("AppBundleLocaleChanges")
 @Composable
-private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>) {
+internal fun muscleLookup(): Map<String, Muscle> {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val lookup = remember(context, configuration) {
+    return remember(context, configuration) {
         buildMap {
             for (language in listOf("en", "es", "zh-CN")) {
                 val config = android.content.res.Configuration(configuration)
@@ -130,6 +130,11 @@ private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>) {
             }
         }
     }
+}
+
+@Composable
+private fun MuscleMap(sets: TrainingRows<AppWorkoutSet>) {
+    val lookup = muscleLookup()
     val volumes = remember(sets, lookup) { Gym.volumes(sets, lookup) }
     TrainingTitle(stringResource(R.string.training_muscles))
     TrainingNote(stringResource(R.string.training_volume_note))

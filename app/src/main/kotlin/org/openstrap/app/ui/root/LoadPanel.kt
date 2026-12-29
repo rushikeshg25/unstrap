@@ -61,7 +61,9 @@ private fun EffortEditor(
             .sortedByDescending { it.shownStart }
     }
     var index by rememberSaveable { mutableIntStateOf(0) }
-    val session = recent.getOrNull(index) ?: return
+    if (recent.isEmpty()) return
+    val selected = index.coerceIn(recent.indices)
+    val session = recent[selected]
     val date = Days.date(session.shownStart, history.zone)
     val key = LoadFocus.key(session)
     val scope = rememberCoroutineScope()
@@ -70,8 +72,8 @@ private fun EffortEditor(
     TrainingTitle(session.sportName)
     FactRow(DayWords.dayMonthYear(date), Units.duration(session.activeSeconds))
     Choices {
-        HaloChip(stringResource(R.string.training_earlier), { index++ }, enabled = index < recent.lastIndex)
-        HaloChip(stringResource(R.string.training_later), { index-- }, enabled = index > 0)
+        HaloChip(stringResource(R.string.training_earlier), { index = selected + 1 }, enabled = selected < recent.lastIndex)
+        HaloChip(stringResource(R.string.training_later), { index = selected - 1 }, enabled = selected > 0)
     }
     if (failed) TrainingNote(stringResource(R.string.training_write_error))
     Choices {

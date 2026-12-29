@@ -1,0 +1,12 @@
+<resources>
+    <string name="usage_title">Actividad del móvil</string>
+    <string name="usage_note">Inicios y tiempo despierto desde el arranque. Los tiempos se solapan y no indican porcentaje de batería.</string>
+    <string name="usage_ble">Conexiones Bluetooth</string>
+    <string name="usage_stream">Pulso en directo</string>
+    <string name="usage_location">Solicitudes GPS</string>
+    <string name="usage_lock">Bloqueo de entreno</string>
+    <string name="usage_sync">Sincronizar pulsera</string>
+    <string name="usage_export">Exportación en segundo plano</string>
+    <string name="usage_pair">%1$d ×  %2$s</string>
+    <string name="usage_update">Actualizar medidas</string>
+</resources>
