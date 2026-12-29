@@ -176,7 +176,8 @@ internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, female: B
 internal fun SleepPlan(history: TrainingHistory, recovery: RecoveryResult, plan: SleepWeek, now: Long, save: (SleepWeek) -> Unit) {
     val context = LocalContext.current
     val tomorrow = history.today.plusDays(1)
-    val debt = recovery.readiness.contributors.map { it.detail }.filterIsInstance<Recovery.Detail.SleepDebt>().firstOrNull()?.minutes ?: 0
+    val debt = recovery.readiness.contributors.map { it.detail }
+        .filterIsInstance<Recovery.Detail.SleepShortfall>().firstOrNull()?.minutes ?: 0
     val bed = plan.bed(tomorrow, history.zone, recovery.sleepNeed, debt, recovery.busy).atZone(history.zone).toLocalTime()
     HaloCard {
         TrainingTitle(stringResource(R.string.training_lights_out, TimeOfDay.format(bed)))

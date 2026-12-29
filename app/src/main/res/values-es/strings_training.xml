@@ -53,7 +53,7 @@
     <string name="training_start">Iniciar sesión</string>
     <string name="training_lights_out">A dormir hacia las <xliff:g id="value1">%1$s</xliff:g></string>
     <string name="training_need">Sueño necesario</string>
-    <string name="training_debt">Deuda de sueño</string>
+    <string name="training_debt">Déficit medio por noche</string>
     <string name="training_wake">Despertar a las <xliff:g id="value1">%1$s</xliff:g></string>
     <string name="training_bed_note">Plan para mañana. Sumamos hasta 45 minutos por sueño pendiente y 15 por un día intenso. No se programa una alarma.</string>
     <string name="training_clock">Reloj interno</string>
