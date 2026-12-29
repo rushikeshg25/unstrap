@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import org.openstrap.app.R
+import org.openstrap.app.data.display
 import org.openstrap.app.data.Route
 import org.openstrap.app.data.WorkoutRecorder
 import org.openstrap.app.device.ConnectionState
@@ -238,7 +239,7 @@ internal fun strengthMoment(
         restLeft = r.restUntil?.let { it - now }, restTotal = r.restUntil?.let { u -> ended?.let { u - it } },
         restBelow = org.openstrap.app.data.Strength.Rest.parse(r.workout.rest)?.belowBpm,
         drop = if (atEnd != null && bpm != null && r.resting) atEnd - bpm else null,
-        exercise = r.exercise, nextLoad = load,
+        exercise = r.routine?.display(done, r.exercise, strings) ?: r.exercise, nextLoad = load,
     )
 }
 

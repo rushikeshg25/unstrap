@@ -29,6 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.data.HeartZones
 import org.openstrap.app.data.LiveRace
 import org.openstrap.app.data.RaceTrack
+import org.openstrap.app.data.kinds
 import org.openstrap.app.data.Routine
 import org.openstrap.app.data.WorkoutBuzz
 import org.openstrap.app.data.RecoveryEngine
@@ -346,7 +347,9 @@ class WorkoutSession(
         w: AppWorkout, maxHr: Int, sets: List<org.openstrap.app.data.db.AppWorkoutSet>,
         rounds: List<org.openstrap.app.data.db.AppWorkoutRound>, kept: org.openstrap.app.data.settings.WorkoutLive?,
     ) {
-        val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let { it.end!! + restRule(w).seconds }
+        val restUntil = sets.lastOrNull()?.takeIf { it.end != null && it.restEnd == null }?.let {
+            requireNotNull(it.end) + (kept?.routine?.plan(it.index)?.rest() ?: restRule(w).seconds)
+        }
         // Tracking and logging sets are the sport's settings at its start, which Ready saved then.
         val saved = catching { settings.sportSettings.first()[org.openstrap.app.data.Workouts.tileType(w.sportType)] }
             .onFailure { log("workout: sport settings not read: $it") }.getOrNull()
@@ -713,6 +716,8 @@ class WorkoutSession(
                 }
                 _state.update { WorkoutState.Ended(w.start) }
                 watchCalmDown(w.start, recorded)
+                val kinds = r.routine?.kinds(r.sets, end).orEmpty()
+                if (kinds.isNotEmpty()) catching { dao.insertDayTags(kinds) }.onFailure { log("set labels not saved") }
                 // Its days' calories rows take its kcal now, after the summary is up, so Health Connect gets them with it.
                 editor.refreshDays(ended.from, end)
                 onSaved(w.start)
@@ -959,7 +964,8 @@ class WorkoutSession(
         if (!r.inSet) return@editSets r
         val now = now()
         r.copy(
-            sets = r.sets.dropLast(1) + r.sets.last().copy(end = now), restUntil = now + restRule(r.workout).seconds,
+            sets = r.sets.dropLast(1) + r.sets.last().copy(end = now),
+            restUntil = now + (r.routine?.plan(r.sets.lastIndex)?.rest() ?: restRule(r.workout).seconds),
             exercise = r.routine?.lift(r.sets.size) ?: r.exercise,
         )
     }

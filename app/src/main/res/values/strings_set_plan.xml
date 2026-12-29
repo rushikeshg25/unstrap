@@ -1,0 +1,25 @@
+<resources>
+    <string name="kind_work">Working</string>
+    <string name="kind_warm">Warm-up</string>
+    <string name="kind_super">Superset</string>
+    <string name="kind_drop">Drop set</string>
+    <string name="kind_failure">To failure</string>
+    <string name="set_up">Move earlier</string>
+    <string name="set_repeat">Duplicate set</string>
+    <string name="set_help">Tap a set to change it. Save under a new name to copy a routine. Up to 40 sets.</string>
+    <string name="set_add">Add an exercise</string>
+    <string name="set_rest">Rest after this set in seconds</string>
+    <string name="set_no_rest">Continue to the next exercise or lower weight without a timed rest.</string>
+    <string name="lift_incline">Incline press</string>
+    <string name="lift_front">Front squat</string>
+    <string name="lift_cable">Cable row</string>
+    <string name="lift_lateral">Lateral raise</string>
+    <string name="lift_hammer">Hammer curl</string>
+    <string name="lift_crunch">Crunch</string>
+    <string name="lift_bridge">Glute bridge</string>
+    <string name="lift_calf">Calf raise</string>
+    <string name="lift_chin">Chin-up</string>
+    <string name="lift_split">Split squat</string>
+    <string name="lift_face">Face pull</string>
+    <string name="lift_pushdown">Triceps pushdown</string>
+</resources>

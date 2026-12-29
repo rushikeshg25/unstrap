@@ -1,0 +1,25 @@
+<resources>
+    <string name="kind_work">Efectiva</string>
+    <string name="kind_warm">Calentamiento</string>
+    <string name="kind_super">Superserie</string>
+    <string name="kind_drop">Serie descendente</string>
+    <string name="kind_failure">Al fallo</string>
+    <string name="set_up">Adelantar</string>
+    <string name="set_repeat">Duplicar serie</string>
+    <string name="set_help">Toca una serie para editarla. Guarda con otro nombre para copiar. Hasta 40 series.</string>
+    <string name="set_add">Añadir ejercicio</string>
+    <string name="set_rest">Descanso tras la serie en segundos</string>
+    <string name="set_no_rest">Sigue con el siguiente ejercicio o reduce el peso sin descanso cronometrado.</string>
+    <string name="lift_incline">Press inclinado</string>
+    <string name="lift_front">Sentadilla frontal</string>
+    <string name="lift_cable">Remo en polea</string>
+    <string name="lift_lateral">Elevación lateral</string>
+    <string name="lift_hammer">Curl martillo</string>
+    <string name="lift_crunch">Abdominal</string>
+    <string name="lift_bridge">Puente de glúteos</string>
+    <string name="lift_calf">Elevación de talones</string>
+    <string name="lift_chin">Dominada supina</string>
+    <string name="lift_split">Sentadilla dividida</string>
+    <string name="lift_face">Tirón a la cara</string>
+    <string name="lift_pushdown">Extensión en polea</string>
+</resources>

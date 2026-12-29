@@ -1,0 +1,25 @@
+<resources>
+    <string name="kind_work">正式组</string>
+    <string name="kind_warm">热身组</string>
+    <string name="kind_super">超级组</string>
+    <string name="kind_drop">递减组</string>
+    <string name="kind_failure">力竭组</string>
+    <string name="set_up">前移</string>
+    <string name="set_repeat">复制组</string>
+    <string name="set_help">点选组进行编辑，另存名称可复制计划，最多 40 组。</string>
+    <string name="set_add">添加动作</string>
+    <string name="set_rest">组后休息秒数</string>
+    <string name="set_no_rest">直接进行下一个动作或减重，不计时休息。</string>
+    <string name="lift_incline">上斜卧推</string>
+    <string name="lift_front">前蹲</string>
+    <string name="lift_cable">绳索划船</string>
+    <string name="lift_lateral">侧平举</string>
+    <string name="lift_hammer">锤式弯举</string>
+    <string name="lift_crunch">卷腹</string>
+    <string name="lift_bridge">臀桥</string>
+    <string name="lift_calf">提踵</string>
+    <string name="lift_chin">反手引体向上</string>
+    <string name="lift_split">分腿蹲</string>
+    <string name="lift_face">绳索面拉</string>
+    <string name="lift_pushdown">绳索下压</string>
+</resources>
