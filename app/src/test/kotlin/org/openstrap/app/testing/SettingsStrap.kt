@@ -41,6 +41,8 @@ class SettingsStrap(listed: List<Setting> = SHARED_AND_MOVE) {
         held = null
     }
 
+    fun clearSettings() { health = health.copy(settings = emptyMap()) }
+
     private var health = SettingsGroup(SettingsCodec.GROUP_HEALTH, 3, listed.associateBy { it.key })
     val connection = MutableStateFlow<ConnectionState>(ConnectionState.Connected(71, "3.27.0.1"))
     private val record = MutableStateFlow(SyncRecord())

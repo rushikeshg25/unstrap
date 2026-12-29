@@ -138,7 +138,11 @@ class AlarmsViewModel(private val strap: StrapController) : ViewModel() {
     private fun writeStrapRow(build: (SettingsGroup) -> List<Setting>) = runWhenIdle {
         val g = _state.value.health ?: throw StrapCommandException(Strings.app.get(R.string.you_alarms_not_loaded))
         try {
-            strap.writeHealthSettings(g.version, build(g))
+            val changes = build(g)
+            val supported = g.group == SettingsCodec.GROUP_HEALTH &&
+                changes.isNotEmpty() && changes.all { g[it.key]?.type == it.type }
+            if (!supported) throw StrapCommandException(R.string.you_strap_setting_not_taken)
+            strap.writeHealthSettings(g.version, changes)
         } catch (e: StrapCommandException) {
             (strap as? StrapManager)?.log("strap setting not taken")
             throw StrapCommandException(R.string.you_strap_setting_not_taken)

@@ -38,6 +38,17 @@ class StrapSettingWritesTest {
     private val shared get() = vm.state.value.health!![SettingsCodec.KEY_HR_PUSH]!!.bool
     private val reminder get() = MoveReminder.of(vm.state.value.health!!)!!
 
+    @Test fun `a queued write is refused when a refresh removes support`() {
+        strap.holdRead = true
+        vm.refresh()
+        vm.setShareHeartRate(true)
+        strap.clearSettings()
+        strap.releaseRead()
+        vm.updateMoveReminder { it.copy(on = true) }
+        assertTrue(strap.writes.isEmpty())
+        assertTrue(vm.state.value.error != null)
+    }
+
     @Test fun `reading the strap writes nothing`() {
         vm.refresh()
         assertTrue(strap.writes.isEmpty())
