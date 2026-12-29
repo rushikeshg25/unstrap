@@ -17,6 +17,7 @@ internal object PageRowKeys {
     const val DIAGNOSTICS = "Diagnostics"
     const val ALARMS = "Alarms"
     const val HEALTH_ALERTS = "Health alerts"
+    const val MOVE_REMINDER = "Move reminder"
     const val FIRMWARE = "Firmware"
     const val ZEPP_ACCOUNT = "Zepp account"
 }

@@ -240,4 +240,5 @@ interface StrapController {
 class StrapCommandException(message: String) : Exception(message) {
     /** With a [reason] from res/values/strings_system_strap.xml, in the app's language. */
     constructor(@StringRes reason: Int) : this(Strings.app.get(reason))
+    constructor(@StringRes reason: Int, cause: Throwable) : this(reason) { initCause(cause) }
 }

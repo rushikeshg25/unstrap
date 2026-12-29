@@ -77,6 +77,8 @@ Can't add an email? Get the key on a computer with the [Gadgetbridge guide](http
 
 ## Privacy
 
+On supported straps, **Your strap → Share heart rate** controls the strap’s own Bluetooth broadcast. Nearby compatible devices can read your pulse while sharing is on. Turn it off after training. Opening the page reads the existing setting. The app never enables sharing automatically. Movement reminders run on the strap.
+
 Bluetooth sync and route previews work offline after pairing. The app contacts Zepp when you sign in and loads map data when you choose a street map or Roads. Connecting Strava and sending workouts is optional. Pairing does not save your Zepp session. The fork removes GitHub update requests, APK installation, phone monitoring and notification access. [Privacy and permissions](docs/privacy.md) explains what each optional feature shares.
 
 FIT files are unencrypted. The folder you select may sync to a cloud service. If you include GPS, the file contains the full saved route, including the endpoints hidden on the heatmap.
