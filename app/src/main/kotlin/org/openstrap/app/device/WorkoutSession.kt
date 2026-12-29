@@ -80,6 +80,7 @@ sealed interface WorkoutState {
         val endFailed: Boolean = false,
         val race: LiveRace? = null,
         val routine: Routine? = null,
+        val progress: org.openstrap.app.data.StrainProgress? = null,
     ) : WorkoutState {
         /** Something isn't saved: the notification and the live screen say so. */
         val saveFailed: Boolean get() = endFailed || failing.isNotEmpty()
@@ -380,7 +381,7 @@ class WorkoutSession(
         logSets: Boolean = false, structure: String? = null,
         /** Strength: false records no sets or rest. */
         trackSets: Boolean = true,
-        raceStart: Long? = null, routine: Routine? = null,
+        raceStart: Long? = null, routine: Routine? = null, goal: org.openstrap.app.data.StrainGoal? = null,
     ): Deferred<StartResult> = scope.async {
         // The row's own write failing counts too: nothing was started then.
         catching {
@@ -420,7 +421,10 @@ class WorkoutSession(
                 // Half started is not started: begin undid what it took, and the row goes too.
                 val begun = catching {
                     begin(w, maxHeartRate(), seed) {
-                        it.copy(logSets = logSets, trackSets = trackSets, race = race, routine = routine, exercise = routine?.lift(0))
+                        it.copy(
+                            logSets = logSets, trackSets = trackSets, race = race, routine = routine, exercise = routine?.lift(0),
+                            progress = goal?.let { g -> org.openstrap.app.data.StrainProgress(g) },
+                        )
                     }
                 }.onFailure {
                     log("workout not started: $it")
@@ -1508,6 +1512,7 @@ class WorkoutSession(
         lastReading?.takeIf { (pt, _) -> (r.workout.pauseRanges.lastOrNull()?.last ?: Long.MIN_VALUE) <= pt }?.let { (pt, pbpm) ->
             val z = WorkoutRecorder.liveZoneOf(pbpm, r.maxHeartRate, heartZones.value)
             val added = (t - pt).coerceIn(0, WorkoutRecorder.MAX_STEP_S).toInt()
+            if (r.progress?.add(pbpm, added) == true) beep()
             _zoneSeconds.value = _zoneSeconds.value.toMutableList().also { it[z] += added }
         }
         lastReading = t to bpm

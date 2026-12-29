@@ -70,6 +70,7 @@ private data class Snapshot(
     val recovery: RecoveryResult?,
     val sets: TrainingRows<AppWorkoutSet>,
     val courses: TrainingRows<RaceTrack>,
+    val female: Boolean,
 )
 
 private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapshot {
@@ -81,8 +82,9 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         since.minusDays(1).atStartOfDay(zone).toEpochSecond(), today.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1,
     ) else emptyList()
     val scores = if (tool == Tool.Report) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
+    val profile = container.settings.profile.first()
     val recovery = if (tool == Tool.Coach || tool == Tool.Sleep) {
-        container.health.recovery(today, container.settings.profile.first())
+        container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
         Tool.Records -> dao.trainingSets(Long.MIN_VALUE, Long.MAX_VALUE)
@@ -97,7 +99,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
         TrainingRows(if (tool == Tool.Journal) dao.dayTagsOnce(since, today) else emptyList()), recovery,
-        TrainingRows(sets), TrainingRows(courses),
+        TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
     )
 }
 
@@ -143,7 +145,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
     when (tool) {
         Tool.Journal -> Journal(hooks, history, data.tags)
         Tool.Report -> Report(history)
-        Tool.Coach -> Coach(history, requireNotNull(data.recovery), idle, hooks.startTraining)
+        Tool.Coach -> Coach(history, requireNotNull(data.recovery), data.female, idle, hooks.startTraining)
         Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
         Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)

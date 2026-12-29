@@ -1,0 +1,6 @@
+<resources>
+    <string name="guide_live">预计负荷 %1$.1f，目标 %2$.1f 至 %3$.1f</string>
+    <string name="guide_finish">按该区间的中间心率，结束时预计为 %1$.1f。范围取决于日常负荷和恢复情况。</string>
+    <string name="guide_sound">达标提示音</string>
+    <string name="guide_done">已达目标，建议放松收尾。</string>
+</resources>

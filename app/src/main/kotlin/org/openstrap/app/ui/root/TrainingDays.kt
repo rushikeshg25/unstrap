@@ -16,6 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import org.openstrap.app.R
+import androidx.compose.runtime.mutableStateOf
+import org.openstrap.app.data.SportTypes
+import org.openstrap.app.data.StrainGoal
+import org.openstrap.app.data.strain
 import org.openstrap.app.data.DailyCoach
 import org.openstrap.app.data.Habit
 import org.openstrap.app.data.Recovery
@@ -121,11 +125,20 @@ internal fun Report(history: TrainingHistory) {
 private val RecoveryResult.busy: Boolean get() = chronicLoad?.let { it > 0 && load >= it } == true
 
 @Composable
-internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, idle: Boolean, start: (WorkoutPlan) -> Unit) {
+internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, female: Boolean, idle: Boolean, start: (WorkoutPlan) -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(20) }
     val readiness = recovery.readiness
     val recent = history.workouts.filter { it.startedByYou }.sortedByDescending { it.shownStart }.take(20)
-    val suggestion = DailyCoach.suggest(readiness.score, readiness.strainAlert, recovery.busy, minutes, recent.map { it.workout.sportType })
+    val initial = DailyCoach.suggest(readiness.score, readiness.strainAlert, recovery.busy, minutes, recent.map { it.workout.sportType })
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    var sound by rememberSaveable { mutableStateOf(false) }
+    val suggestion = if (initial.reason == DailyCoach.Reason.Usual) initial.copy(sport = selected ?: initial.sport) else initial
+    val goal = StrainGoal.plan(recovery, initial.reason, female, sound)
+    if (initial.reason == DailyCoach.Reason.Usual) Choices {
+        listOf(SportTypes.WALK, SportTypes.OUTDOOR_RUN, SportTypes.INDOOR_CYCLING).forEach { sport ->
+            HaloChip(Workouts.sportName(sport), { selected = sport }, variant = ChipVariant.Choice, selected = sport == suggestion.sport)
+        }
+    }
     TrainingTitle(stringResource(R.string.training_available))
     Choices {
         durations.forEach { n ->
@@ -142,11 +155,17 @@ internal fun Coach(history: TrainingHistory, recovery: RecoveryResult, idle: Boo
     HaloCard {
         readiness.score?.let { FactRow(stringResource(R.string.training_readiness), it.toString()) }
         TrainingNote(stringResource(explanation))
-        if (suggestion.minutes > 0) {
+        goal?.let {
+            TrainingNote(stringResource(R.string.guide_live, recovery.strain, Recovery.strain(it.low), Recovery.strain(it.high)))
+            TrainingNote(stringResource(R.string.guide_finish, it.forecast(suggestion.minutes, suggestion.zone)))
+            if (it.start >= it.low) TrainingNote(stringResource(R.string.guide_done))
+            else HaloChip(stringResource(R.string.guide_sound), { sound = !sound }, variant = ChipVariant.Choice, selected = sound)
+        }
+        if (suggestion.minutes > 0 && (goal == null || goal.start < goal.high)) {
             TrainingTitle(stringResource(R.string.training_plan, Workouts.sportName(suggestion.sport), suggestion.minutes, suggestion.zone))
             TrainingNote(stringResource(R.string.training_time_target))
             HaloButton(
-                stringResource(R.string.training_start), { start(suggestion.plan()) }, Modifier.fillMaxWidth(),
+                stringResource(R.string.training_start), { start(suggestion.plan().copy(goal = goal)) }, Modifier.fillMaxWidth(),
                 variant = HaloButtonVariant.Primary, enabled = idle,
             )
         }

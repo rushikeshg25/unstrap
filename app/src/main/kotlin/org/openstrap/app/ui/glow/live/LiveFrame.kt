@@ -2,6 +2,9 @@
 
 package org.openstrap.app.ui.glow.live
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.openstrap.app.data.Recovery
+import org.openstrap.app.data.strain
 import org.openstrap.app.ui.glow.HaloNote
 import org.openstrap.app.ui.glow.SideTag
 import org.openstrap.app.ui.glow.HeaderVariant
@@ -152,6 +155,10 @@ internal fun LiveFrame(
     CompositionLocalProvider(LocalPageColumn provides if (landscape) GlowLayout.MaxContentWidth else LocalPageColumn.current) {
         HaloPageColumn(contentPadding, scroll = false) {
             LiveTopBar(r, connected, controls, title, time, status, battery, quiet)
+            r.progress?.let {
+                val current by it.current.collectAsStateWithLifecycle()
+                HaloNote(stringResource(R.string.guide_live, current, Recovery.strain(it.goal.low), Recovery.strain(it.goal.high)))
+            }
             if (landscape) {
                 LandscapePanes(
                     r, connected, controls, bottomRoom != null, paused,
