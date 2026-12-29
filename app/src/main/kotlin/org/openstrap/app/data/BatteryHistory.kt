@@ -40,11 +40,18 @@ internal data class BatteryHistory(val points: List<BatteryPoint> = emptyList())
         if (start != null && previous != null) add(ChargeSession(start, previous, false))
     }
 
+    // DataStore rewrites its preferences together. Keep the log small even when another key changes.
     fun encode(): String = points.joinToString(";") { p ->
-        listOf(p.at, p.level, p.charging, p.training, p.newLink).joinToString(",")
+        val flags = (if (p.charging) CHARGE else 0) + (if (p.training) TRAIN else 0) + (if (p.newLink) LINK else 0)
+        p.at.toString(RADIX) + "." + (p.level * SCALE + flags).toString(RADIX)
     }
 
     companion object {
+        private const val RADIX = 36
+        private const val CHARGE = 1
+        private const val TRAIN = 2
+        private const val LINK = 4
+        private const val SCALE = 8
         private const val LIMIT = 768
         private const val WINDOW = 30L * 24 * 3600
         private const val GAP = 8L * 3600
@@ -56,8 +63,16 @@ internal data class BatteryHistory(val points: List<BatteryPoint> = emptyList())
 
         fun continuous(a: BatteryPoint, b: BatteryPoint) = !b.newLink && b.at - a.at in 0..GAP
 
+        private fun compact(line: String): BatteryPoint? {
+            val at = line.substringBefore('.').toLongOrNull(RADIX)?.takeIf { it in 0..LAST_TIME }
+            val value = line.substringAfter('.').toIntOrNull(RADIX)?.takeIf { it in 0 until (FULL + 1) * SCALE }
+            return if (at == null || value == null) null
+            else BatteryPoint(at, value / SCALE, value and CHARGE != 0, value and TRAIN != 0, value and LINK != 0)
+        }
+
         fun decode(s: String): BatteryHistory {
             val records = s.split(';').takeLast(LIMIT).mapNotNull { line ->
+                if ('.' in line) return@mapNotNull compact(line)
                 val parts = line.split(',')
                 if (parts.size != FIELDS) return@mapNotNull null
                 val (time, percent, charging) = parts

@@ -1,0 +1,18 @@
+<resources>
+    <string name="week_title">Calendario de entreno</string>
+    <string name="week_title_note">Planifica según recuperación y carreras</string>
+    <string name="week_maintain">Mantener</string>
+    <string name="week_cardio">Cardio</string>
+    <string name="week_strength">Fuerza</string>
+    <string name="week_five">5 km</string>
+    <string name="week_ten">10 km</string>
+    <string name="week_rest">Descanso</string>
+    <string name="week_easy">Paseo suave</string>
+    <string name="week_run">Correr 30 min</string>
+    <string name="week_lift">Sesión de fuerza</string>
+    <string name="week_walk">Caminar 20 min</string>
+    <string name="week_race">Carrera</string>
+    <string name="week_event">Fecha de carrera</string>
+    <string name="week_days">Elige días de entreno. Toca un día para descansar y selecciona otro.</string>
+    <string name="week_adjust">Hoy se prioriza el descanso por recuperación baja, carga alta o falta de datos. Los demás días son provisionales.</string>
+</resources>

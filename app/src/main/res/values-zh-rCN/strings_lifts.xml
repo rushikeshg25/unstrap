@@ -1,0 +1,12 @@
+<resources>
+    <string name="lift_title">力量进展</string>
+    <string name="lift_title_note">动作历史与肌肉负荷</string>
+    <string name="lift_volume">每周组数</string>
+    <string name="lift_compare">每个肌群近七天与前三周平均值比较。未记录的组不计入估算。</string>
+    <string name="lift_sets">%1$d 对比 %2$.1f</string>
+    <string name="lift_fatigue">训练量增加至少一半。加组前留意局部疲劳。</string>
+    <string name="lift_max">预计单次最大重量</string>
+    <string name="lift_formula">近 90 天每次训练最佳值，最新在前。采用 Epley 公式，总次数含余力不超过十次。</string>
+    <string name="lift_reserve">剩余次数</string>
+    <string name="lift_hint">请选择最近每组还能完成的次数。再次点击可清除。</string>
+</resources>
