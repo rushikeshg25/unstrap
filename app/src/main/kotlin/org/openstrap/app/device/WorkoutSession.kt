@@ -81,6 +81,7 @@ sealed interface WorkoutState {
         val race: LiveRace? = null,
         val routine: Routine? = null,
         val progress: org.openstrap.app.data.StrainProgress? = null,
+        val reminders: org.openstrap.app.data.ReminderClock? = null,
     ) : WorkoutState {
         /** Something isn't saved: the notification and the live screen say so. */
         val saveFailed: Boolean get() = endFailed || failing.isNotEmpty()
@@ -992,6 +993,10 @@ class WorkoutSession(
      * while paused. Decided again under the lock, so a set started or +10 s tapped meanwhile wins, and the cue only
      * plays for a rest it really ended.
      */
+    private fun checkReminder(r: WorkoutState.Recording) {
+        if (r.reminders?.advance(WorkoutRecorder.activeSeconds(r.workout, now())) == true && !callRinging()) beep()
+    }
+
     private fun checkRest() {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (restEnded(r) == null) return
@@ -1266,7 +1271,10 @@ class WorkoutSession(
             w0
         }
         ending = false
-        _state.update { setup(WorkoutState.Recording(w, maxHr)) }
+        val reminders = catching { settings.workoutReminders.first() }.getOrNull()?.takeIf { it.enabled }?.let {
+            org.openstrap.app.data.ReminderClock(it, WorkoutRecorder.activeSeconds(w, now()))
+        }
+        _state.update { setup(WorkoutState.Recording(w, maxHr, reminders = reminders)) }
         // Anything that fails from here on undoes the start, so a workout is never left Recording with nothing behind it.
         catching { startRecording(w, maxHr, seed) }.onFailure {
             _state.update { WorkoutState.Idle }
@@ -1343,6 +1351,7 @@ class WorkoutSession(
                 _history.value = allReadings.value
                 if (++tick % STOP_CHECK_TICKS == 0) checkStopped()
                 val paused = _state.value as? WorkoutState.Recording
+                if (paused != null && !paused.paused) checkReminder(paused)
                 if (paused?.paused == true && canSleep(paused)) _state.waitWhilePaused()
             }
         }
