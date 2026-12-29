@@ -22,7 +22,8 @@ internal data class SleepReport(
     fun window(month: YearMonth, year: Boolean): Window? {
         fun include(day: LocalDate) = if (year) day.year == month.year else YearMonth.from(day) == month
         val seconds = nights.filterKeys { include(it) }.values.mapNotNull(::asleep)
-        return if (seconds.isEmpty()) null else Window(seconds.size, seconds.average().toLong(), naps.filterKeys { include(it) }.values.sum())
+        return if (seconds.isEmpty()) null
+        else Window(seconds.size, seconds.average().toLong(), naps.filterKeys { include(it) }.values.sum())
     }
 
     private val valid = nights.filterValues { it.start !in edits }.mapNotNull { (day, night) ->
