@@ -58,6 +58,8 @@ object SettingsBackup {
             ASK_END_MOST_MINUTES to Type.INT,
             ASK_END_GAMES_MINUTES to Type.INT,
             ASK_END_MIND_BODY_MINUTES to Type.INT,
+            BACKUP_EVERY to Type.STRING,
+            BACKUP_KEEP to Type.STRING,
         )
     }
 

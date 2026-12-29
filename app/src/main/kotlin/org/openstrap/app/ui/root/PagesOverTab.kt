@@ -394,12 +394,16 @@ private fun BackupPageHost(hooks: PageHooks, padding: PaddingValues, onBack: () 
     val backup by deviceVm.backup.collectAsStateWithLifecycle()
     val backingUp by deviceVm.backingUp.collectAsStateWithLifecycle()
     val folder = backup.folder?.let(Uri::parse)
+    val files by deviceVm.backupFolder.collectAsStateWithLifecycle()
     BackupPage(
-        backup, backingUp, padding,
+        backup, backingUp, files, padding,
         onTurnOn = hooks.backup.turnOn,
         onTurnOff = { deviceVm.turnOffBackup() },
         onFolder = { hooks.backup.chooseFolder(folder) },
         onBackUpNow = { deviceVm.backUpNow() },
+        onEvery = { deviceVm.setBackupEvery(it) },
+        onKeep = { deviceVm.setBackupKeep(it) },
+        onPickKeep = { deviceVm.readBackupFolder() },
         onRestore = { hooks.backup.restore(folder) },
         onSaveCopy = hooks.backup.saveCopy,
         onBack = onBack,

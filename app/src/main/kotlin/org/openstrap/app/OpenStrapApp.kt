@@ -61,6 +61,10 @@ class AppContainer(val app: Application) {
     val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope, backgroundSteps = backgroundSteps)
     val companion = CompanionLink(app, settings)
     val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(app, settings, healthConnect, strap, scope = appScope)
+
+    init {
+        org.openstrap.app.export.BackupAfterSync(app, settings, strap.syncEnded, appScope)
+    }
     val workout = org.openstrap.app.device.WorkoutSession(
         app, database.healthDao(), settings, strap, maxHeartRates, onSaved = autoHealthConnect::workoutSaved,
         onRemoved = autoHealthConnect::workoutDiscarded,

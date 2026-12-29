@@ -1,6 +1,7 @@
 package org.openstrap.app.export
 
 import android.content.Context
+import kotlinx.coroutines.flow.first
 import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
@@ -56,6 +57,9 @@ class CsvBackups(
                 .onFailure { warn("restore: settings not restored: $it") }
                 .getOrDefault(0)
         } ?: 0
+        // An older archive can contain daily values from a previous calculation model.
+        if (result.total > 0) settings.setLastSync("daily_energy_model", 0)
+        if (restored > 0) scheduleBackup()
         BackupResult.Restored(result.total, restored > 0, result.skipped)
     }.getOrElse { BackupResult.Failed(it) }
 
@@ -67,8 +71,15 @@ class CsvBackups(
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
-        BackupResult.Restored(0, settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0, 0)
+        val restored = settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0
+        if (restored) scheduleBackup()
+        BackupResult.Restored(0, restored, 0)
     }.getOrElse { BackupResult.Failed(it) }
+
+    private suspend fun scheduleBackup() {
+        val backup = settings.backup.first()
+        if (backup.on) catching { AutoBackup.schedule(context, backup.every) }.onFailure { warn("Backup schedule not updated") }
+    }
 
     private fun output(uri: Uri): OutputStream =
         context.contentResolver.openOutputStream(uri) ?: throw FileNotFoundException("no output stream for $uri")
