@@ -53,6 +53,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Sleep(R.string.training_sleep, R.string.training_sleep_note),
     Routines(R.string.training_gym, R.string.training_gym_note),
     Records(R.string.training_records, R.string.training_records_note),
+    Calibration(R.string.compare_title, R.string.compare_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -81,9 +82,9 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     val nights = if (journal) SleepSource(dao).sessionsOnce(
         since.minusDays(1).atStartOfDay(zone).toEpochSecond(), today.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1,
     ) else emptyList()
-    val scores = if (tool == Tool.Report) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
+    val scores = if (tool == Tool.Report || tool == Tool.Calibration) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
     val profile = container.settings.profile.first()
-    val recovery = if (tool == Tool.Coach || tool == Tool.Sleep) {
+    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration)) {
         container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
@@ -149,6 +150,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
         Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)
+        Tool.Calibration -> CalibrationPanel(history, requireNotNull(data.recovery))
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }

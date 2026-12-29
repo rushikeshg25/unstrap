@@ -1,0 +1,9 @@
+<resources>
+    <string name="compare_title">Recovery check</string>
+    <string name="compare_title_note">Strap, app and morning check-ins</string>
+    <string name="compare_samples">Paired nights in 30 days, %1$d. With check-ins, %2$d.</string>
+    <string name="compare_gap">Mean score gap %1$d</string>
+    <string name="compare_thin">Five paired nights are needed to compare.</string>
+    <string name="compare_shift">Change in average app score over 14 days vs the previous 14, %1$+d.</string>
+    <string name="compare_key">App and strap scores out of 100, then how you felt out of 5. Differences do not change your scores.</string>
+</resources>

@@ -82,6 +82,7 @@ data class RecoveryResult(
     val disturbancesUsual: History.Normal? = null,
     /** A run on [date] much longer than any in the month before it ([Recovery.longRun]), for the Load screen. */
     val longRun: LongRun? = null,
+    val mornings: List<Morning> = emptyList(),
 )
 
 /** Loads what [Recovery] needs from the database and runs it. All work happens off the main thread by the caller. */
@@ -124,12 +125,17 @@ class RecoveryEngine(private val dao: HealthDao) {
             d to if (back == 0) readiness.score else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
         }
         // Recovery's usual: each night of the last 30 days as its morning had it, today's only with a night.
+        val mornings = mutableListOf<Morning>()
         val readinessUsual = History.normal(
             (History.NORMAL_DAYS - 1 downTo 0).mapNotNull { back ->
                 val d = date.minusDays(back.toLong())
                 val m = DayWindow.of(d, zone).from
                 val score = if (back == 0) readiness.score?.takeIf { base.tonight != null }
                 else base.nights.lastOrNull { it.day == m }?.let(readinessOf)?.score
+                val night = if (back == 0) base.tonight else base.nights.lastOrNull { it.day == m }
+                night?.let {
+                    mornings += Morning(d, score, it.strapDay?.let(reads.strapNights::get)?.score, it.hrv?.takeIf { _ -> it.valid })
+                }
                 score?.toFloat()?.let { DayStat(d, it, it, it, 1) }
             },
             date,
@@ -174,7 +180,7 @@ class RecoveryEngine(private val dao: HealthDao) {
             dailyLoads = base.loadDays.map { span.dayOf(it.first) to it.second }
                 .filter { it.first >= date.minusDays(RECENT_LOAD_DAYS.toLong()) },
             strapScore = tonight?.strapDay?.let(reads.strapNights::get)?.score,
-            readinessUsual = readinessUsual,
+            readinessUsual = readinessUsual, mornings = mornings,
             disturbancesWeek = (TREND_DAYS - 1 downTo 0).map { back ->
                 val d = date.minusDays(back.toLong())
                 val m = DayWindow.of(d, zone).from
