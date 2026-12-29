@@ -282,6 +282,9 @@ class DayViewModel(
     internal val today: StateFlow<LocalDate> = Today.dates(clock, dateChanges)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Today.on(clock()))
 
+    /** Read on a user action or a lifecycle-bound tick, using the same clock as today. */
+    internal val currentInstant get() = clock().instant()
+
     /** The day picked, or null while the screen follows today. */
     private val picked = MutableStateFlow<LocalDate?>(saved.get<Long>(PICKED_KEY)?.let(LocalDate::ofEpochDay))
 

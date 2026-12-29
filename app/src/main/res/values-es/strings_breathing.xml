@@ -1,0 +1,13 @@
+<resources>
+    <string name="breathe_title">Respiración guiada</string>
+    <string name="breathe_title_note">Pausas guiadas y estrés</string>
+    <string name="breathe_info">Respira sin forzar. Salir de la pantalla detiene la sesión.</string>
+    <string name="breathe_touch">Vibración del móvil</string>
+    <string name="breathe_begin">Empezar a respirar</string>
+    <string name="breathe_stop">Detener</string>
+    <string name="breathe_window">Última sesión, estrés medio sincronizado en los 30 minutos antes y después. Influyen muchos factores.</string>
+    <string name="breathe_pending">Vuelve tras sincronizar. Cada periodo necesita tres muestras en reposo.</string>
+    <string name="breathe_change">Antes %1$d, después %2$d.</string>
+    <string name="breathe_in">Inspira %1$d</string>
+    <string name="breathe_out">Espira %1$d</string>
+</resources>

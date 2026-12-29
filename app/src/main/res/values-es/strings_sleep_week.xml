@@ -1,0 +1,10 @@
+<resources>
+    <string name="sleep_schedule">Hora de acostarse</string>
+    <string name="sleep_latency">Reserva tiempo para dormirte.</string>
+    <string name="sleep_left">Faltan %1$s para acostarte.</string>
+    <string name="sleep_now">Ya puedes acostarte.</string>
+    <string name="sleep_challenge">Reto semanal</string>
+    <string name="sleep_hits">Despierta a menos de 30 minutos de tu plan. Lo lograste %1$d de %2$d mañanas registradas esta semana.</string>
+    <string name="sleep_uncertain">Hay pocas noches registradas para ver un patrón fiable.</string>
+    <string name="sleep_nap_hint">Si tienes sueño, prueba una siesta corta y temprana y reserva la noche para dormir.</string>
+</resources>

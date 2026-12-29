@@ -81,6 +81,7 @@ sealed interface WorkoutState {
         val race: LiveRace? = null,
         val routine: Routine? = null,
         val progress: org.openstrap.app.data.StrainProgress? = null,
+        val reminders: org.openstrap.app.data.ReminderClock? = null,
     ) : WorkoutState {
         /** Something isn't saved: the notification and the live screen say so. */
         val saveFailed: Boolean get() = endFailed || failing.isNotEmpty()
@@ -992,6 +993,10 @@ class WorkoutSession(
      * while paused. Decided again under the lock, so a set started or +10 s tapped meanwhile wins, and the cue only
      * plays for a rest it really ended.
      */
+    private fun checkReminder(r: WorkoutState.Recording) {
+        if (r.reminders?.advance(WorkoutRecorder.activeSeconds(r.workout, now())) == true && !callRinging()) beep()
+    }
+
     private fun checkRest() {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (restEnded(r) == null) return
@@ -1266,7 +1271,10 @@ class WorkoutSession(
             w0
         }
         ending = false
-        _state.update { setup(WorkoutState.Recording(w, maxHr)) }
+        val reminders = catching { settings.workoutReminders.first() }.getOrNull()?.takeIf { it.enabled }?.let {
+            org.openstrap.app.data.ReminderClock(it, WorkoutRecorder.activeSeconds(w, now()))
+        }
+        _state.update { setup(WorkoutState.Recording(w, maxHr, reminders = reminders)) }
         // Anything that fails from here on undoes the start, so a workout is never left Recording with nothing behind it.
         catching { startRecording(w, maxHr, seed) }.onFailure {
             _state.update { WorkoutState.Idle }
@@ -1284,6 +1292,7 @@ class WorkoutSession(
         // The CPU must keep up with the strap's readings and the flushes while the screen is off.
         wake = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
+        PowerStats.wake.start(MAX_WAKE_MS)
         watchForCar()
         restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
@@ -1341,6 +1350,9 @@ class WorkoutSession(
                 // Readings only append within a session. A flush still retries failed writes while paused.
                 _history.value = allReadings.value
                 if (++tick % STOP_CHECK_TICKS == 0) checkStopped()
+                val paused = _state.value as? WorkoutState.Recording
+                if (paused != null && !paused.paused) checkReminder(paused)
+                if (paused?.paused == true && canSleep(paused)) _state.waitWhilePaused()
             }
         }
     }
@@ -1488,6 +1500,7 @@ class WorkoutSession(
         synchronized(buffer) { buffer.clear() }
         if (!keepLive) strap.setWorkoutActive(false)
         wake?.takeIf { it.isHeld }?.release()
+        PowerStats.wake.stop()
         wake = null
         _recent.value = emptyList()
         minimized.value = false
@@ -1548,6 +1561,12 @@ class WorkoutSession(
                 flushDropping = dropped > 0
                 setSaved(SavePart.HeartRate, failed = true)
             }
+    }
+
+    /** Wait for resume only after the lock-protected flush has drained both queues. */
+    private fun canSleep(r: WorkoutState.Recording): Boolean {
+        val routePending = r.workout.keepRoute && savedPoints < _route.value.size
+        return !routePending && !r.saveFailed && synchronized(buffer) { buffer.isEmpty() }
     }
 
     /** Whether the last flush failed, and whether it had to drop readings, so a spell of failures is logged once. */

@@ -12,6 +12,14 @@ class WorkoutQualityTest {
         assertEquals(0, WorkoutQuality.measure(timeline, emptyList()).gpsSeconds)
     }
 
+    @Test fun syncedCoverageDoesNotBecomeLiveOrAnInferredDisconnect() {
+        val q = WorkoutQuality(180, 0, 120, 0, null)
+        assertEquals(60, q.recovered)
+        assertEquals(WorkoutQuality.Advice.Recovered, q.advice)
+        assertEquals(WorkoutQuality.Advice.Gap, q.copy(missing = 1).advice)
+        assertEquals(WorkoutQuality.Advice.Live, q.copy(live = 180).advice)
+    }
+
     @Test fun pausesBreakGapsAndNeverCountAsMissing() {
         val t = HeartTimeline.build(5, 95, emptyList(), emptyList(), listOf(40L..60L))!!
         assertEquals(WorkoutQuality(70, 70, 0, 35, null), WorkoutQuality.measure(t, null))
