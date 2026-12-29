@@ -35,6 +35,7 @@ sealed interface Structure {
         val meters: Int?, val seconds: Long?, val rest: Long, override val rounds: Int, override val warmUp: Boolean = false,
         val sequence: List<Pair<Long, Long>> = emptyList(),
     ) : Structure {
+        fun restSeconds(index: Int) = sequence.getOrNull(index)?.second ?: rest
         override val code get() = if (sequence.isEmpty()) {
             "r:" + (meters?.let { "${it}m" } ?: "${seconds}s") + "/${rest}x$rounds" + if (warmUp) ":w" else ""
         } else "v:" + sequence.joinToString(",") { "${it.first}/${it.second}" } + if (warmUp) ":w" else ""
@@ -136,7 +137,7 @@ object Phases {
     private fun restEnd(s: Structure, r: AppWorkoutRound, active: (Long) -> Long): Long = when (s) {
         is Structure.Timed -> active(r.workEnd!!) + s.rest
         is Structure.EveryMinute -> active(r.workStart) + s.period
-        is Structure.Reps -> active(r.workEnd!!) + (s.sequence.getOrNull(r.index)?.second ?: s.rest)
+        is Structure.Reps -> active(r.workEnd!!) + s.restSeconds(r.index)
         is Structure.Periods -> active(r.workEnd!!) + s.rest
     }
 
@@ -183,11 +184,12 @@ object Phases {
 
     private fun endWork(s: Structure, rounds: List<AppWorkoutRound>, now: Long, peak: (Long, Long) -> Int?, restToo: Boolean = false): Step {
         val r = rounds.last()
-        val ended = r.copy(workEnd = now, restEnd = if (restToo) now else null, peakBpm = peak(r.workStart, now))
+        val skipRest = restToo || (s is Structure.Reps && s.restSeconds(r.index) == 0L)
+        val ended = r.copy(workEnd = now, restEnd = if (skipRest) now else null, peakBpm = peak(r.workStart, now))
         val done = rounds.dropLast(1) + ended
         // The last round has no rest after it: its work ending is the end.
         if (r.index + 1 >= s.rounds) return Step(done.closeLast(now), Switch.Finished)
-        return if (restToo) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)
+        return if (skipRest) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)
     }
 
     private fun endRest(s: Structure, rounds: List<AppWorkoutRound>, now: Long): Step {
