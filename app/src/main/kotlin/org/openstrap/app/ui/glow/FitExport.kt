@@ -52,6 +52,7 @@ internal fun FitExport(summary: WorkoutSummaryData) {
             }
         }
     }
+    StravaButton(summary)
     HaloButton(title, {
         route = false
         hr = false

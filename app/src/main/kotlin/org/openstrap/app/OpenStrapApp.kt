@@ -88,7 +88,21 @@ class AppContainer(val app: Application) {
     val workouts: org.openstrap.app.data.WorkoutRepository =
         org.openstrap.app.data.RoomWorkoutRepository(database.healthDao(), settings.profile, maxHeartRates, settings.heartZones)
 
+    internal val strava by lazy {
+        org.openstrap.app.export.StravaLink(
+            org.openstrap.app.export.StravaVault(app), appScope,
+            org.openstrap.app.export.StravaApi(org.openstrap.app.net.StravaHttp::execute),
+        )
+    }
+
     init {
+        appScope.launch {
+            workout.state.collect { session ->
+                if (session is org.openstrap.app.device.WorkoutState.Ended && !session.preview) {
+                    strava.finished(session.start, workouts)
+                }
+            }
+        }
         appScope.recordBattery(settings, strap.connection, workout.state)
         appScope.launch {
             settings.chargePlan.collect { org.openstrap.app.device.ChargeReminders.schedule(app, it) }

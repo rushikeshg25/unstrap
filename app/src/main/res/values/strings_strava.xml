@@ -1,0 +1,26 @@
+<resources>
+    <string name="strava_title">Strava</string>
+    <string name="strava_details">Send a FIT file with sport, times, laps, distance and calories to Strava. Requests Only Me visibility. Check the result on Strava.</string>
+    <string name="strava_failed">Could not finish. Check your connection and authorization.</string>
+    <string name="strava_busy">Working</string>
+    <string name="strava_athlete">Strava athlete ID %1$s</string>
+    <string name="strava_auto_note">Automatic sharing sends future phone workouts when saved. No route, heart rate or set details. Check status here. No automatic retries.</string>
+    <string name="strava_auto">Share new workouts automatically</string>
+    <string name="strava_disconnect">Revoke access and disconnect</string>
+    <string name="strava_forget">Forget on this phone</string>
+    <string name="strava_forget_note">Clears credentials and duplicate history here. Revoke access separately in Strava. Uploaded activities remain.</string>
+    <string name="strava_confirm">Confirm local removal</string>
+    <string name="strava_config">Use your own Strava API application with callback domain localhost. Enter its credentials, then grant activity write access. Never enter your account password.</string>
+    <string name="strava_client">Client ID</string>
+    <string name="strava_secret">Client secret</string>
+    <string name="strava_connect">Authorize in Strava</string>
+    <string name="strava_sent">Uploaded to Strava</string>
+    <string name="strava_wait">Strava is processing the workout.</string>
+    <string name="strava_check">Check status</string>
+    <string name="strava_rejected">Strava reported a problem or duplicate. Check your activities first.</string>
+    <string name="strava_unknown">Upload uncertain. Check Strava before trying again.</string>
+    <string name="strava_unlock">Allow retry after checking Strava</string>
+    <string name="strava_gps">Include cropped GPS</string>
+    <string name="strava_route_note">Omits points within 200 m of either end of the filtered route. Other points can still reveal your location.</string>
+    <string name="strava_upload">Send this workout</string>
+</resources>

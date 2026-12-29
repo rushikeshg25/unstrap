@@ -1,0 +1,26 @@
+<resources>
+    <string name="strava_title">Strava</string>
+    <string name="strava_details">Envía un archivo FIT con deporte, tiempos, vueltas, distancia y calorías a Strava. Solicita visibilidad Solo yo. Comprueba el resultado en Strava.</string>
+    <string name="strava_failed">No se pudo completar. Comprueba la conexión y la autorización.</string>
+    <string name="strava_busy">Procesando</string>
+    <string name="strava_athlete">ID de atleta, %1$s</string>
+    <string name="strava_auto_note">Comparte los nuevos entrenos del móvil al guardarlos, sin ruta, pulso ni series. Consulta el estado aquí. Sin reintentos automáticos.</string>
+    <string name="strava_auto">Compartir nuevos entrenos automáticamente</string>
+    <string name="strava_disconnect">Revocar acceso y desconectar</string>
+    <string name="strava_forget">Olvidar en este móvil</string>
+    <string name="strava_forget_note">Borra las credenciales y el historial de envíos local. Revoca el acceso en Strava. Las actividades enviadas se conservan.</string>
+    <string name="strava_confirm">Confirmar borrado local</string>
+    <string name="strava_config">Usa tu propia aplicación de la API de Strava con dominio de retorno localhost. Introduce sus credenciales y autoriza la escritura de actividades. Nunca introduzcas tu contraseña personal.</string>
+    <string name="strava_client">ID de cliente</string>
+    <string name="strava_secret">Secreto de cliente</string>
+    <string name="strava_connect">Autorizar en Strava</string>
+    <string name="strava_sent">Enviado a Strava</string>
+    <string name="strava_wait">Strava está procesando el entreno.</string>
+    <string name="strava_check">Consultar estado</string>
+    <string name="strava_rejected">Strava indicó un error o duplicado. Comprueba primero tus actividades.</string>
+    <string name="strava_unknown">Envío incierto. Comprueba Strava antes de volver a intentarlo.</string>
+    <string name="strava_unlock">Ya comprobé, permitir otro intento</string>
+    <string name="strava_gps">Incluir GPS recortado</string>
+    <string name="strava_route_note">Omite puntos a 200 m de los extremos de la ruta filtrada. Otros puntos pueden revelar tu ubicación.</string>
+    <string name="strava_upload">Enviar este entreno</string>
+</resources>
