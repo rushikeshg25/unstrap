@@ -18,6 +18,17 @@ class SyncPolicyTest {
         assertEquals(listOf(workout, full), workout.transfers())
     }
 
+    @Test fun catchUpNeedsAFullSyncGapAndSurvivesClockChanges() {
+        val hour = 3_600_000L
+        assertTrue(SyncPolicy.successGapPassed(now, now + hour))
+        assertFalse(SyncPolicy.catchUpDue(now, null, null, null))
+        assertFalse(SyncPolicy.catchUpDue(now, now - 6 * hour, null, null))
+        assertFalse(SyncPolicy.catchUpDue(now, now - 7 * hour, now - hour, null))
+        assertFalse(SyncPolicy.catchUpDue(now, now - 7 * hour, null, now - hour))
+        assertTrue(SyncPolicy.catchUpDue(now, now - 7 * hour, null, now - 2 * hour))
+        assertTrue(SyncPolicy.catchUpDue(now, now + hour, now + hour, null))
+    }
+
     @Test
     fun everyTwelfthPingSyncs() {
         val p = SyncPolicy()

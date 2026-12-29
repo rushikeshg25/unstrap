@@ -7,4 +7,6 @@
     <string name="gps_balance">Balanced 3 s</string>
     <string name="gps_endurance">Endurance 8 s</string>
     <string name="gps_density">GPS counts only seconds with a usable fix. Longer intervals lower this percentage by design.</string>
+    <string name="sync_catch_up">Sync after reconnecting</string>
+    <string name="sync_catch_up_note">After a gap of over six hours, sync once when the strap reconnects in the background. May use extra battery.</string>
 </resources>

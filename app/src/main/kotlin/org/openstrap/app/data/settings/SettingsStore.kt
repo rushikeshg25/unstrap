@@ -260,6 +260,12 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { if (value == null) it.remove(strideKey) else it[strideKey] = value.encode() }
     }
 
+    private val catchUpKey = androidx.datastore.preferences.core.booleanPreferencesKey("sync_after_reconnect")
+    val catchUp = read { it[catchUpKey] ?: false }
+    suspend fun setCatchUp(enabled: Boolean) {
+        store.edit { it[catchUpKey] = enabled }
+    }
+
     private val gpsKey = stringPreferencesKey(SettingsKeys.GPS_RATE)
     val gpsRate = read { org.openstrap.app.data.GpsRate.read(it[gpsKey]) }
 
