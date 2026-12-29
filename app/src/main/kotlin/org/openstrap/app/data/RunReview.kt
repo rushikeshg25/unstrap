@@ -61,19 +61,25 @@ internal data class RunReview(
         ): RunReview {
             val best = targets.mapNotNull { n -> fastest(route, d, n * KM)?.let { n to it } }.toMap()
             val middle = w.from + duration / 2
-            val at = route.indexOfFirst { it.t >= middle }.coerceAtLeast(0)
             val total = d.last()
-            val splitAt = d.indexOfFirst { it >= total / 2 }
-            val split = if (total >= KM) duration - 2 * (route[splitAt].t - w.from) else null
+            val split = if (total >= KM) {
+                val half = crossing(route, d, d.indexOfFirst { it >= total / 2 }, total / 2, w.from)
+                (duration - 2 * half).roundToLong()
+            } else null
             val (a, b) = readings.filter {
                 !it.fromHistory && WorkoutRecorder.isValid(it.bpm) && it.timestamp in w.from until w.from + duration
             }.distinctBy { it.timestamp }.partition { it.timestamp < middle }
             val steady = duration >= MIN_DURATION && w.structure == null && evenPace(route, d, duration)
             val coverage = minOf(a.size, b.size) >= duration * COVERAGE / 2
-            val valid = steady && coverage && d[at] in 1.0..<total
+            val at = route.indexOfFirst { it.t >= middle }
+            val halfway = if (at > 0) {
+                val fraction = (middle - route[at - 1].t).toDouble() / (route[at].t - route[at - 1].t)
+                d[at - 1] + fraction * (d[at] - d[at - 1])
+            } else 0.0
+            val valid = steady && coverage && halfway in 1.0..<total
             if (!valid) return RunReview(w.start, best, null, split, null, null)
-            val first = d[at] / (route[at].t - w.from) / a.map { it.bpm }.average()
-            val second = (total - d[at]) / (w.from + duration - route[at].t) / b.map { it.bpm }.average()
+            val first = halfway / (middle - w.from) / a.map { it.bpm }.average()
+            val second = (total - halfway) / (w.from + duration - middle) / b.map { it.bpm }.average()
             val bpm = (a.sumOf { it.bpm.toLong() } + b.sumOf { it.bpm.toLong() }).toDouble() / (a.size + b.size)
             val pace = if (abs(bpm - REFERENCE) <= BAND) duration * KM.toDouble() / total else null
             return RunReview(w.start, best, PERCENT * (1 - second / first), split, pace, total * MINUTE / duration / bpm)
@@ -99,11 +105,15 @@ internal data class RunReview(
                 val target = d[left] + meters
                 while (right < d.size && d[right] < target) right++
                 if (right == d.size) break
-                val fraction = (target - d[right - 1]) / (d[right] - d[right - 1])
-                val seconds = route[right - 1].t - route[left].t + fraction * (route[right].t - route[right - 1].t)
+                val seconds = crossing(route, d, right, target, route[left].t)
                 best = minOf(best, seconds)
             }
             return best.takeIf { it.isFinite() }?.roundToLong()
+        }
+
+        private fun crossing(route: List<Route.Point>, d: DoubleArray, right: Int, target: Double, start: Long): Double {
+            val fraction = (target - d[right - 1]) / (d[right] - d[right - 1])
+            return route[right - 1].t - start + fraction * (route[right].t - route[right - 1].t)
         }
 
         fun prediction(fiveKm: Long) = (fiveKm * 2.0.pow(EXPONENT)).roundToLong()
