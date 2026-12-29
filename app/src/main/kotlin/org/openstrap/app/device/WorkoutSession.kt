@@ -1244,6 +1244,16 @@ class WorkoutSession(
         _state.update { s -> (s as? WorkoutState.Recording)?.copy(race = next) ?: s }
     }
 
+    private fun guidePace(points: List<Route.Point>, meters: Float) {
+        val current = guide ?: return
+        val time = now()
+        if (time - (points.lastOrNull()?.t ?: 0) in 0..GUIDE_FRESH_S) {
+            val signal = current.check(time, meters)
+            signal.slow?.let { buzz(if (it) WorkoutBuzz.WORK_STARTS else WorkoutBuzz.LONG, "pace") }
+            signal.km?.let { km -> runCatching { voice?.announce(km) } }
+        }
+    }
+
     /** Writes new route points (when kept) and the distance so far: GPS when it has fixes, else steps (≈). */
     private suspend fun saveDistance() {
         val r = _state.value as? WorkoutState.Recording ?: return
@@ -1262,14 +1272,7 @@ class WorkoutSession(
         val (meters, fromSteps) = WorkoutDistance.shown(w, now(), current, line) ?: return
         pausedDistance = w.takeIf { r.paused }
         if (r.race != null) raceProgress(r, meters, fromSteps)
-        if (!r.paused && !fromSteps && !ending) guide?.let { currentGuide ->
-            val time = now()
-            if (time - (points.lastOrNull()?.t ?: 0) in 0..12) {
-                val signal = currentGuide.check(time, meters)
-                signal.slow?.let { buzz(if (it) WorkoutBuzz.WORK_STARTS else WorkoutBuzz.LONG, "pace") }
-                signal.km?.let { km -> runCatching { voice?.announce(km) } }
-            }
-        }
+        if (!r.paused && !fromSteps && !ending) guidePace(points, meters)
         // A distance goal buzzes at halfway and once reached; when is kept for the summary.
         if (!r.paused) coach.distance(now(), meters)?.let { c ->
             cue(c)
@@ -1726,6 +1729,7 @@ class WorkoutSession(
         const val LEFT_RECORDING_S = 2 * 3600L
         /** How long a workout left recording waits for a sync to bring the strap's history. */
         const val LEFT_WAIT_MS = 10 * 60_000L
+        private const val GUIDE_FRESH_S = 12L
         private const val PAUSE_COOLDOWN_MS = 60_000L
         /** A safety net should end() never come; the strap's battery is long gone by then. */
         const val MAX_WAKE_MS = 12 * 3600_000L

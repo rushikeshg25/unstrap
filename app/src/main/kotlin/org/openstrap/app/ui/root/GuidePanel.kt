@@ -16,6 +16,9 @@ import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.ui.glow.HaloChip
 import org.openstrap.app.ui.glow.PageField
 
+private const val DISTANCE_DIGITS = 3
+private const val PACE_DIGITS = 4
+
 @Composable
 internal fun GuidePanel(hooks: PageHooks) {
     val trial = hooks.container.workout.runOptions
@@ -30,8 +33,8 @@ internal fun GuidePanel(hooks: PageHooks) {
     var audio by rememberSaveable { mutableStateOf(active?.audio == true) }
     var pause by rememberSaveable { mutableIntStateOf(active?.pauseAfter ?: 0) }
     TrainingNote(stringResource(R.string.guide_note))
-    PageField(distance, { distance = it.filter(Char::isDigit).take(3) }, stringResource(R.string.guide_km))
-    PageField(seconds, { seconds = it.filter(Char::isDigit).take(4) }, stringResource(R.string.guide_pace))
+    PageField(distance, { distance = it.filter(Char::isDigit).take(DISTANCE_DIGITS) }, stringResource(R.string.guide_km))
+    PageField(seconds, { seconds = it.filter(Char::isDigit).take(PACE_DIGITS) }, stringResource(R.string.guide_pace))
     Choices {
         HaloChip(stringResource(R.string.guide_fast), { fast = !fast }, variant = ChipVariant.Choice, selected = fast)
         HaloChip(stringResource(R.string.guide_buzz), { alerts = !alerts }, variant = ChipVariant.Choice, selected = alerts)
