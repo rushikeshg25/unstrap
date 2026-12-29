@@ -36,25 +36,34 @@ private const val NAME_LIMIT = 30
 internal fun ShoeLog(hooks: PageHooks, history: TrainingHistory) {
     var open by rememberSaveable { mutableStateOf(false) }
     HaloChip(stringResource(R.string.run_shoes), { open = !open })
-    if (!open) return
+    if (open) ShoeHistory(hooks, history)
+}
+
+@Composable
+private fun ShoeHistory(hooks: PageHooks, history: TrainingHistory) {
     val runs = remember(history) {
         history.workouts.filter { it.fromPhone && it.workout.sportType in SportTypes.RUNS && (it.distanceMeters ?: 0f) > 0 }
             .sortedByDescending { it.workout.start }
     }
     val week = Days.start(history.today.minusDays(THIS_WEEK), history.zone)
     val prior = Days.start(history.today.minusDays(PREVIOUS), history.zone)
-    fun km(from: Long, to: Long) = runs.filter { it.shownStart in from until to }.sumOf { requireNotNull(it.distanceMeters).toDouble() } / KM
+    fun km(from: Long, to: Long) = runs.filter { it.shownStart in from until to }
+        .sumOf { requireNotNull(it.distanceMeters).toDouble() } / KM
     TrainingNote(stringResource(R.string.run_weeks, km(prior, week), km(week, Days.end(history.today, history.zone))))
     if (runs.isEmpty()) return
     var index by rememberSaveable { mutableIntStateOf(0) }
-    val current = runs[index.coerceIn(runs.indices)]
+    val position = index.coerceIn(runs.indices)
+    val current = runs[position]
     val day = Days.date(current.shownStart, history.zone)
     val key = "shoe.${current.workout.start}"
     var revision by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
     val local by produceState<List<DayTagRow>?>(null, revision, runs) {
         val from = Days.date(runs.last().workout.start, history.zone).minusDays(1)
-        value = hooks.container.database.healthDao().dayTagsOnce(from, history.today).filter { it.tag.startsWith("local.shoe.") }
+        value = catching { hooks.container.database.healthDao().dayTagsOnce(from, history.today) }
+            .onFailure { failed = true }.getOrNull()?.filter { it.tag.startsWith("local.shoe.") }
     }
+    if (failed) TrainingNote(stringResource(R.string.training_write_error))
     val tags = local ?: return
     val assignments = remember(tags) { tags.groupBy { it.tag.substringBefore('=') } }
     val totals = remember(runs, assignments) {
@@ -71,11 +80,10 @@ internal fun ShoeLog(hooks: PageHooks, history: TrainingHistory) {
     var name by remember(key, selected) { mutableStateOf(selected) }
     TrainingNote(stringResource(R.string.run_shoe_date, DayWords.dayMonthYear(day), Units.workoutClock(current.activeSeconds)))
     Choices {
-        HaloChip(stringResource(R.string.training_earlier), { index++ }, enabled = index < runs.lastIndex)
-        HaloChip(stringResource(R.string.training_later), { index-- }, enabled = index > 0)
+        HaloChip(stringResource(R.string.training_earlier), { index = position + 1 }, enabled = position < runs.lastIndex)
+        HaloChip(stringResource(R.string.training_later), { index = position - 1 }, enabled = position > 0)
     }
     val scope = rememberCoroutineScope()
-    var failed by remember { mutableStateOf(false) }
     PageField(name, { name = it.lineSequence().first().take(NAME_LIMIT) }, stringResource(R.string.run_shoes))
     HaloButton(stringResource(R.string.glow_save), {
         val value = name.trim().ifEmpty { null }
@@ -87,5 +95,4 @@ internal fun ShoeLog(hooks: PageHooks, history: TrainingHistory) {
             }.isFailure
         }
     }, enabled = name.trim() != selected)
-    if (failed) TrainingNote(stringResource(R.string.training_write_error))
 }

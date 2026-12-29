@@ -70,7 +70,9 @@ internal fun RunTechnique(hooks: PageHooks, start: Long) {
         if (technique.up != null && technique.down != null) {
             TrainingNote(stringResource(R.string.run_climb_stats, technique.up, technique.down))
         }
-        technique.adjusted?.let { TrainingNote(stringResource(R.string.run_adjusted, Pace.text(it) ?: stringResource(R.string.training_none))) }
+        technique.adjusted?.let {
+            TrainingNote(stringResource(R.string.run_adjusted, Pace.text(it) ?: stringResource(R.string.training_none)))
+        }
     }
     row?.second?.let { TrainingNote(stringResource(R.string.run_interval_delta, it)) }
 }

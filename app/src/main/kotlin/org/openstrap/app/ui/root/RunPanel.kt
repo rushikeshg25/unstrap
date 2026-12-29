@@ -63,7 +63,9 @@ private fun RunDetails(hooks: PageHooks, history: TrainingHistory, runs: Trainin
     }
     if (row.partial) {
         TrainingNote(stringResource(R.string.run_partial))
-        row.best.filterKeys { it in RunReview.targets }.forEach { (km, time) -> FactRow(stringResource(R.string.run_best, km), Units.workoutClock(time)) }
+        row.best.filterKeys { it in RunReview.targets }.forEach { (km, time) ->
+            FactRow(stringResource(R.string.run_best, km), Units.workoutClock(time))
+        }
         return
     }
     RunTechnique(hooks, row.start)
