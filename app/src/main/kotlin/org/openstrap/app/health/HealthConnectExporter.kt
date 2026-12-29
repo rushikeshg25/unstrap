@@ -829,7 +829,7 @@ private fun exportStages(stages: List<SleepStage>, start: Long, end: Long): List
     val inOrder = stages.sortedBy { it.start }
     val stretched = inOrder.mapIndexed { i, st ->
         val next = inOrder.getOrNull(i + 1)?.start ?: end
-        st.copy(end = maxOf(st.end, minOf(st.start + MINUTE_S, next)))
+        st.copy(end = maxOf(st.end, minOf(st.start + java.time.Duration.ofMinutes(1).seconds, next)))
     }
     return SleepEdits.clean(stretched, start, end)
 }
