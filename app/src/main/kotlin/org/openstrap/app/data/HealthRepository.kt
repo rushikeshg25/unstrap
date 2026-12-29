@@ -160,13 +160,14 @@ class HealthRepository(
 
 
     /**
-     * Emits whenever new heart-rate, stress or sleep data lands, a strap workout comes or goes, a sleep's times are
+     * Emits whenever new heart-rate, stress, sleep, HRV or skin temperature data lands, a strap workout comes or goes, a sleep's times are
      * changed, or a finished phone workout is saved, trimmed, ended earlier or deleted, so derived scores can refresh.
      * A phone workout moves Recovery, Load and Energy as much as a strap one (data integrity item 19).
      */
     fun changes(): Flow<Unit> = kotlinx.coroutines.flow.combine(
         dao.latestHeartRateTime(), dao.latestStressTime(), dao.latestSleepEnd(), dao.workoutCountFlow().distinctUntilChanged(),
         dao.sleepEdits().distinctUntilChanged(), dao.appWorkouts().distinctUntilChanged(),
+        dao.wearInputChanges(),
     ) { }
 
     /**

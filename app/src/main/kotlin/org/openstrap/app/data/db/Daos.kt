@@ -8,6 +8,11 @@ import kotlinx.coroutines.flow.Flow
 import org.openstrap.app.data.HeartRate
 import java.time.LocalDate
 
+private const val OFF_WRIST_SLEEPS = "SELECT * FROM sleep_session AS s WHERE s.`end` BETWEEN :from AND :to " +
+    "AND NOT EXISTS (SELECT 1 FROM hrv WHERE timestamp BETWEEN s.start AND s.`end`) " +
+    "AND (SELECT COUNT(*) FROM skin_temperature WHERE timestamp BETWEEN s.start AND s.`end`) >= :readings " +
+    "AND (SELECT AVG(celsius) FROM skin_temperature WHERE timestamp BETWEEN s.start AND s.`end`) < :celsius ORDER BY s.start"
+
 // A DAO is its queries, one function each: splitting it by count would only scatter them.
 @Suppress("TooManyFunctions")
 @Dao
@@ -586,30 +591,6 @@ interface HealthDao : RangedReads {
     @Query("SELECT * FROM pai WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
     suspend fun paiOnce(from: Long, to: Long): List<PaiSample>
 
-    @Query("SELECT * FROM heart_rate WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
-    fun heartRate(from: Long, to: Long): Flow<List<HeartRateSample>>
-
-    @Query("SELECT * FROM activity_minute WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
-    fun activity(from: Long, to: Long): Flow<List<ActivityMinute>>
-
-    @Query("SELECT * FROM sleep_session WHERE `end` BETWEEN :from AND :to ORDER BY start")
-    fun sleepSessions(from: Long, to: Long): Flow<List<SleepSession>>
-
-    @Query("SELECT * FROM sleep_stage WHERE sessionStart = :sessionStart ORDER BY start")
-    fun sleepStages(sessionStart: Long): Flow<List<SleepStage>>
-
-    @Query("SELECT * FROM spo2 WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
-    fun spo2(from: Long, to: Long): Flow<List<Spo2Sample>>
-
-    @Query("SELECT * FROM stress WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
-    fun stress(from: Long, to: Long): Flow<List<StressSample>>
-
-    @Query("SELECT * FROM hrv WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
-    fun hrv(from: Long, to: Long): Flow<List<HrvSample>>
-
-    @Query("SELECT * FROM resting_hr WHERE day BETWEEN :from AND :to ORDER BY day")
-    fun restingHr(from: LocalDate, to: LocalDate): Flow<List<RestingHeartRate>>
-
     // One-shot reads for export.
     @Query("SELECT * FROM heart_rate WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
     suspend fun heartRateOnce(from: Long, to: Long): List<HeartRateSample>
@@ -761,6 +742,10 @@ interface HealthDao : RangedReads {
     @Query("SELECT MAX(`end`) FROM sleep_session")
     fun latestSleepEnd(): Flow<Long?>
 
+    // Observe both tables without loading their rows. A backfill can leave both latest timestamps unchanged.
+    @Query("SELECT EXISTS(SELECT 1 FROM hrv) OR EXISTS(SELECT 1 FROM skin_temperature)")
+    fun wearInputChanges(): Flow<Boolean>
+
     // Morning check-in, day tags and OpenStrap's own nightly inputs (evidence-review.md, implementation step 1).
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCheckIns(rows: List<CheckInRow>)
@@ -883,6 +868,30 @@ interface HealthDao : RangedReads {
  */
 @Suppress("TooManyFunctions") // As HealthDao: one function per query.
 interface RangedReads {
+    @Query("SELECT * FROM heart_rate WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    fun heartRate(from: Long, to: Long): Flow<List<HeartRateSample>>
+
+    @Query("SELECT * FROM activity_minute WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    fun activity(from: Long, to: Long): Flow<List<ActivityMinute>>
+
+    @Query("SELECT * FROM sleep_session WHERE `end` BETWEEN :from AND :to ORDER BY start")
+    fun sleepSessions(from: Long, to: Long): Flow<List<SleepSession>>
+
+    @Query("SELECT * FROM sleep_stage WHERE sessionStart = :sessionStart ORDER BY start")
+    fun sleepStages(sessionStart: Long): Flow<List<SleepStage>>
+
+    @Query("SELECT * FROM spo2 WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    fun spo2(from: Long, to: Long): Flow<List<Spo2Sample>>
+
+    @Query("SELECT * FROM stress WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    fun stress(from: Long, to: Long): Flow<List<StressSample>>
+
+    @Query("SELECT * FROM hrv WHERE timestamp BETWEEN :from AND :to ORDER BY timestamp")
+    fun hrv(from: Long, to: Long): Flow<List<HrvSample>>
+
+    @Query("SELECT * FROM resting_hr WHERE day BETWEEN :from AND :to ORDER BY day")
+    fun restingHr(from: LocalDate, to: LocalDate): Flow<List<RestingHeartRate>>
+
     /** Only the latest finished sport is needed for the notification's shortcut. */
     @Query("SELECT sportType FROM app_workout WHERE `end` IS NOT NULL ORDER BY start DESC LIMIT 1")
     suspend fun lastFinishedSport(): Int?
@@ -915,6 +924,17 @@ interface RangedReads {
             "AND hr.timestamp BETWEEN w.start AND w.`end` ORDER BY hr.workoutStart",
     )
     suspend fun strapHrForExport(from: Long, to: Long): List<WorkoutHeartRate>
+
+    /**
+     * The sleeps ending in [from, to] that the strap logged while it was off the body: not one HRV reading, and at
+     * least [readings] skin temperatures averaging under [celsius] ([org.openstrap.app.data.SleepSource.WORN_SKIN_C]).
+     */
+    @Query(OFF_WRIST_SLEEPS)
+    suspend fun offWristSleepsOnce(from: Long, to: Long, readings: Int, celsius: Float): List<SleepSession>
+
+    /** [offWristSleepsOnce] as it changes: a sleep's temperatures can sync after the sleep itself. */
+    @Query(OFF_WRIST_SLEEPS)
+    fun offWristSleeps(from: Long, to: Long, readings: Int, celsius: Float): Flow<List<SleepSession>>
 
     /** Whether any workout is stored, strap or finished phone one, without reading them. */
     @Query("SELECT EXISTS(SELECT 1 FROM workout) OR EXISTS(SELECT 1 FROM app_workout WHERE `end` IS NOT NULL)")

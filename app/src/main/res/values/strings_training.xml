@@ -53,7 +53,7 @@
     <string name="training_start">Start workout</string>
     <string name="training_lights_out">Bedtime around <xliff:g id="value1">%1$s</xliff:g></string>
     <string name="training_need">Sleep need</string>
-    <string name="training_debt">Sleep debt</string>
+    <string name="training_debt">Average nightly shortfall</string>
     <string name="training_wake">Wake at <xliff:g id="value1">%1$s</xliff:g></string>
     <string name="training_bed_note">Plan for tomorrow. We allow up to 45 extra minutes for sleep debt and 15 for a busy day. This does not set an alarm.</string>
     <string name="training_clock">Body clock</string>
