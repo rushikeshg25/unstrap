@@ -252,7 +252,7 @@ internal fun intervalMoment(r: WorkoutState.Recording, now: Long, bpm: Int?, rea
     val active = WorkoutRecorder.activeSeconds(r.workout, now)
     val rest = when (s) {
         is org.openstrap.app.data.Structure.Timed -> s.rest
-        is org.openstrap.app.data.Structure.Reps -> s.rest
+        is org.openstrap.app.data.Structure.Reps -> s.sequence.getOrNull(r.rounds.lastIndex)?.second ?: s.rest
         is org.openstrap.app.data.Structure.EveryMinute -> null
         is org.openstrap.app.data.Structure.Periods -> s.rest
     }

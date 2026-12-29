@@ -21,6 +21,7 @@ internal fun RunPanel(hooks: PageHooks, history: TrainingHistory, runs: Training
     StepSetting(hooks)
     ShoeLog(hooks, history)
     TrainingNote(stringResource(R.string.run_require))
+    IntervalBuilder(hooks)
     if (runs.isEmpty()) {
         TrainingNote(stringResource(R.string.training_empty))
         return

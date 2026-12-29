@@ -154,7 +154,8 @@ internal fun noGoalWords(family: Workouts.Family, hasDistance: Boolean): String 
 internal fun repsLine(reps: Structure.Reps, lastPace: Double?): String {
     val rep = reps.seconds?.toDouble() ?: reps.meters?.let { m -> lastPace?.let { m / HERO_METERS_PER_KM * it } }
         ?: return StartCopy.intervalsNote(reps)
-    val total = reps.rounds * rep + (reps.rounds - 1) * reps.rest
+    val total = if (reps.sequence.isEmpty()) reps.rounds * rep + (reps.rounds - 1) * reps.rest
+        else reps.sequence.sumOf { it.first + it.second }.toDouble()
     return stringResource(R.string.ready_hero_reps_about, (total / READY_S_PER_MIN).toInt().coerceAtLeast(1))
 }
 

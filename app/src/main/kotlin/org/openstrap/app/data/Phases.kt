@@ -31,8 +31,13 @@ sealed interface Structure {
     }
 
     /** A rep is [meters] of running, or [seconds] when there's no distance to count (the treadmill side). */
-    data class Reps(val meters: Int?, val seconds: Long?, val rest: Long, override val rounds: Int, override val warmUp: Boolean = false) : Structure {
-        override val code get() = "r:" + (meters?.let { "${it}m" } ?: "${seconds}s") + "/${rest}x$rounds" + if (warmUp) ":w" else ""
+    data class Reps(
+        val meters: Int?, val seconds: Long?, val rest: Long, override val rounds: Int, override val warmUp: Boolean = false,
+        val sequence: List<Pair<Long, Long>> = emptyList(),
+    ) : Structure {
+        override val code get() = if (sequence.isEmpty()) {
+            "r:" + (meters?.let { "${it}m" } ?: "${seconds}s") + "/${rest}x$rounds" + if (warmUp) ":w" else ""
+        } else "v:" + sequence.joinToString(",") { "${it.first}/${it.second}" } + if (warmUp) ":w" else ""
         override fun warm(on: Boolean) = copy(warmUp = on)
     }
 
@@ -60,6 +65,7 @@ sealed interface Structure {
             }
             val warm = code.endsWith(":w")
             val body = code.removeSuffix(":w")
+            if (body.startsWith("v:")) return RunBlocks.parse(body.drop(2), warm)
             TIMED.matchEntire(body)?.destructured?.let { (w, r, n) ->
                 return Timed(w.toLong(), r.toLong(), n.toInt(), warm).takeIf { it.work > 0 && it.rounds > 0 }
             }
@@ -111,7 +117,7 @@ object Phases {
     fun phase(s: Structure, rounds: List<AppWorkoutRound>, active: (Long) -> Long, extra: Long = 0): Phase {
         val last = rounds.lastOrNull() ?: return if (s.warmUp) Phase.WarmUp else Phase.Work(0, 0, workEnd(s, 0, null))
         return when {
-            last.workEnd == null -> Phase.Work(last.index, last.workStart, workEnd(s, last.workStart, active))
+            last.workEnd == null -> Phase.Work(last.index, last.workStart, workEnd(s, last.workStart, active, last.index))
             last.restEnd == null -> Phase.Rest(last.index, last.workEnd, restEnd(s, last, active) + extra)
             last.index + 1 >= s.rounds -> Phase.Done
             else -> Phase.Work(last.index + 1, last.restEnd, null)
@@ -119,10 +125,10 @@ object Phases {
     }
 
     /** When round work begun at [start] ends by the clock, in active seconds; null when it ends on a tap or a distance. */
-    private fun workEnd(s: Structure, start: Long, active: ((Long) -> Long)?): Long? = when (s) {
+    private fun workEnd(s: Structure, start: Long, active: ((Long) -> Long)?, index: Int = 0): Long? = when (s) {
         is Structure.Timed -> (active?.invoke(start) ?: 0) + s.work
         is Structure.EveryMinute -> null
-        is Structure.Reps -> s.seconds?.let { (active?.invoke(start) ?: 0) + it }
+        is Structure.Reps -> (s.sequence.getOrNull(index)?.first ?: s.seconds)?.let { (active?.invoke(start) ?: 0) + it }
         is Structure.Periods -> (active?.invoke(start) ?: 0) + s.length
     }
 
@@ -130,7 +136,7 @@ object Phases {
     private fun restEnd(s: Structure, r: AppWorkoutRound, active: (Long) -> Long): Long = when (s) {
         is Structure.Timed -> active(r.workEnd!!) + s.rest
         is Structure.EveryMinute -> active(r.workStart) + s.period
-        is Structure.Reps -> active(r.workEnd!!) + s.rest
+        is Structure.Reps -> active(r.workEnd!!) + (s.sequence.getOrNull(r.index)?.second ?: s.rest)
         is Structure.Periods -> active(r.workEnd!!) + s.rest
     }
 
