@@ -1,0 +1,13 @@
+<resources>
+    <string name="answer_title">Training questions</string>
+    <string name="answer_title_note">Answers from your local records</string>
+    <string name="answer_recovery">What shaped recovery?</string>
+    <string name="answer_week">Did I train longer?</string>
+    <string name="answer_effort">Did lower scores feel harder?</string>
+    <string name="answer_sessions">Workouts in seven days, %1$d. Previous week, %2$d.</string>
+    <string name="answer_more">Extra time %1$s</string>
+    <string name="answer_less">Less time %1$s</string>
+    <string name="answer_days">Rated days this past month. Recovery below 65, %1$d. Recovery at 65 or higher, %2$d.</string>
+    <string name="answer_needed">Rate workouts in Training balance. Each group needs five days.</string>
+    <string name="answer_gap">Mean effort on lower days minus higher days was %1$+.1f. Different workouts can explain the gap.</string>
+</resources>
