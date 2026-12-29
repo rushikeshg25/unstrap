@@ -12,8 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openstrap.app.R
+import org.openstrap.app.ble.GattClient
 import org.openstrap.app.data.catching
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.data.db.HealthDao
@@ -132,9 +133,11 @@ internal class SyncCoordinator(
 
     /** The strap pushed `11 <type>`: Zepp queues the types, and after a workout push a full sync too. */
     fun syncPushed(typeCode: Int, types: Set<Int>) {
-        enqueue(SyncTask.Demand(types))
-        if (typeCode in WORKOUT_PUSHES) enqueue(SyncTask.Full(SyncTask.Trigger.FIRMWARE_NOTIFICATION, forceAll = true))
+        enqueue(SyncTask.Demand(types, followWithFull = typeCode in WORKOUT_PUSHES))
     }
+
+    private fun sameConnection(session: ChannelSession, client: GattClient) =
+        link.activeSession === session && link.gatt === client && !firmwareUpdating.value
 
     private fun enqueue(task: SyncTask) {
         if (queue.trySend(task).isFailure) log("sync: queue closed, $task dropped")
@@ -162,21 +165,29 @@ internal class SyncCoordinator(
         val forward = scope.launch { inner.collect { if (it is SyncState.Running) sync.value = it } }
         var end: SyncState? = null
         try {
-            val only = (task as? SyncTask.Demand)?.types
-            catching {
-                withTimeout(SyncPolicy.WHOLE_SYNC_MS) {
-                    HistorySync(s, client, dao, settings, inner, log, notifiers.autoDetected::show).run(only)
+            // A workout push owns both transfers. Never enqueue the second separately where it could evict
+            // the first. Even if the connection goes away between them, reconcile all partially written rows.
+            for (pass in task.transfers()) {
+                if (end != null) {
+                    if (!sameConnection(s, client)) break
+                    lastStartMs = clock()
                 }
-            }.onFailure { log("sync: $it") }
+                inner.value = SyncState.Idle
+                val only = (pass as? SyncTask.Demand)?.types
+                catching {
+                    withTimeoutOrNull(SyncPolicy.WHOLE_SYNC_MS) {
+                        HistorySync(s, client, dao, settings, inner, log, notifiers.autoDetected::show).run(only)
+                    }
+                }.onFailure { log("sync: $it") }
+                end = inner.value.takeIf { it is SyncState.Done || it is SyncState.Failed }
+                    ?: SyncState.Failed(Strings.app.get(R.string.system_sync_stopped))
+                recordOutcome(pass, end)
+                if (link.activeSession === s) catching { afterFinished(s) }.onFailure { log("after sync: $it") }
+            }
             forward.cancelAndJoin()
-            val result = inner.value.takeIf { it is SyncState.Done || it is SyncState.Failed }
-                ?: SyncState.Failed(Strings.app.get(R.string.system_sync_stopped))
-            end = result
             if (sync.value !is SyncState.Running) sync.value = SyncState.Running(Strings.app.get(R.string.system_sync_preparing))
-            recordOutcome(task, result)
             afterSync()
-            sync.value = result
-            if (link.activeSession === s) catching { afterFinished(s) }.onFailure { log("after sync: $it") }
+            sync.value = requireNotNull(end)
             // Everything a widget shows may have moved (widgets spec 7): they watch for this.
             syncEnded.tryEmit(Unit)
         } finally {
@@ -312,7 +323,11 @@ internal sealed interface SyncTask {
     /** [forceAll]: Zepp's `gvn` after a workout push, which skips the 60 s mock. */
     data class Full(val trigger: Trigger, val forceAll: Boolean = false) : SyncTask
 
-    data class Demand(val types: Set<Int>) : SyncTask
+    data class Demand(val types: Set<Int>, val followWithFull: Boolean = false) : SyncTask
+
+    fun transfers(): List<SyncTask> = if (this is Demand && followWithFull) {
+        listOf(this, Full(Trigger.FIRMWARE_NOTIFICATION, forceAll = true))
+    } else listOf(this)
 }
 
 /**

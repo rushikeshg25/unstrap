@@ -1,7 +1,6 @@
 package org.openstrap.app.data
 
 import android.util.Log
-import kotlinx.coroutines.flow.first
 import org.openstrap.app.data.db.DailyCaloriesRow
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.restingHrIn
@@ -40,7 +39,8 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
 
         val today = Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
         val have = dao.dailyCaloriesDaysOnce().toHashSet()
-        val days = dao.hoursWithData().first().mapTo(sortedSetOf()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
+        val days = dao.hoursWithDataOnce(Long.MIN_VALUE, Long.MAX_VALUE)
+            .mapTo(sortedSetOf()) { Instant.ofEpochSecond(it * 3600).atZone(zone).toLocalDate() }
             .filter { d -> d <= today && (profileChanged || d > today.minusDays(RECENT_DAYS.toLong()) || d !in have) }
         if (days.isEmpty()) return 0
 
@@ -50,10 +50,12 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         val firstDay = Weeks.firstDay()
         var written = 0
         for (d in days) {
-            val v = vo2.getOrPut(Weeks.start(d, firstDay)) {
-                catching { engine.vo2max(profile, d, zone, firstDay) }.onFailure { log("VO2max for $d", it) }.getOrNull()
+            val week = Weeks.start(d, firstDay)
+            // A missing estimate is a valid result too. getOrPut would recompute it for each day.
+            if (week !in vo2) {
+                vo2[week] = catching { engine.vo2max(profile, d, zone, firstDay) }.onFailure { log("VO2max for $d", it) }.getOrNull()
             }
-            if (write(d, profile, maxHr, v, zone, now)) written++
+            if (write(d, profile, maxHr, vo2[week], zone, now)) written++
         }
         return written
     }
@@ -82,8 +84,12 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
     private suspend fun write(d: LocalDate, profile: UserProfile, maxHr: Float, vo2max: Float?, zone: ZoneId, now: Long): Boolean {
         val e = catching { calories(d, profile, maxHr, vo2max, zone, now) }
             .onFailure { log("energy for $d", it) }.getOrNull() ?: return false
-        dao.insertDailyCalories(listOf(row(d, e, now)))
-        return true
+        val next = row(d, e, now)
+        // Today's version advances even without a calorie change. Health Connect clips its open hour at now.
+        val past = d < Instant.ofEpochSecond(now).atZone(zone).toLocalDate()
+        val changed = !past || dao.dailyCaloriesOnce(d, d).singleOrNull()?.copy(updatedAt = now) != next
+        if (changed) dao.insertDailyCalories(listOf(next))
+        return changed
     }
 
     /**

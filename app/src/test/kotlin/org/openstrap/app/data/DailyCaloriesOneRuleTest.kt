@@ -64,6 +64,13 @@ class DailyCaloriesOneRuleTest {
         assertEquals(synced, stored(day), 0.01f)
     }
 
+    @Test fun `an unchanged finished day keeps its export version on the next sync`() = runBlocking {
+        val history = DailyCaloriesHistory(db.healthDao())
+        assertEquals(1, history.update(you, true, ZoneOffset.UTC, clock.now))
+        assertEquals(0, history.update(you, false, ZoneOffset.UTC, clock.now + 60))
+        assertEquals(clock.now, db.healthDao().dailyCaloriesOnce(day, day).single().updatedAt)
+    }
+
     @Test fun `today's page and the rows written after it agree`() = runBlocking {
         val today = LocalDate.of(2026, 1, 2)
         val from = DayWindow.of(today).from + 6 * 3600
