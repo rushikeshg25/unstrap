@@ -1,0 +1,12 @@
+<resources>
+    <string name="usage_title">Phone activity</string>
+    <string name="usage_note">Starts and awake time since app launch. Times overlap and show requests, not battery percentages.</string>
+    <string name="usage_ble">Bluetooth links</string>
+    <string name="usage_stream">Live heart rate</string>
+    <string name="usage_location">GPS requests</string>
+    <string name="usage_lock">Workout wake lock</string>
+    <string name="usage_sync">Strap sync</string>
+    <string name="usage_export">Background export</string>
+    <string name="usage_pair">%1$d ×  %2$s</string>
+    <string name="usage_update">Refresh measurements</string>
+</resources>
