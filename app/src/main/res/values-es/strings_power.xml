@@ -6,4 +6,5 @@
     <string name="gps_precision">Precisión 1 s</string>
     <string name="gps_balance">Equilibrio 3 s</string>
     <string name="gps_endurance">Ahorro 8 s</string>
+    <string name="gps_density">El GPS solo cuenta segundos con una posición válida. Los intervalos largos reducen el porcentaje.</string>
 </resources>

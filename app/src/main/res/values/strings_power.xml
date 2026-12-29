@@ -6,4 +6,5 @@
     <string name="gps_precision">Precision 1 s</string>
     <string name="gps_balance">Balanced 3 s</string>
     <string name="gps_endurance">Endurance 8 s</string>
+    <string name="gps_density">GPS counts only seconds with a usable fix. Longer intervals lower this percentage by design.</string>
 </resources>
