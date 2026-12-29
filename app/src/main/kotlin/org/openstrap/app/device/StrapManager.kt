@@ -302,6 +302,10 @@ class StrapManager(
             watchDataAvailable(s)
             watchProfile(s)
             watchCalorieGoal(s)
+            launch {
+                appVisible.first { it }
+                if (!workoutActive.value && !firmwareUpdating.value) ActivityHeartRate.repair(s, commands, settings, ::log)
+            }
             watchHealthAlerts(s)
             watchAlarms(s)
             watchSettings(s)
