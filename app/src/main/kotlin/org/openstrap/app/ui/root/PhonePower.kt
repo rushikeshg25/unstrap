@@ -40,6 +40,11 @@ internal fun PhonePower(hooks: PageHooks) {
         }
     }
     if (failed) TrainingNote(stringResource(R.string.training_write_error))
+    val trial = hooks.container.backgroundSteps
+    val enabled by trial.collectAsStateWithLifecycle()
+    TrainingTitle(stringResource(R.string.steps_trial))
+    TrainingNote(stringResource(R.string.steps_trial_note))
+    HaloChip(stringResource(R.string.steps_trial_option), { trial.value = !enabled }, variant = ChipVariant.Choice, selected = enabled)
     PowerTimers()
 }
 

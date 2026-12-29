@@ -19,7 +19,7 @@ data class WeekPlan(
             day == race -> Session.Event
             day.dayOfWeek !in days -> Session.Rest
             today == day && light -> Session.Easy
-            race != null && day in race.minusDays(2)..race.plusDays(2) -> Session.Easy
+            race != null && kotlin.math.abs(day.toEpochDay() - race.toEpochDay()) <= 2 -> Session.Easy
             goal == Goal.Sleep -> Session.Walk
             goal == Goal.Strength -> Session.Lift
             goal == Goal.Maintain -> Session.Easy
@@ -33,13 +33,15 @@ data class WeekPlan(
 
     companion object {
         private const val PARTS = 4
+        // Match the supported years of the calendar picker when restoring a plan.
+        private val eventYears = 1900..2100
         private const val ROUTINE = 3
         fun parse(text: String?): WeekPlan {
             val fields = text.orEmpty().split('|', limit = PARTS)
             val goal = Goal.entries.find { it.name == fields.first() }
             if (fields.size != PARTS || goal == null) return WeekPlan()
             val days = DayOfWeek.entries.filter { it.name in fields[1].split(',') }.toSet()
-            val race = runCatching { LocalDate.parse(fields[2]) }.getOrNull()
+            val race = runCatching { LocalDate.parse(fields[2]) }.getOrNull()?.takeIf { it.year in eventYears }
             return WeekPlan(goal, days, race, fields[ROUTINE].takeIf { it.isNotEmpty() })
         }
     }

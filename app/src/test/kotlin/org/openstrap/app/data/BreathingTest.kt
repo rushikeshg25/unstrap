@@ -5,8 +5,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.openstrap.app.data.db.DayTagRow
+import java.time.LocalDate
 
 class BreathingTest {
+    @Test fun damagedBackupCannotMaskAnEarlierBreathingSession() {
+        val day = LocalDate.ofEpochDay(0)
+        val rows = listOf("60", "1000=60", "2000=61", "9223372036854775807=60", "-9223372036854775808=60")
+            .map { DayTagRow(day, "local.breathe.$it") }
+        assertEquals(Breathing(1000, 60), Breathing.latest(rows))
+        assertNull(Breathing.latest(rows.take(1)))
+    }
+
     @Test fun transitionsAndEvidenceWindows() {
         val session = Breathing(1000, 60)
         assertTrue(session.inhale(3))

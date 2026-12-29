@@ -63,6 +63,8 @@ private enum class Tool(val title: Int, val note: Int) {
     Lifts(R.string.lift_title, R.string.lift_title_note),
     Running(R.string.run_title, R.string.run_title_note),
     Calendar(R.string.week_title, R.string.week_title_note),
+    Reminders(R.string.remind_title, R.string.remind_title_note),
+    Answers(R.string.answer_title, R.string.answer_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -95,11 +97,11 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     val scores = if (tool == Tool.Report || tool == Tool.Calibration) {
         dao.checkInsOnce(since, today).associate { it.day to it.feeling }
     } else emptyMap()
-    val profile = container.settings.profile.first()
-    val scoreTools = setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress, Tool.Breathe, Tool.Calendar)
-    val recovery = if (tool in scoreTools) {
-        container.health.recovery(today, profile)
-    } else null
+    val scoreTools = setOf(
+        Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress, Tool.Breathe, Tool.Calendar, Tool.Answers,
+    )
+    val profile = if (tool in scoreTools) container.settings.profile.first() else null
+    val recovery = profile?.let { container.health.recovery(today, it) }
     val sets = when (tool) {
         Tool.Lifts -> dao.trainingSets(Days.start(since, zone), Days.end(today, zone))
         Tool.Records -> dao.trainingSets(Long.MIN_VALUE, Long.MAX_VALUE)
@@ -117,12 +119,12 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
         TrainingRows(
-            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts)) {
+            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts, Tool.Reminders, Tool.Answers)) {
                 dao.dayTagsOnce(since, today)
             } else emptyList(),
         ),
         recovery,
-        TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
+        TrainingRows(sets), TrainingRows(courses), profile?.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
         TrainingRows(runs),
     )
 }
@@ -165,7 +167,11 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         return
     }
     val history = remember(data, workouts) { data.history.copy(workouts = workouts) }
-    val idle = state is WorkoutState.Idle
+    TrainingContent(hooks, tool, history, data, state is WorkoutState.Idle)
+}
+
+@Composable
+private fun TrainingContent(hooks: PageHooks, tool: Tool, history: TrainingHistory, data: Snapshot, idle: Boolean) {
     when (tool) {
         Tool.Journal -> Journal(hooks, history, data.tags)
         Tool.Report -> Report(history)
@@ -182,6 +188,8 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
         Tool.Running -> RunPanel(history, data.runs)
         Tool.Calendar -> CalendarPanel(hooks, requireNotNull(data.recovery), idle)
+        Tool.Reminders -> ReminderPanel(hooks, history.today, data.tags)
+        Tool.Answers -> TrainingAnswers(history, requireNotNull(data.recovery), data.tags)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }

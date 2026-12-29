@@ -39,11 +39,12 @@ internal fun RunPanel(history: TrainingHistory, runs: TrainingRows<RunReview>) {
     }
     TrainingNote(stringResource(R.string.run_rule))
     var i by rememberSaveable { mutableIntStateOf(0) }
-    val row = runs[i.coerceIn(runs.indices)]
+    val selected = i.coerceIn(runs.indices)
+    val row = runs[selected]
     TrainingTitle(DayWords.dayMonthYear(Days.date(row.start, history.zone)))
     Choices {
-        HaloChip(stringResource(R.string.training_earlier), { i++ }, enabled = i < runs.lastIndex)
-        HaloChip(stringResource(R.string.training_later), { i-- }, enabled = i > 0)
+        HaloChip(stringResource(R.string.training_earlier), { i = selected + 1 }, enabled = selected < runs.lastIndex)
+        HaloChip(stringResource(R.string.training_later), { i = selected - 1 }, enabled = selected > 0)
     }
     row.split?.let { TrainingNote(stringResource(R.string.run_split, it)) }
     row.efficiency?.let { TrainingNote(stringResource(R.string.run_efficiency, it)) }
