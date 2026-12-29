@@ -14,7 +14,8 @@ internal object RunBlocks {
         val blocks = parts.mapNotNull { row ->
             val a = row.substringBefore('/').trim().toLongOrNull()
             val b = row.substringAfter('/', "").trim().toLongOrNull()
-            if (a != null && b != null && a in work && b in rest) a to b else null
+            val valid = a != null && b != null
+            if (valid && a in work && b in rest) a to b else null
         }
         return if (blocks.size == parts.size && blocks.last().second == 0L) {
             Structure.Reps(null, blocks.first().first, blocks.first().second, blocks.size, warm, blocks)
