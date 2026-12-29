@@ -1,0 +1,24 @@
+<resources>
+    <string name="load_title">Muscle workload</string>
+    <string name="load_note">Bars estimate two days of effort. Weekly totals count half for secondary muscles and exclude warm-ups. Tap sore to log or clear today. This does not measure recovery.</string>
+    <string name="load_week">7 days, %1$.1f set equivalents, %2$.1f kg</string>
+    <string name="load_recent">Recently trained</string>
+    <string name="load_high">High recent load</string>
+    <string name="load_sore">Sore today</string>
+    <string name="load_light">Little logged load</string>
+    <string name="load_next">Next session and records by reps</string>
+    <string name="load_last">Last working weight %1$.2f kg</string>
+    <string name="load_raise">Consider the smallest available increase if form stayed consistent.</string>
+    <string name="load_repeat">Hold the weight after a maximal effort.</string>
+    <string name="load_add">Try one more controlled rep at the same weight.</string>
+    <string name="load_flat">Same best reps at this weight for three sessions. Review rest and technique.</string>
+    <string name="load_ease">Repeated low reps. Consider a lighter session if the goal is eight or more.</string>
+    <string name="load_band">Reps %1$d to %2$d</string>
+    <string name="load_kg">%1$.2f kg</string>
+    <string name="plate_title">Plates and warm-up</string>
+    <string name="plate_total">Target including bar in kg</string>
+    <string name="plate_bar">Bar in kg</string>
+    <string name="plate_side">Each side in kg</string>
+    <string name="plate_warm">Warm-up totals in kg</string>
+    <string name="plate_invalid">Check the bar weight and use pairs of 1.25 kg or larger.</string>
+</resources>
