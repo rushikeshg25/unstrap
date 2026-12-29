@@ -694,27 +694,30 @@ internal interface RecordStore {
  * leaves what was there. Where this app may not read its own records back, the stale ones can only be found by time,
  * so that range is cleared first, as every write did before.
  */
-internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pair<KClass<out Record>, TimeRangeFilter>>) {
+internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pair<KClass<out Record>, TimeRangeFilter>>): Int {
     val old = replaced.map { (type, range) -> Triple(type, range, ownRecords(type, range)) }
     for ((type, range, own) in old) if (own == null) deleteRange(type, range)
+    val previous = old.flatMap { it.third.orEmpty() }.associateBy { it.metadata.clientRecordId }
+    val pending = records.filterNot { it.matchesCalories(previous[it.metadata.clientRecordId]) }
     // Bound dense series as well as record count. A single hour can contain 3,600 samples.
     var start = 0
     var samples = 0
-    for ((index, record) in records.withIndex()) {
+    for ((index, record) in pending.withIndex()) {
         val count = (record as? HeartRateRecord)?.samples?.size ?: 0
         if (index - start == HC_BATCH || (index > start && samples + count > HR_BATCH_SAMPLES)) {
-            insert(records.subList(start, index))
+            insert(pending.subList(start, index))
             start = index
             samples = 0
         }
         samples += count
     }
-    if (start < records.size) insert(records.subList(start, records.size))
+    if (start < pending.size) insert(pending.subList(start, pending.size))
     val written = records.mapTo(HashSet()) { it.metadata.clientRecordId }
     for ((type, _, own) in old) {
         val stale = own.orEmpty().filter { it.metadata.clientRecordId !in written }.map { it.metadata.id }
         stale.chunked(HC_BATCH).forEach { deleteIds(type, it) }
     }
+    return pending.size
 }
 
 /** What one [writeSerially] writes: [write]'s arguments, then [after], more work on the same store (taking out moved records). */
@@ -730,9 +733,9 @@ internal class RecordBatch(
  */
 internal suspend fun RecordStore.writeSerially(lock: Mutex, build: suspend () -> RecordBatch): Int = lock.withLock {
     val batch = build()
-    write(batch.records, batch.replaced)
+    val count = write(batch.records, batch.replaced)
     batch.after(this)
-    batch.records.size
+    count
 }
 
 /** The most records one Health Connect call takes. */

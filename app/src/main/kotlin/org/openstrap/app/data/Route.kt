@@ -31,6 +31,8 @@ object Route {
         val bearingAccuracy: Float? = null,
     )
 
+    internal interface Filtered { val accepted: List<Point> }
+
     /** Fixes worse than this are kept for the map's accuracy ring but not counted. */
     const val MAX_ACCURACY_M = 30f
     /** Faster than this between two fixes is a GPS jump, not a person (about 54 km/h, a fast descent on a bike). */
@@ -59,7 +61,9 @@ object Route {
      * [SETTLED_ACCURACY_M] and agree with each other, then accurate enough and no faster than [MAX_SPEED_MS] from the
      * last kept one.
      */
-    fun clean(points: List<Point>): List<Point> {
+    fun clean(points: List<Point>): List<Point> = if (points is Filtered) points.accepted else filterRaw(points)
+
+    private fun filterRaw(points: List<Point>): List<Point> {
         val good = points.filter { it.accuracy <= MAX_ACCURACY_M }.sortedBy { it.t }.distinctBy { it.t }
         var run = 0
         val start = good.indices.firstOrNull { i ->

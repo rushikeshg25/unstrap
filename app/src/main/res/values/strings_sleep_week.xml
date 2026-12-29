@@ -1,0 +1,10 @@
+<resources>
+    <string name="sleep_schedule">Planned bedtimes</string>
+    <string name="sleep_latency">Allow time to fall asleep.</string>
+    <string name="sleep_left">Bedtime in %1$s.</string>
+    <string name="sleep_now">Your bedtime window has started.</string>
+    <string name="sleep_challenge">Weekly challenge</string>
+    <string name="sleep_hits">Mornings within 30 minutes of your wake target this week, %1$d of %2$d.</string>
+    <string name="sleep_uncertain">Few recorded nights make this pattern uncertain.</string>
+    <string name="sleep_nap_hint">If tired, consider a short early nap and keep tonight free for sleep.</string>
+</resources>

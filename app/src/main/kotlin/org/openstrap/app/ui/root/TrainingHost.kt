@@ -29,6 +29,7 @@ import org.openstrap.app.data.JOURNAL_DAYS
 import org.openstrap.app.data.RaceTrack
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.RunReview
 import org.openstrap.app.data.SleepSource
 import org.openstrap.app.data.TrainingHistory
 import org.openstrap.app.data.catching
@@ -53,6 +54,17 @@ private enum class Tool(val title: Int, val note: Int) {
     Sleep(R.string.training_sleep, R.string.training_sleep_note),
     Routines(R.string.training_gym, R.string.training_gym_note),
     Records(R.string.training_records, R.string.training_records_note),
+    Calibration(R.string.compare_title, R.string.compare_title_note),
+    Experiments(R.string.trial_title, R.string.trial_title_note),
+    Focus(R.string.focus_title, R.string.focus_title_note),
+    Power(R.string.phone_power, R.string.phone_power_note),
+    Stress(R.string.balance_title, R.string.balance_title_note),
+    Breathe(R.string.breathe_title, R.string.breathe_title_note),
+    Lifts(R.string.lift_title, R.string.lift_title_note),
+    Running(R.string.run_title, R.string.run_title_note),
+    Calendar(R.string.week_title, R.string.week_title_note),
+    Reminders(R.string.remind_title, R.string.remind_title_note),
+    Answers(R.string.answer_title, R.string.answer_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -71,22 +83,27 @@ private data class Snapshot(
     val sets: TrainingRows<AppWorkoutSet>,
     val courses: TrainingRows<RaceTrack>,
     val female: Boolean,
+    val runs: TrainingRows<RunReview>,
 )
 
 private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapshot {
     val dao = container.database.healthDao()
     val zone = ZoneId.systemDefault()
     val since = today.minusDays(JOURNAL_DAYS)
-    val journal = tool == Tool.Journal || tool == Tool.Report || tool == Tool.Sleep
+    val journal = tool in setOf(Tool.Journal, Tool.Report, Tool.Sleep, Tool.Experiments)
     val nights = if (journal) SleepSource(dao).sessionsOnce(
         since.minusDays(1).atStartOfDay(zone).toEpochSecond(), today.plusDays(1).atStartOfDay(zone).toEpochSecond() - 1,
     ) else emptyList()
-    val scores = if (tool == Tool.Report) dao.checkInsOnce(since, today).associate { it.day to it.feeling } else emptyMap()
-    val profile = container.settings.profile.first()
-    val recovery = if (tool == Tool.Coach || tool == Tool.Sleep) {
-        container.health.recovery(today, profile)
-    } else null
+    val scores = if (tool == Tool.Report || tool == Tool.Calibration) {
+        dao.checkInsOnce(since, today).associate { it.day to it.feeling }
+    } else emptyMap()
+    val scoreTools = setOf(
+        Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress, Tool.Breathe, Tool.Calendar, Tool.Answers,
+    )
+    val profile = if (tool in scoreTools) container.settings.profile.first() else null
+    val recovery = profile?.let { container.health.recovery(today, it) }
     val sets = when (tool) {
+        Tool.Lifts -> dao.trainingSets(Days.start(since, zone), Days.end(today, zone))
         Tool.Records -> dao.trainingSets(Long.MIN_VALUE, Long.MAX_VALUE)
         Tool.Routines -> dao.trainingSets(Days.start(today.minusDays(6), zone), Days.end(today, zone))
         else -> emptyList()
@@ -96,10 +113,19 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
             RaceTrack.from(w, dao.routeOnce(w.start).map { it.point })
         }
     } else emptyList()
+    val runs = if (tool == Tool.Running) {
+        RunReview.recent(dao, Days.start(since.plusDays(1), zone), Days.end(today, zone))
+    } else emptyList()
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
-        TrainingRows(if (tool == Tool.Journal) dao.dayTagsOnce(since, today) else emptyList()), recovery,
-        TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
+        TrainingRows(
+            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts, Tool.Reminders, Tool.Answers)) {
+                dao.dayTagsOnce(since, today)
+            } else emptyList(),
+        ),
+        recovery,
+        TrainingRows(sets), TrainingRows(courses), profile?.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
+        TrainingRows(runs),
     )
 }
 
@@ -141,14 +167,29 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         return
     }
     val history = remember(data, workouts) { data.history.copy(workouts = workouts) }
-    val idle = state is WorkoutState.Idle
+    TrainingContent(hooks, tool, history, data, state is WorkoutState.Idle)
+}
+
+@Composable
+private fun TrainingContent(hooks: PageHooks, tool: Tool, history: TrainingHistory, data: Snapshot, idle: Boolean) {
     when (tool) {
         Tool.Journal -> Journal(hooks, history, data.tags)
         Tool.Report -> Report(history)
         Tool.Coach -> Coach(history, requireNotNull(data.recovery), data.female, idle, hooks.startTraining)
-        Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
+        Tool.Sleep -> WeeklySleep(hooks, history, requireNotNull(data.recovery))
         Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)
+        Tool.Calibration -> CalibrationPanel(history, requireNotNull(data.recovery))
+        Tool.Experiments -> Experiments(hooks, history, data.tags, requireNotNull(data.recovery))
+        Tool.Focus -> LoadPanel(hooks, history, data.tags)
+        Tool.Power -> PhonePower(hooks)
+        Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
+        Tool.Breathe -> BreathingPanel(hooks, data.tags, requireNotNull(data.recovery))
+        Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
+        Tool.Running -> RunPanel(history, data.runs)
+        Tool.Calendar -> CalendarPanel(hooks, requireNotNull(data.recovery), idle)
+        Tool.Reminders -> ReminderPanel(hooks, history.today, data.tags)
+        Tool.Answers -> TrainingAnswers(history, requireNotNull(data.recovery), data.tags)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }

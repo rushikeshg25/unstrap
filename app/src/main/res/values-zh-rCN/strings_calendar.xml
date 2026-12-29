@@ -1,0 +1,18 @@
+<resources>
+    <string name="week_title">训练日历</string>
+    <string name="week_title_note">根据恢复和比赛计划</string>
+    <string name="week_maintain">保持</string>
+    <string name="week_cardio">有氧</string>
+    <string name="week_strength">力量</string>
+    <string name="week_five">5 公里</string>
+    <string name="week_ten">10 公里</string>
+    <string name="week_rest">休息</string>
+    <string name="week_easy">轻松步行</string>
+    <string name="week_run">跑步 30 分钟</string>
+    <string name="week_lift">力量训练</string>
+    <string name="week_walk">步行 20 分钟</string>
+    <string name="week_race">比赛日</string>
+    <string name="week_event">设置比赛日期</string>
+    <string name="week_days">选择每周训练日。点按可改为休息，再选择替代日。</string>
+    <string name="week_adjust">今天恢复不足、负荷偏高或数据不足，建议更多休息。后续安排为暂定。</string>
+</resources>
