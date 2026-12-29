@@ -57,6 +57,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Experiments(R.string.trial_title, R.string.trial_title_note),
     Focus(R.string.focus_title, R.string.focus_title_note),
     Power(R.string.phone_power, R.string.phone_power_note),
+    Stress(R.string.balance_title, R.string.balance_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -89,7 +90,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         dao.checkInsOnce(since, today).associate { it.day to it.feeling }
     } else emptyMap()
     val profile = container.settings.profile.first()
-    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments)) {
+    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress)) {
         container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
@@ -160,6 +161,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Experiments -> Experiments(hooks, history, data.tags, requireNotNull(data.recovery))
         Tool.Focus -> LoadPanel(hooks, history, data.tags)
         Tool.Power -> PhonePower(hooks)
+        Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
