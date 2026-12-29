@@ -153,7 +153,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Journal -> Journal(hooks, history, data.tags)
         Tool.Report -> Report(history)
         Tool.Coach -> Coach(history, requireNotNull(data.recovery), data.female, idle, hooks.startTraining)
-        Tool.Sleep -> SleepPlan(history, requireNotNull(data.recovery))
+        Tool.Sleep -> WeeklySleep(hooks, history, requireNotNull(data.recovery))
         Tool.Routines -> Routines(hooks, data.sets, idle)
         Tool.Records -> Records(hooks, data.sets, history)
         Tool.Calibration -> CalibrationPanel(history, requireNotNull(data.recovery))
