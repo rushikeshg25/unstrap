@@ -459,11 +459,17 @@ class WorkoutSession(
         }
     }
 
+    internal val runOptions = MutableStateFlow<org.openstrap.app.data.RunOptions?>(null)
+    @Volatile private var guide: org.openstrap.app.data.RunGuide? = null
+    private var voice: SpokenKm? = null
+
     fun pause() = pauseFrom(toStrap = true)
 
     /** [toStrap] false when the strap paused its session itself, so it isn't told again. */
-    private fun pauseFrom(toStrap: Boolean) = update { w ->
+    private fun pauseFrom(toStrap: Boolean, auto: org.openstrap.app.data.RunGuide? = null) = update { w ->
+        if (auto != null && auto !== guide) return@update w
         if (w.pausedAt != null) w else {
+            guide?.transition(auto != null)
             flush()
             if (w.useGps) {
                 location.stop()
@@ -487,8 +493,10 @@ class WorkoutSession(
     /** A pause doesn't count as time in zone. */
     fun resume() = resumeFrom(toStrap = true)
 
-    private fun resumeFrom(toStrap: Boolean) = update { w ->
+    private fun resumeFrom(toStrap: Boolean, auto: org.openstrap.app.data.RunGuide? = null) = update { w ->
+        if (auto != null && (auto !== guide || !auto.automatic)) return@update w
         val since = w.pausedAt ?: return@update w
+        guide?.transition(false)
         if (releasedDuringPause) holdRecordingLock()
         if (w.useGps) {
             _gps.value = if (location.start(resuming = true)) GpsState.Searching else GpsState.Unavailable
@@ -1213,12 +1221,13 @@ class WorkoutSession(
     private val _history = MutableStateFlow<List<Pair<Long, Int>>>(emptyList())
     val history: StateFlow<List<Pair<Long, Int>>> = _history
     private val allReadings = MutableStateFlow(RecordingList.from<Pair<Long, Int>>())
-    private val location = WorkoutLocation(context) { p ->
+    private val location: WorkoutLocation = WorkoutLocation(context) { p ->
         val r = _state.value as? WorkoutState.Recording ?: return@WorkoutLocation
         // Nothing after End began: the route is read for the stored workout.
         if (ending || r.paused) return@WorkoutLocation
         _gps.value = GpsState.Fixed
         _route.update { it.append(p) }
+        guide?.let { if (it.stationary(p)) pauseFrom(toStrap = true, auto = it) }
     }
     private var heightCm: Int? = null
     private var runStep: org.openstrap.app.data.RunCalibration? = null
@@ -1233,6 +1242,16 @@ class WorkoutSession(
             buzz(if (next.ahead) WorkoutBuzz.WORK_STARTS else WorkoutBuzz.LONG, "race")
         }
         _state.update { s -> (s as? WorkoutState.Recording)?.copy(race = next) ?: s }
+    }
+
+    private fun guidePace(points: List<Route.Point>, meters: Float) {
+        val current = guide ?: return
+        val time = now()
+        if (time - (points.lastOrNull()?.t ?: 0) in 0..GUIDE_FRESH_S) {
+            val signal = current.check(time, meters)
+            signal.slow?.let { buzz(if (it) WorkoutBuzz.WORK_STARTS else WorkoutBuzz.LONG, "pace") }
+            signal.km?.let { km -> runCatching { voice?.announce(km) } }
+        }
     }
 
     /** Writes new route points (when kept) and the distance so far: GPS when it has fixes, else steps (≈). */
@@ -1253,6 +1272,7 @@ class WorkoutSession(
         val (meters, fromSteps) = WorkoutDistance.shown(w, now(), current, line) ?: return
         pausedDistance = w.takeIf { r.paused }
         if (r.race != null) raceProgress(r, meters, fromSteps)
+        if (!r.paused && !fromSteps && !ending) guidePace(points, meters)
         // A distance goal buzzes at halfway and once reached; when is kept for the summary.
         if (!r.paused) coach.distance(now(), meters)?.let { c ->
             cue(c)
@@ -1320,6 +1340,9 @@ class WorkoutSession(
             w0
         }
         ending = false
+        val regularRun = w.sportType == org.openstrap.app.data.SportTypes.OUTDOOR_RUN && w.useGps && !racing
+        guide = runOptions.value?.takeIf { regularRun && w.structure == null }?.let { org.openstrap.app.data.RunGuide(it) }
+        if (guide?.plan?.audio == true) voice = runCatching { SpokenKm(context) }.getOrNull()
         val reminders = catching { settings.workoutReminders.first() }.getOrNull()?.takeIf { it.enabled }?.let {
             org.openstrap.app.data.ReminderClock(it, WorkoutRecorder.activeSeconds(w, now()))
         }
@@ -1367,6 +1390,7 @@ class WorkoutSession(
                     val t = now()
                     steps = (steps + (t to s.steps)).dropWhile { it.first < t - STOP_WINDOW_S }
                     stepTotals = stepTotals.append(t to s.steps)
+                    guide?.let { if (it.automatic && it.moving(t, s.steps)) resumeFrom(toStrap = true, auto = it) }
                 }
             }
             launch { countKcal(w, maxHr, this) }
@@ -1531,6 +1555,9 @@ class WorkoutSession(
     /** [keepLive]: the live heart rate stays on for the calm down after the end ([watchCalmDown]). */
     private fun stop(keepLive: Boolean = false) {
         KeepRecordingNotice.clear(context)
+        guide = null
+        runCatching { voice?.close() }
+        voice = null
         preview = null
         _lastCue.value = null
         location.stop()
@@ -1627,7 +1654,8 @@ class WorkoutSession(
     /** Wait for resume only after the lock-protected flush has drained both queues. */
     private fun canSleep(r: WorkoutState.Recording): Boolean {
         val routePending = r.workout.keepRoute && savedPoints < _route.value.size
-        return !routePending && !r.saveFailed && synchronized(buffer) { buffer.isEmpty() }
+        val saved = !routePending && !r.saveFailed && synchronized(buffer) { buffer.isEmpty() }
+        return saved && guide?.automatic != true
     }
 
     /** Whether the last flush failed, and whether it had to drop readings, so a spell of failures is logged once. */
@@ -1701,6 +1729,7 @@ class WorkoutSession(
         const val LEFT_RECORDING_S = 2 * 3600L
         /** How long a workout left recording waits for a sync to bring the strap's history. */
         const val LEFT_WAIT_MS = 10 * 60_000L
+        private const val GUIDE_FRESH_S = 12L
         private const val PAUSE_COOLDOWN_MS = 60_000L
         /** A safety net should end() never come; the strap's battery is long gone by then. */
         const val MAX_WAKE_MS = 12 * 3600_000L

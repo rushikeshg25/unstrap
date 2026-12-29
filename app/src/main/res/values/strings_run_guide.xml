@@ -1,0 +1,13 @@
+<resources>
+    <string name="guide_title">Race pacing</string>
+    <string name="guide_note">For new regular outdoor GPS runs until restart. Even pace unless you choose a faster finish. Two buzzes mean speed up, one long buzz means slow down.</string>
+    <string name="guide_km">Distance in km (1 to 100)</string>
+    <string name="guide_pace">Seconds per km (120 to 1200)</string>
+    <string name="guide_fast">Faster finish</string>
+    <string name="guide_buzz">Pace alerts</string>
+    <string name="guide_audio">Speak kilometres offline</string>
+    <string name="guide_pause">Auto-pause after this many still seconds (0 disables). Six new steps can resume it. Resume manually if steps are unavailable.</string>
+    <string name="guide_strategy">Finish %1$s, first km %2$s, last km %3$s</string>
+    <string name="guide_apply">Use for new runs</string>
+    <string name="guide_spoken">Distance in kilometres, %1$d</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="guide_title">Ritmo de carrera</string>
+    <string name="guide_note">Para nuevas carreras normales con GPS hasta reiniciar. Ritmo uniforme salvo final rápido. Dos vibraciones para acelerar y una larga para frenar.</string>
+    <string name="guide_km">Distancia en km (1 a 100)</string>
+    <string name="guide_pace">Segundos por km (120 a 1200)</string>
+    <string name="guide_fast">Final rápido</string>
+    <string name="guide_buzz">Alertas de ritmo</string>
+    <string name="guide_audio">Anunciar kilómetros sin conexión</string>
+    <string name="guide_pause">Segundos sin moverse para pausar (0 desactiva). Se reanuda con seis pasos o manualmente.</string>
+    <string name="guide_strategy">Meta %1$s, primer km %2$s, último km %3$s</string>
+    <string name="guide_apply">Usar en nuevas carreras</string>
+    <string name="guide_spoken">Distancia en kilómetros, %1$d</string>
+</resources>
