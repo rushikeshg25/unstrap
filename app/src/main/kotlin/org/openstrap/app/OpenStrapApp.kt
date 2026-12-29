@@ -55,7 +55,9 @@ class AppContainer(val app: Application) {
     val scanner = BleScanner(app)
     val csv = CsvExporter(database.healthDao())
     val healthConnect = HealthConnectExporter(app, database.healthDao())
-    val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope)
+    // Explicit phone test only. A process restart returns to the normal subscription policy.
+    internal val backgroundSteps = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val strap: StrapController = StrapManager(app, settings, database.healthDao(), scope = appScope, backgroundSteps = backgroundSteps)
     val companion = CompanionLink(app, settings)
     val autoHealthConnect = org.openstrap.app.health.HealthConnectAutoSync(app, settings, healthConnect, strap, scope = appScope)
     val workout = org.openstrap.app.device.WorkoutSession(
