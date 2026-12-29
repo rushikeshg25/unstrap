@@ -189,7 +189,8 @@ object Phases {
         val done = rounds.dropLast(1) + ended
         // The last round has no rest after it: its work ending is the end.
         if (r.index + 1 >= s.rounds) return Step(done.closeLast(now), Switch.Finished)
-        return if (noRest) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)
+        if (noRest) return Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts)
+        return Step(done, Switch.RestStarts)
     }
 
     private fun endRest(s: Structure, rounds: List<AppWorkoutRound>, now: Long): Step {
