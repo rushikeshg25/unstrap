@@ -1,0 +1,23 @@
+<resources>
+    <string name="run_fitness">Forma y mejores marcas</string>
+    <string name="pace_recovery">Recuperación</string>
+    <string name="pace_easy">Suave</string>
+    <string name="pace_steady">Constante</string>
+    <string name="pace_threshold">Umbral</string>
+    <string name="pace_interval">Intervalos</string>
+    <string name="pace_sprint">Esprint</string>
+    <string name="run_metres">Mejor, %1$d m</string>
+    <string name="run_zones_note">Ritmos orientativos según tus mejores 5 km recientes.</string>
+    <string name="run_need_five">Completa 5 km seguidos para estimar ritmos.</string>
+    <string name="run_economy">Carreras estables, %1$.2f → %2$.2f metros por latido</string>
+    <string name="run_decouple">Deriva, %1$.1f%% → %2$.1f%%</string>
+    <string name="run_stride_stats">Cadencia %1$d/min, paso %2$d cm</string>
+    <string name="run_climb_stats">Ascenso %1$d m, descenso %2$d m</string>
+    <string name="run_adjusted">Ritmo ajustado por ascenso ≈ %1$s. Sin descenso ni terreno.</string>
+    <string name="run_interval_delta">Diferencia entre intervalos de trabajo, %1$d s</string>
+    <string name="run_shoes">Zapatillas</string>
+    <string name="run_shoe_total">%1$.1f km registrados</string>
+    <string name="run_shoe_check">Más de 700 km. Revisa el desgaste de la suela.</string>
+    <string name="run_shoe_date">Asignar a %1$s, %2$s. Borra el nombre para quitar.</string>
+    <string name="run_weeks">7 días previos %1$.1f km, últimos 7 días %2$.1f km</string>
+</resources>

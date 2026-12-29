@@ -1,0 +1,23 @@
+<resources>
+    <string name="run_fitness">Running fitness and best efforts</string>
+    <string name="pace_recovery">Recovery</string>
+    <string name="pace_easy">Easy</string>
+    <string name="pace_steady">Steady</string>
+    <string name="pace_threshold">Threshold</string>
+    <string name="pace_interval">Intervals</string>
+    <string name="pace_sprint">Sprint</string>
+    <string name="run_metres">Best %1$d m</string>
+    <string name="run_zones_note">Suggested pace zones based on your best recent 5 km. Use these as rough targets.</string>
+    <string name="run_need_five">Record a continuous 5 km to estimate training paces.</string>
+    <string name="run_economy">Steady runs %1$.2f → %2$.2f metres per beat</string>
+    <string name="run_decouple">Drift %1$.1f%% → %2$.1f%%</string>
+    <string name="run_stride_stats">Cadence %1$d/min, step length %2$d cm</string>
+    <string name="run_climb_stats">Ascent %1$d m, descent %2$d m</string>
+    <string name="run_adjusted">Uphill-adjusted pace ≈ %1$s. Descent and surface effects are excluded.</string>
+    <string name="run_interval_delta">Shortest to longest work interval, %1$d s difference</string>
+    <string name="run_shoes">Running shoes</string>
+    <string name="run_shoe_total">%1$.1f km logged</string>
+    <string name="run_shoe_check">Over 700 km. Check the soles for wear.</string>
+    <string name="run_shoe_date">Assign shoes to %1$s (%2$s). Clear the name to remove them.</string>
+    <string name="run_weeks">Previous 7 days %1$.1f km, last 7 days %2$.1f km</string>
+</resources>
