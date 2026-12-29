@@ -39,6 +39,7 @@ class AppContainer(val app: Application) {
     )
     val database = OpenStrapDatabase.create(app)
     val settings = SettingsStore(app)
+    val weightLog = org.openstrap.app.data.WeightLog(database.healthDao(), settings, appScope)
 
     init {
         // The profile sets the distance system as it is read. Reading it once here puts that in place before the first
@@ -80,7 +81,7 @@ class AppContainer(val app: Application) {
     )
     /** Save a copy, Restore and automatic backup's zip. What a restore couldn't do goes to Diagnostics. */
     val backups: org.openstrap.app.data.BackupRepository =
-        org.openstrap.app.export.CsvBackups(app, database, settings, csv, log = { (strap as? StrapManager)?.log(it) })
+        org.openstrap.app.export.CsvBackups(app, database, settings, csv, weightLog, log = { (strap as? StrapManager)?.log(it) })
     /**
      * Today's steps with the strap's live counter on top: one anchor, so Today and the widgets count alike (audit A5).
      * It follows the strap's readings to know the day each came on.

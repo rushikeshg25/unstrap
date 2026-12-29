@@ -298,6 +298,8 @@ internal class SyncCoordinator(
      * with data, then the recent days, and all of them again when the profile or rule they were worked out with has changed.
      */
     private suspend fun updateDailyCalories() {
+        org.openstrap.app.data.WeightLog.begin(dao, settings)
+        org.openstrap.app.data.DailyCaloriesHistory(dao).rewriteOwed(settings)
         val profile = settings.profile.first()
         val key = org.openstrap.app.data.DailyCaloriesHistory.profileKey(profile)
         val changed = settings.lastSync(DAILY_CALORIES_PROFILE) != key

@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.openstrap.app.data.db.DayKeyMerge
 import org.openstrap.app.data.db.OpenStrapDatabase
+import org.openstrap.app.data.db.WeighIn
 import org.openstrap.app.export.CsvExporter.Companion.writeCsv
 import org.openstrap.app.testing.SourceTree
 import org.openstrap.app.testing.inMemoryDb
@@ -112,11 +113,17 @@ class CsvRoundTripTest {
         for (t in CSV_TABLES) {
             @Suppress("UNCHECKED_CAST")
             val table = t as CsvTable<Any?>
-            val row = rows(source, t).single()!!
-            val entityFields = row.javaClass.declaredFields.filter { !Modifier.isStatic(it.modifiers) }.map { it.name }.toSet()
+            val sample = rows(source, t).single()!!
+            val entityFields = sample.javaClass.declaredFields.filter { !Modifier.isStatic(it.modifiers) }.map { it.name }.toSet()
             for (column in schema.getValue(t.key.table)) assertTrue("${t.file}: ${column.field} isn't a field", column.field in entityFields)
             // Booleans both ways, so one whose default is true is caught too.
             for (pass in 0..1) {
+                // The first pass has a redacted deletion marker. A live row needs a real measurement.
+                val row = if (pass == 1 && sample is WeighIn) {
+                    assertEquals(0f, sample.kg)
+                    assertEquals(null, sample.origin)
+                    sample.copy(kg = 72.5f, origin = "test.scale")
+                } else sample
                 if (pass == 1) flipBooleans(row)
                 val csv = StringWriter().also { it.writeCsv(t.header, listOf(table.row(row))) }.toString()
                 val records = CsvReader(csv.reader()).all()

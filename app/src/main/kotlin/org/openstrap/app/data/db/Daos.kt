@@ -16,7 +16,7 @@ private const val OFF_WRIST_SLEEPS = "SELECT * FROM sleep_session AS s WHERE s.`
 // A DAO is its queries, one function each: splitting it by count would only scatter them.
 @Suppress("TooManyFunctions")
 @Dao
-interface HealthDao : RangedReads {
+interface HealthDao : RangedReads, WeightQueries {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHeartRate(samples: List<HeartRateSample>)
 

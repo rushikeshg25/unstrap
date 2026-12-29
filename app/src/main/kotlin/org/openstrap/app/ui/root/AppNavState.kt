@@ -44,6 +44,7 @@ enum class Page(
     You,
     Profile(PageRowKeys.PROFILE),
     HeartZones(PageRowKeys.HEART_ZONES),
+    Weight(PageRowKeys.PROFILE),
     HealthConnect(PageRowKeys.HEALTH_CONNECT),
     Backup(PageRowKeys.BACKUP),
     DeletedSleep(PageRowKeys.DELETED_SLEEP),

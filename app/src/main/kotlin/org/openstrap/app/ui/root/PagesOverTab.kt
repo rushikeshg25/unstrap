@@ -236,8 +236,12 @@ private fun DataPage(
             RewardsPage(shown, hooks.rootVm, container.rewards.firstDay, padding, open, close)
         Page.Profile -> ProfileScreen(
             profile, padding, onSave = { hooks.deviceVm.saveProfile(it); close() }, onBack = close,
-            onHeartZones = { open(Page.HeartZones) },
+            onHeartZones = { open(Page.HeartZones) }, onWeight = { open(Page.Weight) },
         )
+        Page.Weight -> {
+            val today by hooks.dayVm.today.collectAsStateWithLifecycle()
+            WeightHost(container, profile.usesImperial, today, padding, close)
+        }
         Page.HeartZones -> HeartZonesPage(container, padding, hooks.rootVm::setMaxHeartRate, hooks.rootVm::setHeartZones, close)
         Page.WorkoutSettings -> {
             val askToEnd by hooks.rootVm.askToEnd.collectAsStateWithLifecycle()

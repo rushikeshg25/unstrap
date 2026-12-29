@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.openstrap.app.data.BackupRepository
 import org.openstrap.app.data.BackupResult
+import org.openstrap.app.data.WeightLog
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.OpenStrapDatabase
 import org.openstrap.app.data.settings.SettingsStore
@@ -25,6 +26,8 @@ class CsvBackups(
     private val database: OpenStrapDatabase,
     private val settings: SettingsStore,
     private val csv: CsvExporter,
+    /** The weight log a restore writes to: the profile's weight follows it, and an older backup's weight starts it. */
+    private val weightLog: WeightLog,
     private val log: (String) -> Unit = {},
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : BackupRepository {
@@ -49,7 +52,7 @@ class CsvBackups(
         } }
     }
 
-    override suspend fun importCsv(from: Uri): BackupResult = catching {
+    override suspend fun importCsv(from: Uri): BackupResult = catching { withWeight {
         val result = DataJobs.exclusive { withContext(io) { input(from).use { CsvImporter(database).importZip(it) } } }
         // A damaged settings file costs the settings only, not the records already restored.
         val restored = result.settings?.let { json ->
@@ -61,7 +64,7 @@ class CsvBackups(
         if (result.total > 0) settings.setLastSync("daily_energy_model", 0)
         if (restored > 0) scheduleBackup()
         BackupResult.Restored(result.total, restored > 0, result.skipped)
-    }.getOrElse { BackupResult.Failed(it) }
+    } }.getOrElse { BackupResult.Failed(it) }
 
     override suspend fun exportSettings(to: Uri): BackupResult = catching {
         val json = SettingsBackup.toJson(settings.backupValues(SettingsBackup::carries))
@@ -71,7 +74,7 @@ class CsvBackups(
 
     override suspend fun importSettings(from: Uri): BackupResult = catching {
         val json = withContext(io) { input(from).use { it.readBytes().toString(Charsets.UTF_8) } }
-        val restored = settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0
+        val restored = withWeight { settings.restoreValues(SettingsBackup.fromJson(json), SettingsBackup::missing) > 0 }
         if (restored) scheduleBackup()
         BackupResult.Restored(0, restored, 0)
     }.getOrElse { BackupResult.Failed(it) }
@@ -80,6 +83,8 @@ class CsvBackups(
         val backup = settings.backup.first()
         if (backup.on) catching { AutoBackup.schedule(context, backup.every) }.onFailure { warn("Backup schedule not updated") }
     }
+
+    private suspend fun <T> withWeight(restore: suspend () -> T): T = weightLog.restoring(restore)
 
     private fun output(uri: Uri): OutputStream =
         context.contentResolver.openOutputStream(uri) ?: throw FileNotFoundException("no output stream for $uri")

@@ -60,6 +60,8 @@
     <string name="you_profile_units_covers">距离、配速、体重和身高。</string>
     <string name="you_profile_weight">体重</string>
     <string name="you_profile_unit_lb">lb</string>
+    <string name="you_profile_weight_whole">整数</string>
+    <string name="you_profile_weight_tenths">小数</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">身高</string>
     <string name="you_profile_unit_cm">cm</string>

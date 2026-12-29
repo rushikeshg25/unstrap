@@ -2,6 +2,12 @@
 
 The personal fork uses the Android app ID `io.github.rushikeshg25.unstrap`. It has its own local database and signing key. It does not read the original app's private files.
 
+## Weight history
+
+**You → Profile → Weight** stores measurements on the phone. The latest measurement supplies your profile weight. The app uses the weight for each day to estimate daily and workout calories. Dates before the first entry use the earliest weight as an estimate. No Health Connect weight access is requested.
+
+Your chosen backups include the log. Deleting a measurement clears its weight and keeps an ID and timestamps to prevent an older backup from adding it again. Existing backup files remain unchanged.
+
 ## What can leave the phone
 
 | When | Recipient and data |

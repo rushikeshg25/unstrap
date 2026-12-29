@@ -2,14 +2,22 @@ package org.openstrap.app.data.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 class UnitsTest {
     @Test
     fun weightRoundTrips() {
         assertEquals(165.3f, Units.kgToLb(75f), 0.1f)
         assertEquals(75f, Units.lbToKg(Units.kgToLb(75f)), 0.001f)
-        assertEquals("165 lb", Units.formatWeight(75f, imperial = true))
+        val decimal = DecimalFormatSymbols.getInstance(Locale.getDefault()).decimalSeparator
+        assertEquals('.', Units.decimalMark(Locale.US))
+        assertEquals(',', Units.decimalMark(Locale.GERMANY))
+        assertEquals("165${decimal}3 lb", Units.formatWeight(75f, imperial = true))
         assertEquals("75 kg", Units.formatWeight(75f, imperial = false))
+        assertEquals("80${decimal}1 kg", Units.formatWeight(80.1f, imperial = false))
+        // Picked as 160 lb, kept in kilos, shown as 160 lb again.
+        assertEquals("160 lb", Units.formatWeight(Units.lbToKg(160f), imperial = true))
     }
 
     @Test

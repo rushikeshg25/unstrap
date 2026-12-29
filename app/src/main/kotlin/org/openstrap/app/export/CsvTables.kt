@@ -522,6 +522,13 @@ val CSV_TABLES: List<CsvTable<*>> = listOf(
         Key("day_tag", "day", "day_epoch", part = Unique("tag", "tag"), day = TAG_DAY),
         { d, f, t -> d.dayTagsAll().legacyIn(f, t) { it.day } }, { legacy(it.day).let { m -> listOf(iso(m), m, it.tag, it.day) } },
         { DayTagRow(it.date(TAG_DAY), it.string("tag")) }, { d, r -> d.insertDayTags(r) }),
+    // Keep removal markers to block stale restores, never the deleted measurement.
+    CsvTable("weigh_in.csv", "id,time,epoch,kg,source,origin,updated_ms,deleted",
+        Key("weigh_in", "time", "epoch", unique = Unique("id", "id")),
+        { d, f, t -> d.weighInsAll().filter { it.time in f..t }.map { it.redacted() } },
+        { listOf(it.id, iso(it.time), it.time, it.kg, it.source, it.origin, it.updatedAt, it.deleted) },
+        ::restoredWeighIn,
+        { d, r -> d.upsertWeighIns(r) }),
     CsvTable("night_metrics.csv", "day,day_epoch,updated_epoch,hrv_ln,hrv_samples,rhr_lowest30,rhr_mean_sleep,rhr_p10,hr_minutes,strap_hrv,strap_resting_hr,date",
         Key("night_metrics", "day", "day_epoch", day = NIGHT_DAY),
         { d, f, t -> d.nightMetricsAll().legacyIn(f, t) { it.day } },
