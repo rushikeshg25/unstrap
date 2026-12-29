@@ -1,0 +1,5 @@
+<resources>
+    <string name="steps_trial">Pasos en segundo plano</string>
+    <string name="steps_trial_note">Pide pasos en directo al iniciar un entrenamiento con la aplicación en segundo plano. La prueba se desactiva al finalizar el proceso de la aplicación.</string>
+    <string name="steps_trial_option">Probar el inicio en segundo plano</string>
+</resources>
