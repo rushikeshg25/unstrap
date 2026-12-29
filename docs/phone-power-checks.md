@@ -21,12 +21,11 @@ The counters reset with the process. They are never saved or exported.
 6. With Health Connect already enabled, compare an unchanged export, a growing hour and a trimmed workout.
    Verify updates and deletions without duplicate records. With export disabled there should be no export work.
 
-## Before enabling the step change
+## Testing a background workout start
 
-Record whether the existing subscribe, query and unsubscribe requests succeed on the paired firmware. Exercise
+The extra subscription for workouts started while hidden is off by default. For a test, enable **Try background starts** under **Training → Phone battery**. It resets when the process exits. Record whether the existing subscribe, query and unsubscribe requests succeed on the paired firmware. Exercise
 foreground to background, screen lock and unlock, starting and ending a workout while hidden, Bluetooth loss and
-reconnect, and a missed acknowledgement. Compare the live step total to the next sync. Keep this change in
-draft while these observations are missing.
+reconnect, and a missed acknowledgement. Compare the live step total to the next sync. Keep this option off by default until those observations are available.
 
 ## Interpreting results
 

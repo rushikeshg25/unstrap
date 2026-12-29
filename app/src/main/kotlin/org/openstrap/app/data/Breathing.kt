@@ -18,6 +18,7 @@ internal data class Breathing(val start: Long, val seconds: Int) {
         const val MINUTE = 60
         const val TICK = 1000L
         private const val WINDOW = 30L * MINUTE
+        private const val SECONDS_PER_DAY = 86_400L
         private const val INHALE = 4
         private const val CYCLE = 10
         val durations = listOf(1, 3, 5)
@@ -25,8 +26,12 @@ internal data class Breathing(val start: Long, val seconds: Int) {
         fun latest(rows: List<DayTagRow>): Breathing? = rows.mapNotNull { row ->
             val text = row.tag.removePrefix("local.breathe.")
             if (text == row.tag) return@mapNotNull null
-            val start = text.substringBefore('=').toLongOrNull()
-            val duration = text.substringAfter('=').toIntOrNull()
+            // Imported tags must describe a real instant on the recorded local day, in some time zone.
+            val day = row.day.toEpochDay()
+            val start = text.substringBefore('=').toLongOrNull()?.takeIf {
+                Math.floorDiv(it, SECONDS_PER_DAY) in day - 1..day + 1
+            }
+            val duration = text.substringAfter('=', "").toIntOrNull()
             if (start != null && duration in durations.map { it * MINUTE }) Breathing(start, requireNotNull(duration)) else null
         }.maxByOrNull { it.start }
     }

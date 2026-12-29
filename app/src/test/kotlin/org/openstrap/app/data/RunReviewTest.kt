@@ -20,6 +20,15 @@ class RunReviewTest {
         assertNull(result.best[10])
     }
 
+    @Test fun slowerGpsDoesNotInventANegativeSplitOnASteadyRun() {
+        // The 900-second midpoint lies between the 896 and 904 second fixes.
+        val eightSeconds = route.filter { it.t % 8 == 0L }
+        val result = requireNotNull(RunReview.analyze(run, eightSeconds, heart))
+        assertEquals(0L, result.split)
+        assertEquals(333L, result.best[1])
+        assertTrue(requireNotNull(result.drift) in 6.8..7.0)
+    }
+
     @Test fun pausesHolesAndSparseOrSyncedHeartDataCannotFakeDrift() {
         assertNull(RunReview.analyze(run.withPause(10, 20), route, heart))
         assertNull(RunReview.analyze(run, route.filter { it.t !in 30..90 }, heart))

@@ -6,6 +6,16 @@ import org.junit.Test
 import java.time.LocalDate
 
 class WeekPlanTest {
+    @Test fun outOfRangeRestoredDatesCannotOverflowRaceWeek() {
+        val today = LocalDate.of(2026, 12, 28)
+        for (extreme in listOf(LocalDate.MAX, LocalDate.MIN)) {
+            val raw = WeekPlan(WeekPlan.Goal.Ten, setOf(today.dayOfWeek), extreme, "Run")
+            val restored = WeekPlan.parse(raw.encode())
+            assertEquals(raw.copy(event = null), restored)
+            assertEquals(WeekPlan.Session.Run, raw.session(today, today, false, false))
+        }
+    }
+
     @Test fun taperAndRecoveryNeverRewritePreferences() {
         val day = LocalDate.of(2026, 12, 28)
         val plan = WeekPlan(WeekPlan.Goal.Five, setOf(day.dayOfWeek), day.plusDays(2), "A|B")
