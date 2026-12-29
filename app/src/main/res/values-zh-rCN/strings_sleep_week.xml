@@ -1,0 +1,10 @@
+<resources>
+    <string name="sleep_schedule">预计就寝时间</string>
+    <string name="sleep_latency">预留入睡时间。</string>
+    <string name="sleep_left">距就寝还有 %1$s。</string>
+    <string name="sleep_now">已到就寝时间。</string>
+    <string name="sleep_challenge">每周挑战</string>
+    <string name="sleep_hits">起床时间与计划相差不超过 30 分钟。本周记录 %2$d 天，达成 %1$d 天。</string>
+    <string name="sleep_uncertain">记录较少，规律暂不确定。</string>
+    <string name="sleep_nap_hint">如有困意，可提早短暂午睡，今晚留足睡眠时间。</string>
+</resources>

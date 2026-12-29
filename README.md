@@ -50,8 +50,10 @@ Open **You → Training** to use these tools. They work on your phone and do not
 - **Daily coach and sleep planner.** Choose how much time you have. Start a timed workout from the suggestion or take a rest day. The zone is guidance. Set a desired wake time to see a suggested bedtime using sleep need, debt and load. This preview leaves your alarms unchanged. Body clock compares typical sleep midpoints on weekdays and weekends over four weeks.
 - **Gym routines and personal records.** Use Push, Pull or Legs, or name a routine. Add one exercise per set, up to ten, then save or start. The muscle map counts each set toward one main group. Select a group to see its volume. The records page shows personal bests and your heaviest logged set per exercise.
 - **Saved routes.** Use a regular outdoor workout with GPS and route saving enabled to add a course. Training analyzes up to 100 recent saved routes of at least 100 m. Select an effort to compare similar routes, then race it from the same starting point and direction. The live screen shows the gap at equal distance. A long buzz means you lost the lead and two short buzzes mean you regained it. Poor or off-course GPS can hide the comparison. A race uses GPS without automatically saving another route.
+- **Training insights.** Compare recovery with strap scores and check-ins, run two-week habit experiments and review workout effort. The training calendar, sleep planner, stress timeline, breathing sessions and workout questions use local data.
+- **Workout tools.** Review lifting progress, running splits and drift, or set optional water and fuel reminders. Under **Phone battery**, select a GPS interval and inspect activity timers. [How to test phone power and background steps](docs/phone-power-checks.md).
 
-The heatmap counts separate workouts per area. It hides the first and last 200 m around each route endpoint by default. This display option does not erase GPS data or make a shared screenshot anonymous. Backups include journal entries, saved routines and any routes you chose to keep.
+The heatmap counts separate workouts per area. It hides the first and last 200 m around each route endpoint by default. This display option does not erase GPS data or make a shared screenshot anonymous. Backups include journal entries, habit experiments, workout ratings, saved routines and routes you chose to keep.
 
 ## Install
 
@@ -98,7 +100,7 @@ For a personal release, use a private Android signing key stored outside the rep
 "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-The default version is `3.6.0-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.6.1-personal.1`. Only the first three numbers determine the Android version code.
+The default version is `3.7.3-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.7.4-personal.1`. Only the first three numbers determine the Android version code.
 
 `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 

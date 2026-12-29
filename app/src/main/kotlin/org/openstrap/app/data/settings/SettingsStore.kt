@@ -253,6 +253,33 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         store.edit { it[workoutLiveViewKey] = view }
     }
 
+    private val gpsKey = stringPreferencesKey(SettingsKeys.GPS_RATE)
+    val gpsRate = read { org.openstrap.app.data.GpsRate.read(it[gpsKey]) }
+
+    suspend fun setGpsRate(rate: org.openstrap.app.data.GpsRate) {
+        store.edit { it[gpsKey] = rate.name }
+    }
+
+    private val sleepKey = stringPreferencesKey(SettingsKeys.SLEEP_WEEK)
+    val sleepWeek = read { org.openstrap.app.data.SleepWeek.parse(it[sleepKey]) }
+    suspend fun setSleepWeek(plan: org.openstrap.app.data.SleepWeek) {
+        store.edit { it[sleepKey] = plan.encode() }
+    }
+
+    private val weekKey = stringPreferencesKey(SettingsKeys.WEEK_PLAN)
+    val weekPlan = read { org.openstrap.app.data.WeekPlan.parse(it[weekKey]) }
+
+    suspend fun changeWeek(change: (org.openstrap.app.data.WeekPlan) -> org.openstrap.app.data.WeekPlan) {
+        store.edit { it[weekKey] = change(org.openstrap.app.data.WeekPlan.parse(it[weekKey])).encode() }
+    }
+
+    private val remindersKey = stringPreferencesKey(SettingsKeys.WORKOUT_REMINDERS)
+    val workoutReminders = read { org.openstrap.app.data.WorkoutReminders.parse(it[remindersKey]) }
+
+    suspend fun setReminders(value: org.openstrap.app.data.WorkoutReminders) {
+        store.edit { it[remindersKey] = value.encode() }
+    }
+
     private val routinesKey = stringPreferencesKey(SettingsKeys.GYM_ROUTINES)
     val routines = read { it[routinesKey].orEmpty().lines().mapNotNull(org.openstrap.app.data.Routine::parse) }
 
@@ -597,7 +624,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     internal suspend fun recordBattery(point: BatteryPoint) {
         store.edit { prefs ->
             val old = prefs[batteryLog] ?: return@edit
-            prefs[batteryLog] = BatteryHistory.decode(old).append(point).encode()
+            val history = BatteryHistory.decode(old)
+            val next = history.append(point)
+            if (next !== history) prefs[batteryLog] = next.encode()
         }
     }
 
@@ -785,6 +814,10 @@ object SettingsKeys {
     const val WEAR_REMINDER = "wear_reminder"
     const val STRAP_SESSIONS = "strap_sessions"
     const val WORKOUT_LIVE_VIEW = "workout_live_view"
+    const val GPS_RATE = "gps_rate"
+    const val SLEEP_WEEK = "sleep_week"
+    const val WEEK_PLAN = "week_plan"
+    const val WORKOUT_REMINDERS = "workout_reminders"
     const val GYM_ROUTINES = "gym_routines"
     const val WORKOUT_SIDES = "workout_sides"
     const val ASK_END_ON = "ask_end_on"

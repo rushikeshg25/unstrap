@@ -1,0 +1,12 @@
+<resources>
+    <string name="focus_title">训练平衡</string>
+    <string name="focus_title_note">四周训练与主观强度</string>
+    <string name="focus_rule">每周截至所示日期。区间按记录心率估计强度，不含力量训练。</string>
+    <string name="focus_easier">高强度时间超过轻松时间，下次可考虑减量。</string>
+    <string name="focus_days">训练 %1$d 天，已评分 %2$d 次，主观负荷 %3$d 分。</string>
+    <string name="focus_low">低强度 1 至 2 区</string>
+    <string name="focus_high">高强度 3 至 4 区</string>
+    <string name="focus_peak">极高强度 5 区</string>
+    <string name="focus_monotony">时长单调度 %1$.1f。数值越高，每天越相似。</string>
+    <string name="focus_rpe">主观强度从 1（轻松）到 10（极限）。再次点击清除，分数等于强度乘以活动分钟数。</string>
+</resources>
