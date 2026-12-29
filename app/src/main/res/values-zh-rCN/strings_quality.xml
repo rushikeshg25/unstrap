@@ -1,0 +1,6 @@
+<resources>
+    <string name="quality_history">同步补充</string>
+    <string name="quality_gaps">请重新同步并检查手环贴合度和蓝牙距离。仅凭缺口无法判断原因。</string>
+    <string name="quality_coarse">同步使用分钟数据补全了缺口。短时峰值可能缺失，间歇训练前请检查实时连接。</string>
+    <string name="quality_live">所有活动秒均有实时数据。覆盖率无法单独证明传感器精度。</string>
+</resources>

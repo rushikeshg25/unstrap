@@ -1,0 +1,12 @@
+<resources>
+    <string name="balance_title">Stress timeline</string>
+    <string name="balance_title_note">Stress and restorative time</string>
+    <string name="balance_today">Today by hour</string>
+    <string name="balance_help">Estimated calm and high stress minutes from five-minute Charge samples. Only hours with either state appear.</string>
+    <string name="balance_pair">Calm %1$d, high %2$d</string>
+    <string name="balance_fortnight">Past 14 days</string>
+    <string name="balance_still">Mean stress at rest and sample count. At least three awake readings outside workouts and recovery are needed.</string>
+    <string name="balance_work">Weekdays 9 to 17</string>
+    <string name="balance_bed">Two hours before bed</string>
+    <string name="balance_samples">%1$d (%2$d)</string>
+</resources>

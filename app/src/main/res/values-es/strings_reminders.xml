@@ -1,0 +1,10 @@
+<resources>
+    <string name="remind_title">Agua y energía</string>
+    <string name="remind_title_note">Avisos y registro de agua</string>
+    <string name="remind_note">Avisos opcionales por minutos activos en tu próximo entreno. El móvil avisa si tiene sonido.</string>
+    <string name="remind_drink">Pausa para beber</string>
+    <string name="remind_fuel">Pausa para comer</string>
+    <string name="remind_off">No</string>
+    <string name="remind_log">Hoy %1$d ml</string>
+    <string name="remind_step">%1$+d ml</string>
+</resources>
