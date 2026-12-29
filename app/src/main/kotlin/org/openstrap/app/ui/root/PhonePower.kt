@@ -41,6 +41,11 @@ internal fun PhonePower(hooks: PageHooks) {
         }
     }
     if (rate == GpsRate.Adaptive) TrainingNote(stringResource(R.string.gps_adaptive_note))
+    val catchUp by settings.catchUp.collectAsStateWithLifecycle(false)
+    TrainingNote(stringResource(R.string.sync_catch_up_note))
+    HaloChip(stringResource(R.string.sync_catch_up), {
+        scope.launch { failed = catching { settings.setCatchUp(!catchUp) }.isFailure }
+    }, variant = ChipVariant.Choice, selected = catchUp)
     if (failed) TrainingNote(stringResource(R.string.training_write_error))
     val trial = hooks.container.backgroundSteps
     val enabled by trial.collectAsStateWithLifecycle()

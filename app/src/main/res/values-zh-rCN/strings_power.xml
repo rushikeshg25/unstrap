@@ -7,4 +7,6 @@
     <string name="gps_balance">均衡 3 秒</string>
     <string name="gps_endurance">续航 8 秒</string>
     <string name="gps_density">定位仅统计有有效位置的秒数。间隔越长，该比例自然越低。</string>
+    <string name="sync_catch_up">重新连接后同步</string>
+    <string name="sync_catch_up_note">超过六小时未同步时，手环在后台重新连接后同步一次。可能增加耗电量。</string>
 </resources>

@@ -80,16 +80,23 @@ internal class SyncCoordinator(
 
     /**
      * Connected (DEVICE_CONNECTED): a full sync only with the app in front and more than 120 s since the last
-     * successful sync. A connect in the background doesn't sync.
+     * successful sync. Background catch-up requires explicit opt-in and a long gap since the last full sync.
      */
     fun onConnected() = scope.launch {
         when {
-            !appVisible -> log("sync: connected in the background, no sync")
             workoutActive() -> log("sync: connected during a phone workout, no sync")
+            !appVisible -> if (!running && catchUpDue()) enqueue(SyncTask.Full(SyncTask.Trigger.CATCH_UP))
             !SyncPolicy.successGapPassed(clock(), lastSuccessMs()) -> log("sync: connected, last sync under 120 s ago")
             else -> enqueue(SyncTask.Full(SyncTask.Trigger.DEVICE_CONNECTED))
         }
     }
+
+    private suspend fun catchUpDue() = catching {
+        settings.catchUp.first() && SyncPolicy.catchUpDue(
+            clock(), settings.strapSnapshot.first().lastSyncDone?.times(MILLIS_PER_SECOND),
+            lastStartMs, settings.lastSync(CATCH_UP_ATTEMPT)?.times(MILLIS_PER_SECOND),
+        )
+    }.getOrDefault(false)
 
     fun setAppVisible(visible: Boolean) {
         appVisible = visible
@@ -151,6 +158,12 @@ internal class SyncCoordinator(
         val client = link.gatt
         if (s == null || client == null) return log("sync: $task dropped, not connected")
         if (firmwareUpdating.value) return log("sync: $task dropped, firmware update running")
+        if (task is SyncTask.Full && task.trigger == SyncTask.Trigger.CATCH_UP) {
+            // Recheck after queueing. A foreground sync or a workout can start while this request waits.
+            if (appVisible || workoutActive() || !catchUpDue()) return
+            if (catching { settings.setLastSync(CATCH_UP_ATTEMPT, nowSeconds()) }.isFailure) return
+            if (!sameConnection(s, client) || workoutActive()) return
+        }
         if (task is SyncTask.Full && !task.forceAll && policy.mock(lastStartMs, clock())) {
             // Zepp shows 2 s of progress here (its mock sync). unstrap shows nothing, as nothing is synced.
             return log("sync: $task within 60 s of the last, nothing sent")
@@ -315,12 +328,13 @@ internal class SyncCoordinator(
         const val DAILY_CALORIES_PROFILE = "daily_energy_profile"
         /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
+        private const val CATCH_UP_ATTEMPT = "reconnect_attempt"
     }
 }
 
 /** A queued sync: a full one, or the types a push named (Zepp's DemandGDSPStrategy). */
 internal sealed interface SyncTask {
-    enum class Trigger { DEVICE_CONNECTED, USER_ACTION, LOW_FREQUENCY, FIRMWARE_NOTIFICATION }
+    enum class Trigger { DEVICE_CONNECTED, USER_ACTION, LOW_FREQUENCY, CATCH_UP, FIRMWARE_NOTIFICATION }
 
     /** [forceAll]: Zepp's `gvn` after a workout push, which skips the 60 s mock. */
     data class Full(val trigger: Trigger, val forceAll: Boolean = false) : SyncTask
@@ -371,7 +385,14 @@ internal class SyncPolicy {
         private const val BACKGROUND_DELAY_MAX_MS = 59_000L
 
         /** Zepp's `n3d.f`: more than 120 s since [lastMs], or nothing yet. */
-        fun successGapPassed(nowMs: Long, lastMs: Long?): Boolean = lastMs == null || nowMs - lastMs > SUCCESS_GAP_MS
+        fun successGapPassed(nowMs: Long, lastMs: Long?) = gapPassed(nowMs, lastMs, SUCCESS_GAP_MS)
+
+        private const val RETRY_MS = 3_600_000L
+        private const val CATCH_UP_MS = 6 * RETRY_MS
+        private fun gapPassed(now: Long, last: Long?, gap: Long) = last == null || now < last || now - last > gap
+
+        fun catchUpDue(now: Long, full: Long?, started: Long?, attempted: Long?): Boolean =
+            full != null && gapPassed(now, full, CATCH_UP_MS) && gapPassed(now, started, RETRY_MS) && gapPassed(now, attempted, RETRY_MS)
 
         /** Zepp's `gjo(1000, 59000)`. */
         fun backgroundDelayMs(random: kotlin.random.Random = kotlin.random.Random): Long =

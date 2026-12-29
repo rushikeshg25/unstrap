@@ -7,4 +7,6 @@
     <string name="gps_balance">Equilibrio 3 s</string>
     <string name="gps_endurance">Ahorro 8 s</string>
     <string name="gps_density">El GPS solo cuenta segundos con una posición válida. Los intervalos largos reducen el porcentaje.</string>
+    <string name="sync_catch_up">Sincronizar al reconectar</string>
+    <string name="sync_catch_up_note">Tras más de seis horas sin sincronizar, sincroniza al reconectar en segundo plano. Puede gastar más batería.</string>
 </resources>

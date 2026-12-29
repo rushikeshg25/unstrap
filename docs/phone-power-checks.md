@@ -52,3 +52,7 @@ battery saving. A change that loses recordings, stalls recovery after reconnect 
 settings should be held even if it appears to reduce power use.
 
 For Balanced and Endurance, check the initial recording and a resume. Both request one-second fixes until the existing five-fix filter settles or 30 seconds pass. Then the selected rate applies, even indoors with no usable fix. Adaptive uses its own steady-motion rule. Compare time to usable GPS and the number of re-registrations at the same starting point.
+
+## Reconnect catch-up
+
+Leave **Sync after reconnecting** off for the baseline. After a successful full sync and over six hours out of range, enable it and reconnect with the app in the background. Expect one full sync. Repeat within an hour, while recording and with the option off. None should start another catch-up. Compare battery and missing records. The twelve-ping cadence stays unchanged.
