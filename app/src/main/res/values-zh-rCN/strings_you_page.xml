@@ -143,4 +143,6 @@
     <string name="you_profile_activity_short_high">高强度有氧</string>
     <string name="you_stamp_yesterday">昨天 %1$s</string>
     <string name="you_stamp_dated">%1$s %2$s</string>
+    <string name="you_profile_weight_whole">整数</string>
+    <string name="you_profile_weight_tenths">小数</string>
 </resources>

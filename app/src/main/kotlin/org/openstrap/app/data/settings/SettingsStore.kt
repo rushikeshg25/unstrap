@@ -64,7 +64,7 @@ data class UserProfile(
     /** Usual physical activity, level 1-5 as index 0-4 (Jurca 2005's question), and when it was last answered. */
     val activityLevel: Int? = null,
     val activityAnsweredAt: Long? = null,
-    /** When weight and height were last confirmed (epoch seconds); the VO2max estimate wants them under 90 days old. */
+    /** When the newest weight was measured (epoch seconds); the VO2max estimate wants them under 90 days old. */
     val bodyMeasuredAt: Long? = null,
     /** Resting heart rate doesn't reflect fitness on beta-blockers or in pregnancy, so VO2max is withheld. */
     val betaBlocker: Boolean = false,
@@ -371,20 +371,56 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
         ).also { UnitSetting.system = it.unitSystem }
     }
 
+    /** Saves [p] without its weight and that weight's date, which come from the weight log alone ([setWeight]). */
     suspend fun saveProfile(p: UserProfile) {
         store.edit {
             if (p.birthYear != null) it[birthYear] = p.birthYear else it.remove(birthYear)
             if (p.sex != null) it[sex] = p.sex.name else it.remove(sex)
-            if (p.weightKg != null) it[weight] = p.weightKg else it.remove(weight)
             if (p.heightCm != null) it[height] = p.heightCm else it.remove(height)
             if (p.imperial != null) it[imperial] = p.imperial else it.remove(imperial)
             if (p.sleepNeedMinutes != null) it[sleepNeed] = p.sleepNeedMinutes else it.remove(sleepNeed)
             if (p.maxHeartRate != null) it[maxHr] = p.maxHeartRate else it.remove(maxHr)
             if (p.activityLevel != null) it[activityLevel] = p.activityLevel else it.remove(activityLevel)
             if (p.activityAnsweredAt != null) it[activityAt] = p.activityAnsweredAt else it.remove(activityAt)
-            if (p.bodyMeasuredAt != null) it[bodyAt] = p.bodyMeasuredAt else it.remove(bodyAt)
             it[betaBlocker] = p.betaBlocker
             it[pregnant] = p.pregnant
+        }
+    }
+
+    /**
+     * Sets only the weight and when it was taken, from the newest weigh-in: called by
+     * [org.openstrap.app.data.WeightLog] and nothing else. Null for both when there is none left.
+     */
+    suspend fun setWeight(kg: Float?, measuredAt: Long?) {
+        store.edit {
+            if (kg != null) it[weight] = kg else it.remove(weight)
+            if (measuredAt != null) it[bodyAt] = measuredAt else it.remove(bodyAt)
+        }
+    }
+
+    private val weightOwedFrom = longPreferencesKey(SettingsKeys.WEIGHT_OWED_FROM)
+    private val weightOwedTo = longPreferencesKey(SettingsKeys.WEIGHT_OWED_TO)
+
+    /** The days (epoch days) whose calories a change to the weight log still has to work out again, null when none. */
+    suspend fun weightOwed(): LongRange? = read { p -> p[weightOwedFrom]?.let { f -> p[weightOwedTo]?.let { t -> f..t } } }.first()
+
+    /** Adds [days] to [weightOwed]. */
+    suspend fun oweWeight(days: LongRange) {
+        store.edit {
+            it[weightOwedFrom] = minOf(days.first, it[weightOwedFrom] ?: days.first)
+            it[weightOwedTo] = maxOf(days.last, it[weightOwedTo] ?: days.last)
+        }
+    }
+
+    /**
+     * The days of [owed] before [next] are done; null when all are. Left alone when the log changed meanwhile and
+     * more is owed than [owed], so nothing owed since is lost.
+     */
+    suspend fun weightOwedDone(owed: LongRange, next: Long?) {
+        store.edit {
+            if (it[weightOwedFrom] != owed.first || it[weightOwedTo] != owed.last) return@edit
+            if (next != null && next <= owed.last) it[weightOwedFrom] = next
+            else { it.remove(weightOwedFrom); it.remove(weightOwedTo) }
         }
     }
 
@@ -858,6 +894,8 @@ object SettingsKeys {
     const val ASK_END_MIND_BODY_MINUTES = "ask_end_mind_body_minutes"
     const val PROFILE_BIRTH_YEAR = "profile_birth_year"
     const val PROFILE_SEX = "profile_sex"
+    const val WEIGHT_OWED_FROM = "weight_owed_from"
+    const val WEIGHT_OWED_TO = "weight_owed_to"
     const val PROFILE_WEIGHT_KG = "profile_weight_kg"
     const val PROFILE_HEIGHT_CM = "profile_height_cm"
     const val PROFILE_IMPERIAL = "profile_imperial"

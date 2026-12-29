@@ -216,4 +216,6 @@
     <string name="you_profile_activity_short_high">High aerobic</string>
     <string name="you_stamp_yesterday">Yesterday %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
+    <string name="you_profile_weight_whole">Whole number</string>
+    <string name="you_profile_weight_tenths">Tenths</string>
 </resources>

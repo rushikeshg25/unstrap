@@ -165,6 +165,7 @@ class HealthRepository(
      * A phone workout moves Recovery, Load and Energy as much as a strap one (data integrity item 19).
      */
     fun changes(): Flow<Unit> = kotlinx.coroutines.flow.combine(
+        dao.weightChanges(),
         dao.latestHeartRateTime(), dao.latestStressTime(), dao.latestSleepEnd(), dao.workoutCountFlow().distinctUntilChanged(),
         dao.sleepEdits().distinctUntilChanged(), dao.appWorkouts().distinctUntilChanged(),
     ) { }
@@ -341,7 +342,7 @@ class HealthRepository(
         val RECOVERY_TABLES = arrayOf(
             "activity_minute", "heart_rate", "stress", "hrv", "skin_temperature", "breath_rate", "resting_hr", "pai",
             "spo2", "osa_result", "strap_readiness", "wear_event", "daily_max_hr", "workout", "workout_hr",
-            "app_workout", "app_workout_hr", "sleep_session", "sleep_edit", "sleep_stage",
+            "weigh_in", "app_workout", "app_workout_hr", "sleep_session", "sleep_edit", "sleep_stage",
         )
 
         // Built once, at app start, so the spread's copy of the table names costs nothing.

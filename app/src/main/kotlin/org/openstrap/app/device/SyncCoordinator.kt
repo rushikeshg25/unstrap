@@ -276,6 +276,8 @@ internal class SyncCoordinator(
      * with data, then the recent days, and all of them again when the profile they were worked out with has changed.
      */
     private suspend fun updateDailyCalories() {
+        org.openstrap.app.data.WeightLog.begin(dao, settings)
+        org.openstrap.app.data.DailyCaloriesHistory(dao).rewriteOwed(settings)
         val profile = settings.profile.first()
         val key = org.openstrap.app.data.DailyCaloriesHistory.profileKey(profile)
         val changed = settings.lastSync(DAILY_CALORIES_PROFILE) != key
@@ -312,7 +314,7 @@ internal class SyncCoordinator(
          * [org.openstrap.app.data.DailyCaloriesHistory.profileKey] of the profile the daily calories rows were last
          * written with. Stored under its first name, so the key saved before the rename still counts.
          */
-        const val DAILY_CALORIES_PROFILE = "daily_energy_profile"
+        const val DAILY_CALORIES_PROFILE = org.openstrap.app.data.DailyCaloriesHistory.PROFILE_KEY
         /** The [org.openstrap.app.data.WorkoutEffect.MODEL] phone workouts' effects were last worked out with. */
         const val EFFECT_MODEL = "workout_effect_model"
     }
