@@ -50,3 +50,5 @@ reconnect, and a missed acknowledgement. Compare the live step total to the next
 The automated comparisons check sample preservation and model outputs. They cannot establish a percentage
 battery saving. A change that loses recordings, stalls recovery after reconnect or silently changes privacy
 settings should be held even if it appears to reduce power use.
+
+For Balanced and Endurance, check the initial recording and a resume. Both request one-second fixes until the existing five-fix filter settles or 30 seconds pass. Then the selected rate applies, even indoors with no usable fix. Adaptive uses its own steady-motion rule. Compare time to usable GPS and the number of re-registrations at the same starting point.

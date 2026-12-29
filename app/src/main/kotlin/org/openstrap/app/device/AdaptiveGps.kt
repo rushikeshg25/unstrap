@@ -41,3 +41,18 @@ internal class AdaptiveGps(private val walking: Boolean) {
         const val STABLE_SECONDS = 24L
     }
 }
+
+/** Fixed battery-saving modes first try to settle at the same rate as Precision. */
+internal class GpsStartup(private val selected: GpsRate) {
+    private val recent = ArrayDeque<Route.Point>()
+    private var settled = false
+
+    fun next(point: Route.Point): GpsRate {
+        if (!settled) {
+            if (recent.size == Route.SETTLE_FIXES) recent.removeFirst()
+            recent.addLast(point)
+            settled = recent.size == Route.SETTLE_FIXES && Route.clean(recent).size == Route.SETTLE_FIXES
+        }
+        return if (settled) selected else GpsRate.Precision
+    }
+}

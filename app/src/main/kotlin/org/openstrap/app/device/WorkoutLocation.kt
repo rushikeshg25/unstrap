@@ -31,7 +31,17 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     internal var rate = GpsRate.Precision
     internal var walking = false
     private var adaptive: AdaptiveGps? = null
-    private var interval = rate.intervalMs
+    private var startup: GpsStartup? = null
+    private val finishStartup = Runnable {
+        synchronized(this@WorkoutLocation) {
+            if (startup != null) {
+                startup = null
+                switchInterval(rate.intervalMs)
+            }
+        }
+    }
+    internal var interval = rate.intervalMs
+        private set
     private var listening = false
     private var mockFixes = 0
     private var fixes = 0
@@ -68,7 +78,11 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         fixes++
         val point = point(l)
         onFix(point)
-        val next = adaptive?.next(point)?.intervalMs ?: return
+        val requested = adaptive?.next(point) ?: startup?.next(point) ?: rate
+        switchInterval(requested.intervalMs)
+    }
+
+    private fun switchInterval(next: Long) {
         val provider = source
         if (listening && provider != null && next != interval) {
             // Keep the old listener if Android rejects the new request. Discard callbacks queued by the old listener.
@@ -87,11 +101,13 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         if (listening || !granted(context) || manager?.isProviderEnabled(LocationManager.GPS_PROVIDER) != true) return listening
         if (!resuming) warmUp(manager)
         adaptive = if (rate == GpsRate.Adaptive) AdaptiveGps(walking) else null
+        startup = rate.takeIf { it.intervalMs > GpsRate.Precision.intervalMs }?.let { GpsStartup(it) }
         mockFixes = 0
         fixes = 0
         val fused = runCatching { manager.isProviderEnabled(FUSED) }.getOrDefault(false) && request(FUSED)
         listening = fused || request(GPS)
         if (listening) PowerStats.location.start()
+        if (listening && startup != null) handler.postDelayed(finishStartup, STARTUP_MS)
         if (fused) handler.postDelayed(fallback, FUSED_TIMEOUT_MS)
         return listening
     }
@@ -101,7 +117,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
      * at balanced power, which may never turn the GPS chip on.
      */
     @SuppressLint("MissingPermission")
-    private fun request(provider: String, period: Long = rate.intervalMs): Boolean {
+    private fun request(provider: String, period: Long = GpsRate.Precision.intervalMs): Boolean {
         val m = manager ?: return false
         // A queued callback from before a pause must not add a fix to a resumed workout.
         val next = object : LocationListener {
@@ -139,6 +155,8 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
 
     @Synchronized
     fun stop() {
+        handler.removeCallbacks(finishStartup)
+        startup = null
         handler.removeCallbacks(fallback)
         if (!listening) return
         removeListener()
@@ -152,6 +170,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
 
         /** How long fused gets to produce a location before plain GPS takes over, as in Zepp (native 01 §2.1). */
         internal const val FUSED_TIMEOUT_MS = 20_000L
+        private const val STARTUP_MS = 30_000L
         private const val FUSED = "fused" // LocationManager.FUSED_PROVIDER, named from API 31
         private const val GPS = LocationManager.GPS_PROVIDER
         private const val TAG = "unstrap"
