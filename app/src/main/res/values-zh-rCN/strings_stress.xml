@@ -1,0 +1,12 @@
+<resources>
+    <string name="balance_title">压力时间线</string>
+    <string name="balance_title_note">压力与恢复时长</string>
+    <string name="balance_today">今日分时</string>
+    <string name="balance_help">根据五分钟能量采样估计平静和高压力分钟数。仅显示有这两类状态的时段。</string>
+    <string name="balance_pair">平静 %1$d，高压 %2$d</string>
+    <string name="balance_fortnight">近 14 天</string>
+    <string name="balance_still">静息平均压力和样本数。需要至少三次清醒且不在训练和恢复期内的读数。</string>
+    <string name="balance_work">工作日 9 至 17 时</string>
+    <string name="balance_bed">睡前两小时</string>
+    <string name="balance_samples">%1$d（%2$d）</string>
+</resources>

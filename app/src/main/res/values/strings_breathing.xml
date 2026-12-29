@@ -1,0 +1,13 @@
+<resources>
+    <string name="breathe_title">Paced breathing</string>
+    <string name="breathe_title_note">Guided pauses and stress readings</string>
+    <string name="breathe_info">Breathe comfortably. Leaving the screen stops the session.</string>
+    <string name="breathe_touch">Phone vibration</string>
+    <string name="breathe_begin">Start breathing</string>
+    <string name="breathe_stop">Stop</string>
+    <string name="breathe_window">Last session, mean synced stress over 30 minutes before and after. Many factors affect it.</string>
+    <string name="breathe_pending">Check after syncing. Each window needs three resting samples.</string>
+    <string name="breathe_change">Before %1$d, after %2$d.</string>
+    <string name="breathe_in">Inhale %1$d</string>
+    <string name="breathe_out">Exhale %1$d</string>
+</resources>

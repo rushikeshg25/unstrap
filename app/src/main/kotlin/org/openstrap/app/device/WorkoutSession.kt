@@ -81,6 +81,7 @@ sealed interface WorkoutState {
         val race: LiveRace? = null,
         val routine: Routine? = null,
         val progress: org.openstrap.app.data.StrainProgress? = null,
+        val reminders: org.openstrap.app.data.ReminderClock? = null,
     ) : WorkoutState {
         /** Something isn't saved: the notification and the live screen say so. */
         val saveFailed: Boolean get() = endFailed || failing.isNotEmpty()
@@ -331,7 +332,7 @@ class WorkoutSession(
             _history.value = live
             window = live.filter { it.first >= now - STOP_WINDOW_S }
             // What was stored stands for the time before now, and the distance adds to it.
-            _route.update { RecordingList.from(restored) }
+            _route.update { LiveRoute.from(restored) }
             savedPoints = _route.value.size
             trackFrom(w, routeSince = if (w.keepRoute) w.start else now, stepsSince = now, before = w)
             // A restart mustn't ask at once about a stop it can't see the start of.
@@ -396,7 +397,7 @@ class WorkoutSession(
                     useGps = useGps, keepRoute = useGps && keepRoute,
                     rest = rest?.code, setsTarget = setsTarget, structure = structure,
                 )
-                _route.update { RecordingList.from() }
+                _route.update { LiveRoute.from() }
                 savedPoints = 0
                 trackFrom(w, routeSince = w.start, stepsSince = w.start, before = null)
                 allReadings.value = RecordingList.from()
@@ -992,6 +993,10 @@ class WorkoutSession(
      * while paused. Decided again under the lock, so a set started or +10 s tapped meanwhile wins, and the cue only
      * plays for a rest it really ended.
      */
+    private fun checkReminder(r: WorkoutState.Recording) {
+        if (r.reminders?.advance(WorkoutRecorder.activeSeconds(r.workout, now())) == true && !callRinging()) beep()
+    }
+
     private fun checkRest() {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (restEnded(r) == null) return
@@ -1163,7 +1168,7 @@ class WorkoutSession(
     private var coach = org.openstrap.app.data.Coach(null)
 
     /** This workout's GPS fixes, oldest first: for distance, pace and the map; saved only when the route is kept. */
-    private val _route = MutableStateFlow(RecordingList.from<Route.Point>())
+    private val _route = MutableStateFlow(LiveRoute.from())
     val route: StateFlow<List<Route.Point>> = _route
     private var savedPoints = 0
 
@@ -1255,6 +1260,7 @@ class WorkoutSession(
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
         // No permission or no GPS provider: the workout says it doesn't use GPS, and measures from the strap's steps.
         _gps.value = GpsState.Off
+        if (w0.useGps) location.rate = catching { settings.gpsRate.first() }.getOrDefault(org.openstrap.app.data.GpsRate.Precision)
         val startGps = w0.useGps && w0.pausedAt == null
         val w = if (startGps && !location.start()) {
             log("workout: GPS not available, distance from the strap's steps")
@@ -1265,7 +1271,10 @@ class WorkoutSession(
             w0
         }
         ending = false
-        _state.update { setup(WorkoutState.Recording(w, maxHr)) }
+        val reminders = catching { settings.workoutReminders.first() }.getOrNull()?.takeIf { it.enabled }?.let {
+            org.openstrap.app.data.ReminderClock(it, WorkoutRecorder.activeSeconds(w, now()))
+        }
+        _state.update { setup(WorkoutState.Recording(w, maxHr, reminders = reminders)) }
         // Anything that fails from here on undoes the start, so a workout is never left Recording with nothing behind it.
         catching { startRecording(w, maxHr, seed) }.onFailure {
             _state.update { WorkoutState.Idle }
@@ -1283,6 +1292,7 @@ class WorkoutSession(
         // The CPU must keep up with the strap's readings and the flushes while the screen is off.
         wake = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
+        PowerStats.wake.start(MAX_WAKE_MS)
         watchForCar()
         restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
@@ -1340,6 +1350,9 @@ class WorkoutSession(
                 // Readings only append within a session. A flush still retries failed writes while paused.
                 _history.value = allReadings.value
                 if (++tick % STOP_CHECK_TICKS == 0) checkStopped()
+                val paused = _state.value as? WorkoutState.Recording
+                if (paused != null && !paused.paused) checkReminder(paused)
+                if (paused?.paused == true && canSleep(paused)) _state.waitWhilePaused()
             }
         }
     }
@@ -1487,6 +1500,7 @@ class WorkoutSession(
         synchronized(buffer) { buffer.clear() }
         if (!keepLive) strap.setWorkoutActive(false)
         wake?.takeIf { it.isHeld }?.release()
+        PowerStats.wake.stop()
         wake = null
         _recent.value = emptyList()
         minimized.value = false
@@ -1547,6 +1561,12 @@ class WorkoutSession(
                 flushDropping = dropped > 0
                 setSaved(SavePart.HeartRate, failed = true)
             }
+    }
+
+    /** Wait for resume only after the lock-protected flush has drained both queues. */
+    private fun canSleep(r: WorkoutState.Recording): Boolean {
+        val routePending = r.workout.keepRoute && savedPoints < _route.value.size
+        return !routePending && !r.saveFailed && synchronized(buffer) { buffer.isEmpty() }
     }
 
     /** Whether the last flush failed, and whether it had to drop readings, so a spell of failures is logged once. */
