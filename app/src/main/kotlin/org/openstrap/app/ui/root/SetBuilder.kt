@@ -25,7 +25,7 @@ internal fun SetBuilder(encoded: String, update: (String) -> Unit) {
     Choices {
         entries.forEachIndexed { i, row ->
             val name = lifts[row.substringBefore(':').toInt()]
-            HaloChip("${i + 1} · $name", { chosen = i }, variant = ChipVariant.Choice, selected = i == index)
+            HaloChip("${i + 1}. $name", { chosen = i }, variant = ChipVariant.Choice, selected = i == index)
         }
     }
     if (entries.isNotEmpty()) {
