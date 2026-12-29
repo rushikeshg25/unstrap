@@ -58,6 +58,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Focus(R.string.focus_title, R.string.focus_title_note),
     Power(R.string.phone_power, R.string.phone_power_note),
     Stress(R.string.balance_title, R.string.balance_title_note),
+    Breathe(R.string.breathe_title, R.string.breathe_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -90,7 +91,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         dao.checkInsOnce(since, today).associate { it.day to it.feeling }
     } else emptyMap()
     val profile = container.settings.profile.first()
-    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress)) {
+    val recovery = if (tool in setOf(Tool.Coach, Tool.Sleep, Tool.Calibration, Tool.Experiments, Tool.Stress, Tool.Breathe)) {
         container.health.recovery(today, profile)
     } else null
     val sets = when (tool) {
@@ -105,7 +106,9 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     } else emptyList()
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
-        TrainingRows(if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus)) dao.dayTagsOnce(since, today) else emptyList()),
+        TrainingRows(
+            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe)) dao.dayTagsOnce(since, today) else emptyList(),
+        ),
         recovery,
         TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
     )
@@ -162,6 +165,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Focus -> LoadPanel(hooks, history, data.tags)
         Tool.Power -> PhonePower(hooks)
         Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
+        Tool.Breathe -> BreathingPanel(hooks, data.tags, requireNotNull(data.recovery))
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
