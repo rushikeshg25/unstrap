@@ -1,6 +1,7 @@
 package org.openstrap.app.device
 
 import org.openstrap.app.data.DayKey
+import org.openstrap.app.data.Recovery
 import org.openstrap.app.data.catching
 import org.openstrap.app.data.db.HealthDao
 import org.openstrap.app.data.db.RawRecord
@@ -14,7 +15,6 @@ import org.openstrap.protocol.services.ReadinessCodec
 import org.openstrap.protocol.services.SleepModuleCodec
 import org.openstrap.protocol.toHex
 import org.openstrap.protocol.u8
-import java.time.Instant
 import java.time.ZoneId
 
 /**
@@ -49,7 +49,7 @@ internal class ZeppChannelJobs(
     /** The newest score's day, 0 for none, null for no score reply. */
     private suspend fun storeScores(reply: ByteArray): Long? {
         val scores = ReadinessCodec.parseScores(reply) ?: return null
-        log("readiness: ${scores.joinToString { "${Instant.ofEpochSecond(it.day)} ${it.score}" }.ifEmpty { "none" }}")
+        log("readiness: ${scores.size} records")
         // The strap's day is its local midnight, taken as its date in the phone's zone, as the strap keeps the phone's.
         val rows = scores.filter { it.score != null }.map {
             StrapReadinessRow(
@@ -57,8 +57,25 @@ internal class ZeppChannelJobs(
                 it.skinTemperatureScore, it.breathingScore, it.sleepHrv, it.sleepRestingHr, it.algorithmVersion,
             )
         }
-        if (rows.isNotEmpty()) dao.insertStrapReadiness(rows)
+        val kept = withoutZeppRewrites(rows)
+        if (kept.isNotEmpty()) dao.insertStrapReadiness(kept)
         return scores.maxOfOrNull { it.day } ?: 0
+    }
+
+    /**
+     * [rows] without the days whose saved score is the strap's own and whose new one is from Zepp's phone code. Zepp
+     * writes its score over the strap's, and the two combine the parts differently ([Recovery.softMinK]), so the
+     * strap's stays (#120).
+     */
+    private suspend fun withoutZeppRewrites(rows: List<StrapReadinessRow>): List<StrapReadinessRow> {
+        val zepp = rows.filter { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION }
+        if (zepp.isEmpty()) return rows
+        val own = dao.strapReadinessOnce(zepp.minOf { it.day }, zepp.maxOf { it.day })
+            .filter { it.score != null && it.algorithmVersion != Recovery.ZEPP_ALGORITHM_VERSION }
+            .mapTo(HashSet()) { it.day }
+        // A single reply may also contain both versions for one day, in either order.
+        rows.asSequence().filter { it.algorithmVersion != Recovery.ZEPP_ALGORITHM_VERSION }.mapTo(own) { it.day }
+        return rows.filterNot { it.algorithmVersion == Recovery.ZEPP_ALGORITHM_VERSION && it.day in own }
     }
 
     /** The newest record's time, 0 for none, null for no reply. */
