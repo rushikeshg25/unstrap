@@ -2,7 +2,7 @@
     <string name="blocks_title">Custom run intervals</string>
     <string name="blocks_help">Enter work/rest pairs in seconds, separated by commas. Finish with an easy cooldown and zero rest. Warm up until you start the first interval.</string>
     <string name="blocks_times">Work/rest in seconds</string>
-    <string name="blocks_invalid">Use 2–30 pairs. Work 5–3600 s, rest 0–1800 s. End with /0.</string>
+    <string name="blocks_invalid">Use 2 to 30 pairs. Work 5 to 3600 s, rest 0 to 1800 s. End with /0.</string>
     <string name="blocks_warm">Open warm-up</string>
     <string name="blocks_gps">Outdoor GPS</string>
     <string name="blocks_save">Keep route</string>
