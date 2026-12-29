@@ -122,7 +122,7 @@ internal class SavedWorkoutEditor(
             lock.withLock {
                 val w = catching { dao.appWorkoutOnce(start) }.getOrNull()?.takeIf { it.end != null } ?: return@withLock
                 val changed = change(w).let { c ->
-                    if (c.from == w.from && c.end == w.end) c else trackOf(w).let { withStretches(withDistance(w, c, it), it) }
+                    if (c.from == w.from && c.end == w.end) c else trackOf(w).let { withStretches(withDistance(w, c, it, clock), it) }
                 }
                 if (changed == w) return@withLock
                 catching { dao.upsertAppWorkout(withEffect(changed, dao.appWorkoutHeartRateOnce(start))) }
@@ -140,19 +140,6 @@ internal class SavedWorkoutEditor(
         if (!old.keepRoute) return@run null
         catching { dao.routeOnce(old.start).map { it.point } }.getOrNull()
             ?.let { WorkoutDistance.Track(it, emptyList(), null, routeSince = old.start, stepsSince = old.start) }
-    }
-
-    /**
-     * [new], a new range of [old], with the distance over it ([WorkoutDistance]): from [track], and without it
-     * [old]'s by the share of moving time kept.
-     */
-    private fun withDistance(old: AppWorkout, new: AppWorkout, track: WorkoutDistance.Track?): AppWorkout {
-        if (old.sportType == org.openstrap.app.data.SportTypes.TREADMILL && !old.distanceFromSteps && old.distanceMeters != null) {
-            return new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
-        }
-        val shown = track?.let { WorkoutDistance.shown(new, clock(), it) }
-        return if (shown != null) new.copy(distanceMeters = shown.first, distanceFromSteps = shown.second)
-        else new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
     }
 
     /** Writes the daily calories rows from [from] to [to] again ([org.openstrap.app.data.DailyCaloriesHistory.updateDays]). */
@@ -190,4 +177,17 @@ private fun withStretches(w: AppWorkout, track: WorkoutDistance.Track?): AppWork
     val stretches = org.openstrap.app.data.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
         .let(org.openstrap.app.data.Rewards.Stretch::format)
     return w.copy(stretches = stretches)
+}
+
+/**
+ * [new], a new range of [old], with the distance over it ([WorkoutDistance]): from [track], and without it
+ * [old]'s by the share of moving time kept.
+ */
+private fun withDistance(old: AppWorkout, new: AppWorkout, track: WorkoutDistance.Track?, clock: () -> Long): AppWorkout {
+    if (old.sportType == org.openstrap.app.data.SportTypes.TREADMILL && !old.distanceFromSteps && old.distanceMeters != null) {
+        return new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
+    }
+    val shown = track?.let { WorkoutDistance.shown(new, clock(), it) }
+    return if (shown != null) new.copy(distanceMeters = shown.first, distanceFromSteps = shown.second)
+    else new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
 }
