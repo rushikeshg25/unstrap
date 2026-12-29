@@ -1,0 +1,5 @@
+<resources>
+    <string name="steps_trial">后台步数</string>
+    <string name="steps_trial_note">在应用处于后台时开始训练，尝试请求实时步数。应用进程结束后将关闭此测试。</string>
+    <string name="steps_trial_option">试用后台启动</string>
+</resources>

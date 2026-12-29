@@ -9,6 +9,16 @@ class SyncPolicyTest {
     private val now = 1_794_054_000_000L
 
     @Test
+    fun workoutPushKeepsBothTransfersInOneQueueSlot() {
+        val demand = SyncTask.Demand(setOf(1))
+        val workout = demand.copy(followWithFull = true)
+        val full = SyncTask.Full(SyncTask.Trigger.FIRMWARE_NOTIFICATION, forceAll = true)
+        assertEquals(listOf(demand), demand.transfers())
+        assertEquals(listOf(full), full.transfers())
+        assertEquals(listOf(workout, full), workout.transfers())
+    }
+
+    @Test
     fun everyTwelfthPingSyncs() {
         val p = SyncPolicy()
         val due = (1..36).filter { p.backgroundSyncDue() }

@@ -6,4 +6,5 @@
     <string name="gps_precision">精确 1 秒</string>
     <string name="gps_balance">均衡 3 秒</string>
     <string name="gps_endurance">续航 8 秒</string>
+    <string name="gps_density">定位仅统计有有效位置的秒数。间隔越长，该比例自然越低。</string>
 </resources>

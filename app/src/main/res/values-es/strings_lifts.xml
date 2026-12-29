@@ -1,0 +1,12 @@
+<resources>
+    <string name="lift_title">Progreso de fuerza</string>
+    <string name="lift_title_note">Historial y carga muscular</string>
+    <string name="lift_volume">Series semanales</string>
+    <string name="lift_compare">Últimos siete días frente a tres semanas previas por músculo. Faltan las series sin registrar.</string>
+    <string name="lift_sets">%1$d frente a %2$.1f</string>
+    <string name="lift_fatigue">El volumen subió al menos un 50 por ciento. Revisa la fatiga antes de añadir series.</string>
+    <string name="lift_max">Máximo estimado</string>
+    <string name="lift_formula">Mejor por sesión en 90 días, primero la última. Estimación de Epley hasta diez repeticiones con reserva.</string>
+    <string name="lift_reserve">Repeticiones en reserva</string>
+    <string name="lift_hint">Indica cuántas repeticiones más podrías hacer en cada serie reciente. Toca de nuevo para borrar.</string>
+</resources>
