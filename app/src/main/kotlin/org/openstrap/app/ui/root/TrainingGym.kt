@@ -106,10 +106,16 @@ internal val muscles = listOf(
     R.string.training_core, R.string.training_glutes, R.string.training_legs,
 )
 
+@Composable
+internal fun muscleLookup(): Map<String, Muscle> {
+    val ids = exerciseIds()
+    return remember(ids) { ids.mapValues { Gym.groups[it.value] } }
+}
+
 // This APK includes all three translations. We read old lift names in isolated contexts without switching the UI locale.
 @android.annotation.SuppressLint("AppBundleLocaleChanges")
 @Composable
-internal fun muscleLookup(): Map<String, Muscle> {
+internal fun exerciseIds(): Map<String, Int> {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     return remember(context, configuration) {
@@ -118,7 +124,7 @@ internal fun muscleLookup(): Map<String, Muscle> {
                 val config = android.content.res.Configuration(configuration)
                 config.setLocale(java.util.Locale.forLanguageTag(language))
                 val localized = context.createConfigurationContext(config)
-                Strength.LIFT_IDS.forEachIndexed { i, id -> put(localized.getString(id).lowercase(), Gym.groups[i]) }
+                Strength.LIFT_IDS.forEachIndexed { i, id -> put(localized.getString(id).lowercase(), i) }
             }
         }
     }

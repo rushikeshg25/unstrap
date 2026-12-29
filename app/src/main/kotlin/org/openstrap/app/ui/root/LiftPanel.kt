@@ -37,9 +37,14 @@ import org.openstrap.app.ui.theme.SportColors
 internal fun LiftPanel(
     hooks: PageHooks, history: TrainingHistory, sets: TrainingRows<AppWorkoutSet>, initial: TrainingRows<DayTagRow>,
 ) {
+    PlateCalculator()
+    MusclePanel(hooks, history, sets, initial)
     val lookup = muscleLookup()
-    val groups = remember(sets, lookup) {
-        sets.filter { it.end != null }.groupBy { lookup[it.exercise?.lowercase()] }
+    val working = remember(sets, initial) {
+        sets.filter { org.openstrap.app.data.SetPlan.kind(it, initial) != org.openstrap.app.data.SetKind.Warm }
+    }
+    val groups = remember(working, lookup) {
+        working.filter { it.end != null }.groupBy { lookup[it.exercise?.lowercase()] }
     }
     TrainingTitle(stringResource(R.string.lift_volume))
     TrainingNote(stringResource(R.string.lift_compare))
@@ -49,8 +54,8 @@ internal fun LiftPanel(
         FactRow(stringResource(name), stringResource(R.string.lift_sets, stats.sets, stats.average))
         if (stats.elevated && muscle != null) TrainingNote(stringResource(R.string.lift_fatigue))
     }
-    val exercises = remember(sets) {
-        sets.filter { it.end != null && !it.exercise.isNullOrBlank() }.sortedByDescending { it.start }
+    val exercises = remember(working) {
+        working.filter { it.end != null && !it.exercise.isNullOrBlank() }.sortedByDescending { it.start }
             .groupBy { requireNotNull(it.exercise).trim().lowercase() }
     }
     if (exercises.isEmpty()) TrainingNote(stringResource(R.string.training_no_sets))
@@ -78,6 +83,7 @@ private fun LiftHistory(
             group.mapNotNull { LiftProgress.estimate(it, LiftProgress.reserve(it, tags)) }.maxOrNull()?.let { group.first().start to it }
         }
     }
+    ProgressAdvice(sets, tags)
     TrainingTitle(stringResource(R.string.lift_max))
     TrainingNote(stringResource(R.string.lift_formula))
     val best = bests.maxOfOrNull { it.second } ?: 1f
