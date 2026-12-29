@@ -1,0 +1,9 @@
+<resources>
+    <string name="blocks_title">自定义跑步间歇</string>
+    <string name="blocks_help">用逗号分隔训练/休息秒数。最后一段为放松跑，休息为零。热身直到开始第一组。</string>
+    <string name="blocks_times">训练/休息秒数</string>
+    <string name="blocks_invalid">使用 2 至 30 组，训练 5 至 3600 秒，休息 0 至 1800 秒。以 /0 结束。</string>
+    <string name="blocks_warm">自由热身</string>
+    <string name="blocks_gps">户外 GPS</string>
+    <string name="blocks_save">保存路线</string>
+</resources>

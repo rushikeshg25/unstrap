@@ -1,0 +1,9 @@
+<resources>
+    <string name="blocks_title">Intervalos personalizados</string>
+    <string name="blocks_help">Escribe trabajo/descanso en segundos separados por comas. Termina con vuelta a la calma y descanso cero. Calienta hasta iniciar la primera serie.</string>
+    <string name="blocks_times">Trabajo/descanso en segundos</string>
+    <string name="blocks_invalid">Usa 2 a 30 pares. Trabajo 5 a 3600 s y descanso 0 a 1800 s. Termina en /0.</string>
+    <string name="blocks_warm">Calentamiento libre</string>
+    <string name="blocks_gps">GPS exterior</string>
+    <string name="blocks_save">Guardar ruta</string>
+</resources>

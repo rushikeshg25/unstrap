@@ -99,7 +99,8 @@ object StartCopy {
                 strings.plural(R.plurals.workout_start_structure_every, s.rounds, restText(s.period, strings), s.rounds)
             // As Ready's rep field and note say it ([repParts]): "6 × 1.5 km", "8 × 1 min".
             is org.openstrap.app.data.Structure.Reps ->
-                strings.format(R.string.workout_start_structure_reps, s.rounds, repLength(s, strings))
+                if (s.sequence.isEmpty()) strings.format(R.string.workout_start_structure_reps, s.rounds, repLength(s, strings))
+                else strings.get(R.string.blocks_title)
             is org.openstrap.app.data.Structure.Periods -> periodsName(s, strings)
         }
     }
