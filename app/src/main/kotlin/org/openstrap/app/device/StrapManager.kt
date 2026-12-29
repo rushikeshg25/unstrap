@@ -304,7 +304,9 @@ class StrapManager(
             watchCalorieGoal(s)
             launch {
                 appVisible.first { it }
-                if (!workoutActive.value && !firmwareUpdating.value) ActivityHeartRate.repair(s, commands, settings, ::log)
+                ActivityHeartRate.repair(s, commands, settings, ::log) {
+                    activeSession === s && appVisible.value && !workoutActive.value && !firmwareUpdating.value
+                }
             }
             watchHealthAlerts(s)
             watchAlarms(s)

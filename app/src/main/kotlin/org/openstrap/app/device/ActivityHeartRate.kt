@@ -18,13 +18,15 @@ internal object ActivityHeartRate {
      * Turns the switch on for a strap that measures continuously with it off. Checked once per paired strap, on a
      * connect: after that only the interval picker changes it. Runs in the connect job.
      */
-    suspend fun repair(s: ChannelSession, commands: StrapCommands, settings: SettingsStore, log: (String) -> Unit) {
+    suspend fun repair(s: ChannelSession, commands: StrapCommands, settings: SettingsStore, log: (String) -> Unit, ready: () -> Boolean) {
         if (!s.services.has(Endpoints.SETTINGS)) return
         if (catching { settings.sentToStrap(SENT) }.getOrNull() == 1L) return
         catching {
+            if (!ready()) return@catching
             val keys = listOf(SettingsCodec.KEY_HR_INTERVAL, SettingsCodec.KEY_ACTIVITY_HR)
             val reply = commands.settingsQuery(SettingsCodec.GROUP_HEALTH, keys, withOptions = false)
             val group = SettingsCodec.parse(reply, commands.settingsProtocol()?.version) ?: return@catching
+            if (!ready() || group.group != SettingsCodec.GROUP_HEALTH) return@catching
             val write = SettingsCodec.activityHrRepair(group)
             if (write != null) {
                 val ack = commands.command(Endpoints.SETTINGS, write)
@@ -33,7 +35,7 @@ internal object ActivityHeartRate {
             } else {
                 log("activity heart rate: nothing to change")
             }
-            settings.setSentToStrap(SENT, 1)
+            if (ready()) settings.setSentToStrap(SENT, 1)
         }.onFailure { log("activity heart rate check failed") }
     }
 }

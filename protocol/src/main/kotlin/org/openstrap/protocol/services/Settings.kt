@@ -232,7 +232,8 @@ object SettingsCodec {
      * the interval isn't continuous, the strap doesn't report the switch, or it is on already.
      */
     fun activityHrRepair(health: SettingsGroup): ByteArray? {
-        val continuous = health[KEY_HR_INTERVAL]?.number == HR_CONTINUOUS.toLong()
+        val interval = health[KEY_HR_INTERVAL]
+        val continuous = health.group == GROUP_HEALTH && interval?.type == TYPE_ENUM && interval.number == HR_CONTINUOUS.toLong()
         if (!continuous || health[KEY_ACTIVITY_HR]?.bool != false) return null
         return write(GROUP_HEALTH, health.version, listOf(enumSetting(KEY_HR_INTERVAL, HR_CONTINUOUS), boolSetting(KEY_ACTIVITY_HR, true)))
     }

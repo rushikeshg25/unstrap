@@ -86,6 +86,9 @@ class AlarmsAndSettingsTest {
         // The strap as read: continuous (fe) with HR during activity off. Both go in one message, keys in order.
         val g = SettingsCodec.parse(health)!!
         assertArrayEquals("05080300020110fe040b01".hexToBytes(), SettingsCodec.activityHrRepair(g))
+        assertEquals(null, SettingsCodec.activityHrRepair(g.copy(group = SettingsCodec.GROUP_GENERAL)))
+        val invalid = g[SettingsCodec.KEY_HR_INTERVAL]!!.copy(type = SettingsCodec.TYPE_BOOL)
+        assertEquals(null, SettingsCodec.activityHrRepair(g.copy(settings = g.settings + (invalid.key to invalid))))
         fun group(interval: Int, activity: Boolean?) = SettingsGroup(
             8, 3,
             listOfNotNull(
