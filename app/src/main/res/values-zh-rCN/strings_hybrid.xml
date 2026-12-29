@@ -1,0 +1,19 @@
+<resources>
+    <string name="hybrid_five">跑步与力量，5 公里</string>
+    <string name="hybrid_ten">跑步与力量，10 公里</string>
+    <string name="hybrid_half">跑步与力量，半马</string>
+    <string name="hybrid_quality">间歇</string>
+    <string name="hybrid_long">长跑</string>
+    <string name="hybrid_summary">近七天，跑步 %1$d 次，记录 %2$.1f 公里，力量 %3$d 次</string>
+    <string name="hybrid_choose">选择每周两到四个跑步日，最后一天安排长跑。</string>
+    <string name="hybrid_week">训练计划第 %1$d 周，共 %2$d 周</string>
+    <string name="hybrid_outside">请在计划周期内选择未来比赛日期。</string>
+    <string name="hybrid_legs">今天或昨天有腿部训练，建议考虑轻松跑。</string>
+    <string name="hybrid_swap">今日建议，%1$s。已保存计划不变。</string>
+    <string name="hybrid_time">%1$s，%2$d 分钟</string>
+    <string name="hybrid_clash">连续高负荷日，跑前可考虑上肢训练或休息。</string>
+    <string name="hybrid_help">选择跑步日及已保存的力量计划。包含减量周和赛前休息。此处启动不使用 GPS。</string>
+    <string name="hybrid_done">按当前计划计算，过去七天跑步 %1$d/%2$d 天，力量训练 %3$d/%4$d 天</string>
+    <string name="hybrid_missed">若错过计划，接着完成下一次训练，避免连续高强度训练。</string>
+    <string name="hybrid_met">已完成所有计划日。请保留恢复日。</string>
+</resources>

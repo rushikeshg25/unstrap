@@ -1,0 +1,19 @@
+<resources>
+    <string name="hybrid_five">Run + lift for 5 km</string>
+    <string name="hybrid_ten">Run + lift for 10 km</string>
+    <string name="hybrid_half">Run + lift for half marathon</string>
+    <string name="hybrid_quality">Intervals</string>
+    <string name="hybrid_long">Long run</string>
+    <string name="hybrid_summary">Last 7 days, runs %1$d, recorded %2$.1f km, strength sessions %3$d</string>
+    <string name="hybrid_choose">Choose two to four running days. The last one in the week is for the long run.</string>
+    <string name="hybrid_week">Programme week %1$d of %2$d</string>
+    <string name="hybrid_outside">Choose an upcoming event within the programme window.</string>
+    <string name="hybrid_legs">Leg training logged today or yesterday. Consider an easier run.</string>
+    <string name="hybrid_swap">Today we suggest %1$s. The saved plan stays unchanged.</string>
+    <string name="hybrid_time">%1$s, %2$d min</string>
+    <string name="hybrid_clash">Hard days together. Consider upper body or rest before this run.</string>
+    <string name="hybrid_help">Choose your run days. Add a saved routine for gym days. The programme includes easier weeks and tapers before the event. Start without GPS from this plan.</string>
+    <string name="hybrid_done">Previous 7 days on the current schedule, runs %1$d of %2$d, lifts %3$d of %4$d</string>
+    <string name="hybrid_missed">Missed a planned day? Resume with the next session. Avoid stacking hard days.</string>
+    <string name="hybrid_met">You logged each planned day. Keep the recovery days in your schedule.</string>
+</resources>

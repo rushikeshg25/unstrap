@@ -9,7 +9,7 @@ data class WeekPlan(
     val event: LocalDate? = null,
     val routine: String? = null,
 ) {
-    enum class Goal { Maintain, Cardio, Strength, Five, Ten, Sleep }
+    enum class Goal { Maintain, Cardio, Strength, Five, Ten, Sleep, HybridFive, HybridTen, HybridHalf }
     enum class Session { Rest, Easy, Run, Lift, Walk, Event }
 
     fun session(day: LocalDate, today: LocalDate, light: Boolean, rest: Boolean): Session {
