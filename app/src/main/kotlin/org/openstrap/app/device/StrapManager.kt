@@ -74,6 +74,7 @@ class StrapManager(
     // Its own scope until AppContainer passes appScope in. Tests pass theirs.
     @Suppress("InjectDispatcher")
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val backgroundSteps: StateFlow<Boolean> = MutableStateFlow(false),
 ) : StrapController {
     override val log = MutableStateFlow<List<String>>(emptyList())
     override val firmwareUpdating = MutableStateFlow(false)
@@ -585,14 +586,14 @@ class StrapManager(
         // Every connect, in front or not: one `03` ("connected step:", `lok.s0`). Then notify on only with the app in
         // front or a phone workout recording (`yt00.d`).
         querySteps(s)
-        StepsNotify.follow(appVisible, workoutActive) { on ->
+        StepsNotify.follow(appVisible, workoutActive, firmwareUpdating, backgroundSteps) { on ->
             gate.change(on, android.os.SystemClock.elapsedRealtime()) { stepsNotify(s, on) }
         }
     }
 
     /** `05 01`, then once its `06` reply is in, one `03` (`ot00.b`); or `05 00`. */
     private suspend fun stepsNotify(s: ChannelSession, on: Boolean): Boolean {
-        if (!s.services.has(Endpoints.REALTIME_ACTIVITY)) return false
+        if (firmwareUpdating.value || activeSession !== s || !s.services.has(Endpoints.REALTIME_ACTIVITY)) return false
         return catching {
             if (on) {
                 s.request(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.NOTIFY_ON, 5_000) { it.isNotEmpty() && it.u8(0) == STEPS_NOTIFY_REPLY }
@@ -805,16 +806,21 @@ internal object StepsNotify {
 
     /** One collector per connection. Either consumer can keep steps on without reopening the subscription. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
-    suspend fun follow(visible: StateFlow<Boolean>, recording: StateFlow<Boolean>, send: suspend (Boolean) -> Boolean) {
-        // A timeout leaves the state unknown. The next demand event can retry, without a polling loop.
+    suspend fun follow(
+        visible: StateFlow<Boolean>, recording: StateFlow<Boolean>, updating: StateFlow<Boolean>,
+        backgroundStarts: StateFlow<Boolean>, send: suspend (Boolean) -> Boolean,
+    ) {
+        // On reconnect an ongoing workout gets the same initial subscription as the foreground app.
         var enabled: Boolean? = false
-        if (visible.value || recording.value) enabled = if (send(true)) true else null
-        combine(visible, recording) { front, active -> front || active }
+        if (!updating.value && (visible.value || recording.value)) enabled = if (send(true)) true else null
+        combine(visible, recording, updating, backgroundStarts) { _, _, _, _ -> Unit }
             .debounce(DEBOUNCE_MS)
-            .collect { wanted ->
-                if (wanted != enabled && wanted == (visible.value || recording.value)) {
-                    enabled = if (send(wanted)) wanted else null
-                }
+            .collect {
+                if (updating.value) return@collect
+                // A hidden workout keeps its existing subscription. Opening one solely for a background
+                // start is opt-in until confirmed on hardware. A missing reply leaves the state unknown.
+                val wanted = visible.value || (recording.value && (enabled != false || backgroundStarts.value))
+                if (wanted != enabled) enabled = if (send(wanted)) wanted else null
             }
     }
 

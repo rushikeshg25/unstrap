@@ -14,6 +14,49 @@ import org.junit.Test
 /** Zepp's `yt00` on a step push: notify goes off only behind the app, with no phone workout, once per 1.5 s. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StepsNotifyTest {
+    @Test fun firmwareDefersBothChangesAndRechecksDemandWhenItFinishes() = runTest {
+        val visible = MutableStateFlow(true)
+        val recording = MutableStateFlow(false)
+        val updating = MutableStateFlow(true)
+        val trial = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        backgroundScope.launch { StepsNotify.follow(visible, recording, updating, trial) { sent.add(it) } }
+        advanceTimeBy(2_000)
+        assertTrue(sent.isEmpty())
+        updating.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true), sent)
+        visible.value = false
+        advanceTimeBy(500)
+        updating.value = true
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true), sent)
+        updating.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, false), sent)
+    }
+
+    @Test fun hiddenStartNeedsOptInButAnActiveWorkoutKeepsItsSubscription() = runTest {
+        val recording = MutableStateFlow(false)
+        val trial = MutableStateFlow(false)
+        val sent = mutableListOf<Boolean>()
+        backgroundScope.launch {
+            StepsNotify.follow(MutableStateFlow(false), recording, MutableStateFlow(false), trial) { sent.add(it) }
+        }
+        runCurrent()
+        recording.value = true
+        advanceTimeBy(2_000)
+        assertTrue(sent.isEmpty())
+        trial.value = true
+        advanceTimeBy(2_000)
+        trial.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true), sent)
+        recording.value = false
+        advanceTimeBy(2_000)
+        assertEquals(listOf(true, false), sent)
+    }
+
     @Test fun pushCannotRaceAnInFlightSubscribeOrDeadlockItsReply() = runTest {
         val gate = StepsGate()
         val sent = mutableListOf<Boolean>()
@@ -33,7 +76,7 @@ class StepsNotifyTest {
         val visible = MutableStateFlow(true)
         val recording = MutableStateFlow(false)
         val sent = mutableListOf<Boolean>()
-        backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
+        backgroundScope.launch { StepsNotify.follow(visible, recording, MutableStateFlow(false), MutableStateFlow(true)) { sent.add(it) } }
         runCurrent()
         assertEquals(listOf(true), sent)
         visible.value = false
@@ -54,7 +97,7 @@ class StepsNotifyTest {
         val visible = MutableStateFlow(false)
         val recording = MutableStateFlow(false)
         val sent = mutableListOf<Boolean>()
-        val link = backgroundScope.launch { StepsNotify.follow(visible, recording) { sent.add(it) } }
+        val link = backgroundScope.launch { StepsNotify.follow(visible, recording, MutableStateFlow(false), MutableStateFlow(true)) { sent.add(it) } }
         runCurrent()
         visible.value = true
         advanceTimeBy(500)
@@ -76,7 +119,7 @@ class StepsNotifyTest {
         val recording = MutableStateFlow(false)
         val sent = mutableListOf<Boolean>()
         backgroundScope.launch {
-            StepsNotify.follow(visible, recording) {
+            StepsNotify.follow(visible, recording, MutableStateFlow(false), MutableStateFlow(true)) {
                 sent += it
                 sent.size > 1
             }
