@@ -91,6 +91,16 @@ internal class SyncCoordinator(
         }
     }
 
+    /** Recheck queued catch-ups after a foreground switch, reconnect or workout start. */
+    private suspend fun canStart(task: SyncTask, session: ChannelSession, client: GattClient): Boolean {
+        if (task !is SyncTask.Full || task.trigger != SyncTask.Trigger.CATCH_UP) return true
+        if (!idleInBackground() || !catchUpDue()) return false
+        val claimed = catching { settings.setLastSync(CATCH_UP_ATTEMPT, nowSeconds()) }.isSuccess
+        return claimed && sameConnection(session, client) && idleInBackground()
+    }
+
+    private fun idleInBackground() = !appVisible && !workoutActive() && !firmwareUpdating.value
+
     private suspend fun catchUpDue() = catching {
         settings.catchUp.first() && SyncPolicy.catchUpDue(
             clock(), settings.strapSnapshot.first().lastSyncDone?.times(MILLIS_PER_SECOND),
@@ -158,12 +168,7 @@ internal class SyncCoordinator(
         val client = link.gatt
         if (s == null || client == null) return log("sync: $task dropped, not connected")
         if (firmwareUpdating.value) return log("sync: $task dropped, firmware update running")
-        if (task is SyncTask.Full && task.trigger == SyncTask.Trigger.CATCH_UP) {
-            // Recheck after queueing. A foreground sync or a workout can start while this request waits.
-            if (appVisible || workoutActive() || !catchUpDue()) return
-            if (catching { settings.setLastSync(CATCH_UP_ATTEMPT, nowSeconds()) }.isFailure) return
-            if (!sameConnection(s, client) || workoutActive()) return
-        }
+        if (!canStart(task, s, client)) return
         if (task is SyncTask.Full && !task.forceAll && policy.mock(lastStartMs, clock())) {
             // Zepp shows 2 s of progress here (its mock sync). unstrap shows nothing, as nothing is synced.
             return log("sync: $task within 60 s of the last, nothing sent")
