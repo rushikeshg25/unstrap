@@ -917,6 +917,13 @@ interface RangedReads {
     )
     suspend fun phoneHrForExport(from: Long, to: Long): List<AppWorkoutHeartRate>
 
+    /** Include a trimmed tail even when the saved workout now ends before the export window. */
+    @Query(
+        "SELECT * FROM app_workout WHERE start <= :to AND `end` IS NOT NULL AND COALESCE(recordedEnd, `end`) >= :from " +
+            "AND (shownStart > start OR recordedEnd > `end`)",
+    )
+    suspend fun trimsForExport(from: Long, to: Long): List<AppWorkout>
+
     /** The strap stores recovery readings after the session. Export the workout itself. */
     @Query(
         "SELECT hr.* FROM workout AS w JOIN workout_hr AS hr ON hr.workoutStart = w.start " +
