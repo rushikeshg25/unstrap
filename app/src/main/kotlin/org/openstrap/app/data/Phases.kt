@@ -184,12 +184,12 @@ object Phases {
 
     private fun endWork(s: Structure, rounds: List<AppWorkoutRound>, now: Long, peak: (Long, Long) -> Int?, restToo: Boolean = false): Step {
         val r = rounds.last()
-        val skipRest = restToo || (s is Structure.Reps && s.restSeconds(r.index) == 0L)
-        val ended = r.copy(workEnd = now, restEnd = if (skipRest) now else null, peakBpm = peak(r.workStart, now))
+        val noRest = restToo || (s is Structure.Reps && s.restSeconds(r.index) == 0L)
+        val ended = r.copy(workEnd = now, restEnd = if (noRest) now else null, peakBpm = peak(r.workStart, now))
         val done = rounds.dropLast(1) + ended
         // The last round has no rest after it: its work ending is the end.
         if (r.index + 1 >= s.rounds) return Step(done.closeLast(now), Switch.Finished)
-        return if (skipRest) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)
+        return if (noRest) Step(done + AppWorkoutRound(r.workoutStart, r.index + 1, now), Switch.WorkStarts) else Step(done, Switch.RestStarts)
     }
 
     private fun endRest(s: Structure, rounds: List<AppWorkoutRound>, now: Long): Step {
