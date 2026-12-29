@@ -53,7 +53,7 @@ Open **You → Training** to use these tools. They work on your phone and do not
 - **Training insights.** Compare recovery with strap scores and check-ins, run two-week habit experiments and review workout effort. The training calendar, sleep planner, stress timeline, breathing sessions and workout questions use local data.
 - **Workout tools.** Review lifting progress, running splits and drift, or set optional water and fuel reminders. Under **Phone battery**, select a GPS interval and inspect activity timers. [How to test phone power and background steps](docs/phone-power-checks.md).
 
-### Recording and export in the 3.8 development build
+### Recording and export in 3.8.3
 
 - In **Running efficiency**, a pause or a GPS gap splits a run into separate efforts. You can still get a fastest kilometre within an uninterrupted section. After three steady runs of at least 20 minutes with enough live heart rate, compare pace near your usual heart rate over 30 and 90 days.
 - A steady outdoor run with saved GPS and at least ten aligned minutes of step data can suggest a running step length. Choose **Use this step length** to apply it to future step estimates within 10 steps per minute of that cadence. **Reset step length** restores the default estimate. For a treadmill workout you can enter the machine distance in the workout summary. A later trim scales that distance by active time.
@@ -110,7 +110,7 @@ For a personal release, use a private Android signing key stored outside the rep
 "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-The default version is `3.7.3-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.7.4-personal.1`. Only the first three numbers determine the Android version code.
+The default version is `3.8.3-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.8.4-personal.1`. Only the first three numbers determine the Android version code.
 
 `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 
