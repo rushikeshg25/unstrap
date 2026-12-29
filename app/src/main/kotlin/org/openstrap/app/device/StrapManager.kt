@@ -9,6 +9,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -71,6 +74,7 @@ class StrapManager(
     // Its own scope until AppContainer passes appScope in. Tests pass theirs.
     @Suppress("InjectDispatcher")
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val backgroundSteps: StateFlow<Boolean> = MutableStateFlow(false),
 ) : StrapController {
     override val log = MutableStateFlow<List<String>>(emptyList())
     override val firmwareUpdating = MutableStateFlow(false)
@@ -104,7 +108,7 @@ class StrapManager(
     private val syncs: SyncCoordinator = SyncCoordinator(
         context, scope, settings, dao, connections, firmwareUpdating,
         SyncCoordinator.Notifiers(AutoDetectNotifier(context), healthAlerts), ::log,
-        workoutActive = { workoutActive },
+        workoutActive = { workoutActive.value },
         afterFinished = { s -> clock.write(s, StrapClock.Why.AFTER_SYNC) },
     )
     private val clock = StrapClock(context, scope, connections, ::log)
@@ -562,6 +566,7 @@ class StrapManager(
      */
     private fun CoroutineScope.watchSteps(s: ChannelSession) = launch {
         if (!s.services.has(Endpoints.REALTIME_ACTIVITY)) return@launch
+        val gate = StepsGate()
         launch {
             s.messagesFor(Endpoints.REALTIME_ACTIVITY).collect { p ->
                 val totals = RealtimeSteps.parseMessage(p)
@@ -569,11 +574,7 @@ class StrapManager(
                 // Zepp's `yt00` on a step push (`mgk`): in the background with no phone workout, notify goes off, so a
                 // workout that ended behind the app doesn't leave the strap pushing steps.
                 val now = android.os.SystemClock.elapsedRealtime()
-                if (StepsNotify.offOnPush(p, appVisible, workoutActive, now - stepsOffAt)) {
-                    stepsOffAt = now
-                    log("steps: push in the background, notify off")
-                    stepsNotify(s, on = false)
-                }
+                gate.onPush(p, now, { appVisible.value || workoutActive.value }) { stepsNotify(s, on = false) }
                 totals?.let {
                     if (todaySteps.value?.isPlausible != it.isPlausible) {
                         log("steps today=${it.steps} dist=${it.distanceMeters} kcal=${it.calories}" + if (!it.isPlausible) " (total doesn't match distance: counting from synced history)" else "")
@@ -585,20 +586,22 @@ class StrapManager(
         // Every connect, in front or not: one `03` ("connected step:", `lok.s0`). Then notify on only with the app in
         // front or a phone workout recording (`yt00.d`).
         querySteps(s)
-        if (appVisible || workoutActive) stepsNotify(s, on = true) else log("steps: connected in the background, notify left off")
+        StepsNotify.follow(appVisible, workoutActive, firmwareUpdating, backgroundSteps) { on ->
+            gate.change(on, android.os.SystemClock.elapsedRealtime()) { stepsNotify(s, on) }
+        }
     }
 
     /** `05 01`, then once its `06` reply is in, one `03` (`ot00.b`); or `05 00`. */
-    private suspend fun stepsNotify(s: ChannelSession, on: Boolean) {
-        if (!s.services.has(Endpoints.REALTIME_ACTIVITY)) return
-        catching {
+    private suspend fun stepsNotify(s: ChannelSession, on: Boolean): Boolean {
+        if (firmwareUpdating.value || activeSession !== s || !s.services.has(Endpoints.REALTIME_ACTIVITY)) return false
+        return catching {
             if (on) {
                 s.request(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.NOTIFY_ON, 5_000) { it.isNotEmpty() && it.u8(0) == STEPS_NOTIFY_REPLY }
-                s.send(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.QUERY)
+                querySteps(s)
             } else {
                 s.send(Endpoints.REALTIME_ACTIVITY, RealtimeSteps.NOTIFY_OFF)
             }
-        }.onFailure { log("steps notify ${if (on) "on" else "off"} failed: $it") }
+        }.onFailure { log("steps notify ${if (on) "on" else "off"} failed: $it") }.isSuccess
     }
 
     private suspend fun querySteps(s: ChannelSession) {
@@ -675,35 +678,20 @@ class StrapManager(
      * user-action sync. Behind: steps notify off, unless a phone workout records.
      */
     override fun setAppVisible(visible: Boolean) {
-        if (visible == appVisible) return
-        appVisible = visible
-        connections.retry.inUse.value = visible || workoutActive
+        if (visible == appVisible.value) return
+        appVisible.value = visible
+        connections.retry.inUse.value = visible || workoutActive.value
         live.setAppVisible(visible)
         syncs.setAppVisible(visible)
-        val s = activeSession ?: return
-        if (visible) syncs.userAction()
-        if (visible || !workoutActive) updateStepsNotify(s, visible)
+        if (visible && activeSession != null) syncs.userAction()
     }
 
-    /** Steps notify to match the app's place, after Zepp's 1.5 s debounce. */
-    private fun updateStepsNotify(s: ChannelSession, visible: Boolean) {
-        stepsJob?.cancel()
-        stepsJob = scope.launch {
-            delay(STEPS_DEBOUNCE_MS)
-            if (activeSession === s && appVisible == visible) stepsNotify(s, on = visible)
-        }
-    }
-
-    @Volatile private var appVisible = false
-    @Volatile private var workoutActive = false
-    private var stepsJob: kotlinx.coroutines.Job? = null
-
-    /** When a step push last turned notify off, for Zepp's 1.5 s per-state debounce. */
-    private var stepsOffAt = Long.MIN_VALUE / 2
+    private val appVisible = MutableStateFlow(false)
+    private val workoutActive = MutableStateFlow(false)
 
     override fun setWorkoutActive(active: Boolean) {
-        workoutActive = active
-        connections.retry.inUse.value = active || appVisible
+        workoutActive.value = active
+        connections.retry.inUse.value = active || appVisible.value
         live.setWorkoutActive(active)
     }
 
@@ -804,7 +792,6 @@ class StrapManager(
     private companion object {
         const val MTU_PUSH = 0x02
         const val STEPS_NOTIFY_REPLY = 0x06
-        const val STEPS_DEBOUNCE_MS = StepsNotify.DEBOUNCE_MS
         const val BATTERY_RETRY_MS = 2_000L
         const val SENT_PROFILE = "profile_crc"
         const val SENT_CALORIE_GOAL = "calorie_goal"
@@ -817,12 +804,35 @@ internal object StepsNotify {
     const val DEBOUNCE_MS = 1_500L
     private const val PUSH = 0x07
 
+    /** One collector per connection. Either consumer can keep steps on without reopening the subscription. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    suspend fun follow(
+        visible: StateFlow<Boolean>, recording: StateFlow<Boolean>, updating: StateFlow<Boolean>,
+        backgroundStarts: StateFlow<Boolean>, send: suspend (Boolean) -> Boolean,
+    ) {
+        // On reconnect an ongoing workout gets the same initial subscription as the foreground app.
+        var enabled: Boolean? = false
+        if (!updating.value && (visible.value || recording.value)) enabled = if (send(true)) true else null
+        combine(visible, recording, updating, backgroundStarts) { _, _, _, _ -> Unit }
+            .debounce(DEBOUNCE_MS)
+            .collect {
+                if (updating.value) return@collect
+                // A hidden workout keeps its existing subscription. Opening one solely for a background
+                // start is opt-in until confirmed on hardware. A missing reply leaves the state unknown.
+                val wanted = visible.value || (recording.value && (enabled != false || backgroundStarts.value))
+                if (wanted != enabled) enabled = if (send(wanted)) wanted else null
+            }
+    }
+
     /**
      * Whether a message on 0x0016 is a step push (`07`) that turns notify off, as Zepp does on its `mgk` event: the app
      * behind, no phone workout recording, and no off sent in the last [DEBOUNCE_MS].
      */
-    fun offOnPush(payload: ByteArray, appVisible: Boolean, workoutActive: Boolean, sinceLastOffMs: Long): Boolean {
-        if (payload.isEmpty() || payload.u8(0) != PUSH) return false
+    fun offOnPush(
+        payload: ByteArray, appVisible: Boolean, workoutActive: Boolean, sinceLastOffMs: Long, subscribed: Boolean = false,
+    ): Boolean {
+        // While subscribed, follow owns the delayed OFF. A stray push cannot cut a brief handoff short.
+        if (subscribed || payload.isEmpty() || payload.u8(0) != PUSH) return false
         return !appVisible && !workoutActive && sinceLastOffMs >= DEBOUNCE_MS
     }
 }

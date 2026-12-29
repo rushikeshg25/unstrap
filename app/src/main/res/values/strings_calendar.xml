@@ -1,0 +1,18 @@
+<resources>
+    <string name="week_title">Training calendar</string>
+    <string name="week_title_note">Plan around recovery and races</string>
+    <string name="week_maintain">Maintain</string>
+    <string name="week_cardio">Cardio</string>
+    <string name="week_strength">Strength</string>
+    <string name="week_five">5 km</string>
+    <string name="week_ten">10 km</string>
+    <string name="week_rest">Rest</string>
+    <string name="week_easy">Easy walk</string>
+    <string name="week_run">Run 30 min</string>
+    <string name="week_lift">Strength session</string>
+    <string name="week_walk">Walk 20 min</string>
+    <string name="week_race">Race day</string>
+    <string name="week_event">Set race date</string>
+    <string name="week_days">Select weekly training days. Tap a day to move it to rest, then choose a replacement.</string>
+    <string name="week_adjust">Today allows extra rest while recovery is low, load is high or your baseline is forming. Later days stay provisional.</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="answer_title">Preguntas de entreno</string>
+    <string name="answer_title_note">Respuestas de tus registros locales</string>
+    <string name="answer_recovery">¿Qué influyó en mi recuperación?</string>
+    <string name="answer_week">¿Entrené más tiempo?</string>
+    <string name="answer_effort">¿Costó más con puntuación baja?</string>
+    <string name="answer_sessions">%1$d entrenos en siete días y %2$d la semana previa.</string>
+    <string name="answer_more">Tiempo extra %1$s</string>
+    <string name="answer_less">Tiempo reducido %1$s</string>
+    <string name="answer_days">En 30 días, %1$d días valorados con recuperación menor de 65 y %2$d con 65 o más.</string>
+    <string name="answer_needed">Valora tus entrenos en Equilibrio de carga. Cada grupo necesita cinco días.</string>
+    <string name="answer_gap">El esfuerzo medio de los días bajos menos los altos fue %1$+.1f. El tipo de entreno puede explicar la diferencia.</string>
+</resources>
