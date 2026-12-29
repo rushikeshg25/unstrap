@@ -53,6 +53,12 @@ Open **You → Training** to use these tools. They work on your phone and do not
 - **Training insights.** Compare recovery with strap scores and check-ins, run two-week habit experiments and review workout effort. The training calendar, sleep planner, stress timeline, breathing sessions and workout questions use local data.
 - **Workout tools.** Review lifting progress, running splits and drift, or set optional water and fuel reminders. Under **Phone battery**, select a GPS interval and inspect activity timers. [How to test phone power and background steps](docs/phone-power-checks.md).
 
+### Training and recovery in 3.9.3
+
+- Tap the live workout header for the session heart rate graph and time in your zones. Adjust detected workouts before saving them, name free training sessions, and customize up to four launcher shortcuts.
+- Log measurements in **You → Profile → Weight**. The newest measurement updates your profile. Daily and workout energy estimates use historical weights.
+- Review [the upgrade notes](docs/releases/3.9.3-personal.1.md) for backup and restore, sleep corrections, Bluetooth changes and optional strap sharing.
+
 ### Recording and export in 3.8.3
 
 - In **Running efficiency**, a pause or a GPS gap splits a run into separate efforts. You can still get a fastest kilometre within an uninterrupted section. After three steady runs of at least 20 minutes with enough live heart rate, compare pace near your usual heart rate over 30 and 90 days.
@@ -112,7 +118,7 @@ For a personal release, use a private Android signing key stored outside the rep
 "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-The default version is `3.8.3-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.8.4-personal.1`. Only the first three numbers determine the Android version code.
+The default version is `3.9.3-personal.1`. For updates, pass a higher numeric version, for example `-PappVersion=3.9.4-personal.1`. Only the first three numbers determine the Android version code.
 
 `protocol/` is pure Kotlin (auth, encryption, sync and parsers) with a simulated strap for tests. `app/` is the Android app in Jetpack Compose. The design rules are in [`docs/design/halo/`](docs/design/halo).
 
