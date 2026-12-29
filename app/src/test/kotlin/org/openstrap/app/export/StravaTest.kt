@@ -90,7 +90,7 @@ class StravaTest {
                 else -> error("Unexpected request")
             }
         }
-        val link = StravaLink(memory, this, Dispatchers.Unconfined, transport)
+        val link = StravaLink(memory, this, transport, Dispatchers.Unconfined)
         val nonce = link.authorize("12", "test").getQueryParameter("state")
         val callback = Uri.parse("$CALLBACK?code=login&state=$nonce&scope=activity:write")
         link.receive(callback)
@@ -100,7 +100,7 @@ class StravaTest {
         link.send(summary, FitWriter.Options())
         assertTrue(link.state.value.failed)
         assertEquals(Receipt.UNCERTAIN, link.state.value.uploads[start])
-        val reopened = StravaLink(memory, this, Dispatchers.Unconfined, transport)
+        val reopened = StravaLink(memory, this, transport, Dispatchers.Unconfined)
         reopened.send(summary, FitWriter.Options())
         assertEquals(3, requests.size)
         reopened.unlock(start)

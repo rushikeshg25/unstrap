@@ -89,7 +89,7 @@ class AppContainer(val app: Application) {
 
     internal val strava by lazy {
         org.openstrap.app.export.StravaLink(
-            org.openstrap.app.export.StravaVault(app), appScope, Dispatchers.IO,
+            org.openstrap.app.export.StravaVault(app), appScope,
             org.openstrap.app.export.StravaApi(org.openstrap.app.net.StravaHttp::execute),
         )
     }

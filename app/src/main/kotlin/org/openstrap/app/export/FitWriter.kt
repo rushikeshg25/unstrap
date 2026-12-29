@@ -65,15 +65,19 @@ internal object FitWriter {
         Route.meters(it, points.first()) > 200 && Route.meters(it, points.last()) > 200
     }
 
+    private fun routePoints(s: WorkoutSummaryData, options: Options): Map<Long, Route.Point> {
+        if (!options.route || !s.keptRoute || !s.usedGps) return emptyMap()
+        val range = s.analysis.shownStart..s.analysis.end
+        val track = Route.track(s.route.filter { it.t in range && it.lat in -90.0..90.0 && it.lon in -180.0..180.0 })
+        return (if (options.hideEnds) crop(track) else track).associateBy { it.t }
+    }
+
     private fun FitFile.samples(s: WorkoutSummaryData, options: Options, pauses: List<LongRange>) {
         val start = s.analysis.shownStart
         val end = s.analysis.end
         val events = Message(1, 21, 253 to LongWord, 0 to Enum, 1 to Enum)
         val record = Message(2, 20, 253 to LongWord, 0 to Signed, 1 to Signed, 2 to Short, 3 to Byte)
-        val points = if (options.route && s.keptRoute && s.usedGps) {
-            Route.track(s.route.filter { it.t in start..end && it.lat in -90.0..90.0 && it.lon in -180.0..180.0 })
-                .let { if (options.hideEnds) crop(it) else it }.associateBy { it.t }
-        } else emptyMap()
+        val points = routePoints(s, options)
         val hr = if (options.heart) s.history.filter {
             it.first in start until end && WorkoutRecorder.isValid(it.second)
         }.toMap() else emptyMap()

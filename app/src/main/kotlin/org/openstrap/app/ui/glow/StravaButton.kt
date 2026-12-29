@@ -4,7 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +33,7 @@ internal fun StravaButton(summary: WorkoutSummaryData) {
     if (open) {
         val link = (context.applicationContext as OpenStrapApp).container.strava
         val state by link.state.collectAsStateWithLifecycle()
-        LaunchedEffect(link) { link.open() }
+        SideEffect(link) { link.open() }
         HaloSheet({ link.cancel(); open = false }, title, stringResource(R.string.strava_details)) {
             if (state.failed) HaloNote(stringResource(R.string.strava_failed))
             if (state.busy) HaloNote(stringResource(R.string.strava_busy))

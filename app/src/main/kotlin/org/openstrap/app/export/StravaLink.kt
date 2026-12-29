@@ -3,8 +3,9 @@ package org.openstrap.app.export
 import android.net.Uri
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -44,14 +45,36 @@ private fun JSONObject.screen(): LinkScreen {
     return LinkScreen(optLong("athlete"), optLong("since"), receipts)
 }
 
+private const val EARLY_SECONDS = 120L
+private fun now() = Instant.now().epochSecond
+
+private fun JSONObject.updateTokens(reply: JSONObject, vault: StravaStore) {
+    put("access", reply.getString("access_token"))
+    put("refresh", reply.getString("refresh_token"))
+    put("expires", reply.getLong("expires_at"))
+    vault.save(this)
+}
+
+private fun JSONObject.token(api: StravaApi, vault: StravaStore): String {
+    if (getLong("expires") <= now() + EARLY_SECONDS) {
+        updateTokens(api.exchange(getString("client"), getString("secret"), "refresh_token", getString("refresh")), vault)
+    }
+    return getString("access")
+}
+
+private fun JSONObject.record(vault: StravaStore, start: Long, value: Long) {
+    getJSONObject("uploads").put(start.toString(), value)
+    vault.save(this)
+}
+
 internal class StravaLink(
-    private val vault: StravaStore, private val scope: CoroutineScope, private val io: CoroutineDispatcher, private val api: StravaApi,
+    private val vault: StravaStore, private val scope: CoroutineScope, private val api: StravaApi,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val pending = AtomicReference<Consent?>()
     private val mutex = Mutex()
     private val screen = MutableStateFlow(LinkScreen())
     val state: StateFlow<LinkScreen> = screen
-    private fun now() = Instant.now().epochSecond
 
     fun authorize(id: String, secret: String): Uri {
         val request = Consent(id, secret, now())
@@ -71,23 +94,9 @@ internal class StravaLink(
                 check(athlete > 0)
                 put("athlete", athlete).put("client", request.id).put("secret", request.secret)
                 put("uploads", JSONObject())
-                updateTokens(reply)
+                updateTokens(reply, vault)
             }
         }
-    }
-
-    private fun JSONObject.updateTokens(reply: JSONObject) {
-        put("access", reply.getString("access_token"))
-        put("refresh", reply.getString("refresh_token"))
-        put("expires", reply.getLong("expires_at"))
-        vault.save(this)
-    }
-
-    private fun JSONObject.token(): String {
-        if (getLong("expires") <= now() + EARLY_SECONDS) {
-            updateTokens(api.exchange(getString("client"), getString("secret"), "refresh_token", getString("refresh")))
-        }
-        return getString("access")
     }
 
     fun open() = run { }
@@ -100,7 +109,7 @@ internal class StravaLink(
     fun forget(revoke: Boolean) {
         cancel()
         run(clear = !revoke) {
-            if (revoke) api.revoke(token())
+            if (revoke) api.revoke(token(api, vault))
             vault.clear()
         }
     }
@@ -119,8 +128,8 @@ internal class StravaLink(
         when {
             receipt == null -> upload(summary, options)
             receipt > 0 -> {
-                val result = Receipt.parse(api.status(token(), receipt))
-                if (result != Receipt.UNCERTAIN) record(start, result)
+                val result = Receipt.parse(api.status(token(api, vault), receipt))
+                if (result != Receipt.UNCERTAIN) record(vault, start, result)
             }
         }
     }
@@ -137,14 +146,9 @@ internal class StravaLink(
     private fun JSONObject.upload(summary: WorkoutSummaryData, options: FitWriter.Options) {
         val start = summary.analysis.workout.start
         val file = FitWriter.write(summary, options.copy(hideEnds = true), Strength.COMMON_LIFTS)
-        val bearer = token()
-        record(start, Receipt.UNCERTAIN)
-        record(start, Receipt.parse(api.upload(bearer, start, file)))
-    }
-
-    private fun JSONObject.record(start: Long, value: Long) {
-        getJSONObject("uploads").put(start.toString(), value)
-        vault.save(this)
+        val bearer = token(api, vault)
+        record(vault, start, Receipt.UNCERTAIN)
+        record(vault, start, Receipt.parse(api.upload(bearer, start, file)))
     }
 
     private fun run(clear: Boolean = false, action: suspend JSONObject.() -> Unit) {
@@ -158,5 +162,4 @@ internal class StravaLink(
         }
     }
 
-    private companion object { const val EARLY_SECONDS = 120L }
 }
