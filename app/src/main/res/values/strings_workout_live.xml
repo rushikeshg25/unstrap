@@ -410,4 +410,6 @@
     <string name="workout_live_try_again">Try again</string>
     <!-- The total time under the sport's name while paused: the time, then that it is paused. -->
     <string name="workout_live_total_paused"><xliff:g id="time" example="12:40">%1$s</xliff:g>, paused</string>
+    <string name="session_heart">Session heart rate</string>
+    <string name="session_heart_empty">Waiting for heart rate</string>
 </resources>

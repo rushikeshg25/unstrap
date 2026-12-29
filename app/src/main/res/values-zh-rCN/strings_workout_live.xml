@@ -190,4 +190,6 @@
     <string name="workout_live_sets_next_line">接下来 %1$s</string>
     <string name="workout_live_bpm_down_unit">bpm，下降 %1$d</string>
     <string name="workout_live_total_paused">%1$s，已暂停</string>
+    <string name="session_heart">本次训练心率</string>
+    <string name="session_heart_empty">等待心率数据</string>
 </resources>

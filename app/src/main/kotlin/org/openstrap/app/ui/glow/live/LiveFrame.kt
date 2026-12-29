@@ -104,6 +104,7 @@ internal class LiveControls(
     val onMinimize: () -> Unit,
     val onEndAtPrompt: () -> Unit,
     val onKeepGoing: () -> Unit,
+    val onHeart: () -> Unit = {},
 )
 
 /**
@@ -385,8 +386,11 @@ internal fun LiveTopBar(
         variant = HeaderVariant.Workout,
         start = { HaloIconButton(AppIcons.CaretDown, stringResource(R.string.workout_live_minimize), controls.onMinimize) },
         centre = { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8)) {
-                Box(Modifier.size(8.dp).background(color, CircleShape))
+            Row(
+                Modifier.pressClickable(controls.onHeart, CircleShape, role = androidx.compose.ui.semantics.Role.Button),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S8),
+            ) {
+                Icon(AppIcons.Heartbeat, stringResource(R.string.session_heart), Modifier.size(18.dp), tint = color)
                 Text(
                     r.race?.label() ?: title ?: Workouts.sportName(r.workout.sportType), color = color,
                     style = GlowType.cardTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
