@@ -53,7 +53,7 @@
     <string name="training_start">开始运动</string>
     <string name="training_lights_out">建议约 <xliff:g id="value1">%1$s</xliff:g> 入睡</string>
     <string name="training_need">睡眠需求</string>
-    <string name="training_debt">睡眠负债</string>
+    <string name="training_debt">每晚平均睡眠缺口</string>
     <string name="training_wake"><xliff:g id="value1">%1$s</xliff:g> 起床</string>
     <string name="training_bed_note">为明天做计划。睡眠负债最多增加45分钟，运动量大时再增加15分钟。不会设置闹钟。</string>
     <string name="training_clock">生物钟</string>
