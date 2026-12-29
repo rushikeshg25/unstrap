@@ -1,0 +1,9 @@
+<resources>
+    <string name="gps_adaptive">自适应</string>
+    <string name="gps_adaptive_note">开始时每秒定位一次。稳定跑步时每 3 秒一次，步行最长 8 秒一次。比赛和间歇训练保持每秒一次。</string>
+    <string name="pause_trial">试用暂停节电</string>
+    <string name="pause_trial_note">实验功能。暂停一分钟且数据已保存后允许手机休眠。请先测试重连。重启应用后关闭。</string>
+    <string name="gps_changes">定位频率变化</string>
+    <string name="power_posts">状态更新</string>
+    <string name="power_skipped">跳过的未更改记录</string>
+</resources>

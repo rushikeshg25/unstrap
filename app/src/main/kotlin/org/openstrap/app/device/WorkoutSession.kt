@@ -2,6 +2,7 @@ package org.openstrap.app.device
 
 import android.content.Context
 import android.os.PowerManager
+import org.openstrap.app.data.GpsRate
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.runningFold
@@ -163,6 +165,7 @@ class WorkoutSession(
     private val leftWaitMs: Long = LEFT_WAIT_MS,
     /** How long a failed [restore] waits before trying again. Tests shorten it. */
     private val restoreRetryMs: Long = RESTORE_RETRY_MS,
+    private val pauseCooldownMs: Long = PAUSE_COOLDOWN_MS,
 ) {
     private val lock = LOCK
 
@@ -252,6 +255,22 @@ class WorkoutSession(
     /** The workout is being ended: its last flush is made, and a reading now would be written under no workout. */
     @Volatile private var ending = false
     private var wake: PowerManager.WakeLock? = null
+    internal val pausePowerTrial = MutableStateFlow(false)
+    @Volatile internal var releasedDuringPause = false
+        private set
+
+    private fun holdRecordingLock() {
+        wake = context.getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
+        PowerStats.wake.start(MAX_WAKE_MS)
+        releasedDuringPause = false
+    }
+
+    private fun releaseRecordingLock() {
+        wake?.takeIf { it.isHeld }?.release()
+        PowerStats.wake.stop()
+        wake = null
+    }
 
     /**
      * Picks up a workout left recording when the process died. Called once at app
@@ -353,7 +372,7 @@ class WorkoutSession(
         val race = kept?.raceStart?.let { id -> catching { readRace(id, w.sportType) }.getOrNull() }
         val routine = kept?.routine
         val next = if (sets.lastOrNull()?.end == null && sets.isNotEmpty()) sets.last().exercise else routine?.lift(sets.size)
-        begin(w, maxHr) {
+        begin(w, maxHr, racing = race != null) {
             it.copy(
                 sets = sets, restUntil = restUntil, exercise = next ?: sets.lastOrNull()?.exercise,
                 logSets = routine != null || saved?.log == true, trackSets = routine != null || saved?.trackSets != false,
@@ -421,7 +440,7 @@ class WorkoutSession(
                 minimized.value = false
                 // Half started is not started: begin undid what it took, and the row goes too.
                 val begun = catching {
-                    begin(w, maxHeartRate(), seed) {
+                    begin(w, maxHeartRate(), seed, racing = race != null) {
                         it.copy(
                             logSets = logSets, trackSets = trackSets, race = race, routine = routine, exercise = routine?.lift(0),
                             progress = goal?.let { g -> org.openstrap.app.data.StrainProgress(g) },
@@ -470,6 +489,7 @@ class WorkoutSession(
 
     private fun resumeFrom(toStrap: Boolean) = update { w ->
         val since = w.pausedAt ?: return@update w
+        if (releasedDuringPause) holdRecordingLock()
         if (w.useGps) {
             _gps.value = if (location.start(resuming = true)) GpsState.Searching else GpsState.Unavailable
         }
@@ -997,6 +1017,19 @@ class WorkoutSession(
         if (r.reminders?.advance(WorkoutRecorder.activeSeconds(r.workout, now())) == true && !callRinging()) beep()
     }
 
+    /** Keep second-level timing only during an active rest. Resume checks an overdue rest immediately. */
+    private suspend fun watchRest() {
+        _state.map { (it as? WorkoutState.Recording)?.let { row -> row.resting && !row.paused } == true }
+            .distinctUntilChanged().collectLatest { resting ->
+                if (resting) {
+                    while (true) {
+                        checkRest()
+                        delay(1_000)
+                    }
+                }
+            }
+    }
+
     private fun checkRest() {
         val r = _state.value as? WorkoutState.Recording ?: return
         if (restEnded(r) == null) return
@@ -1010,7 +1043,7 @@ class WorkoutSession(
         val setEnd = last?.end
         val over = until != null && setEnd != null &&
             org.openstrap.app.data.Strength.restOver(restRule(r.workout), setEnd, until, window, now())
-        if (!over || last == null) return null
+        if (!over) return null
         return r.copy(sets = r.sets.dropLast(1) + last.copy(restEnd = now()), restUntil = null)
     }
 
@@ -1171,6 +1204,7 @@ class WorkoutSession(
     private val _route = MutableStateFlow(LiveRoute.from())
     val route: StateFlow<List<Route.Point>> = _route
     private var savedPoints = 0
+    private var preview: RollingTrack? = null
 
     /** Every live reading of this workout (time, bpm), refreshed each flush: the route's colours and the splits. */
     private val _history = MutableStateFlow<List<Pair<Long, Int>>>(emptyList())
@@ -1210,7 +1244,9 @@ class WorkoutSession(
         }
         // Persist any pending points first. An unchanged paused session has no new distance to report.
         if (r.paused && pausedDistance === w) return
-        val (meters, fromSteps) = WorkoutDistance.shown(w, now(), track()) ?: return
+        val current = track()
+        val line = if (!ending) preview?.update(current.route as LiveRoute) else null
+        val (meters, fromSteps) = WorkoutDistance.shown(w, now(), current, line) ?: return
         pausedDistance = w.takeIf { r.paused }
         if (r.race != null) raceProgress(r, meters, fromSteps)
         // A distance goal buzzes at halfway and once reached; when is kept for the summary.
@@ -1249,6 +1285,7 @@ class WorkoutSession(
      */
     private suspend fun begin(
         w0: AppWorkout, maxHr: Int, seed: List<Pair<Long, Int>> = emptyList(),
+        racing: Boolean,
         setup: (WorkoutState.Recording) -> WorkoutState.Recording = { it },
     ) {
         // Waited for, so the calm down's own switch-off can't land after this workout turns the stream on.
@@ -1260,7 +1297,12 @@ class WorkoutSession(
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
         // No permission or no GPS provider: the workout says it doesn't use GPS, and measures from the strap's steps.
         _gps.value = GpsState.Off
-        if (w0.useGps) location.rate = catching { settings.gpsRate.first() }.getOrDefault(org.openstrap.app.data.GpsRate.Precision)
+        if (w0.useGps) {
+            val selected = catching { settings.gpsRate.first() }.getOrDefault(GpsRate.Precision)
+            location.walking = w0.sportType in org.openstrap.app.data.SportTypes.WALKS
+            location.rate = if (selected == GpsRate.Adaptive && (racing || w0.structure != null)) GpsRate.Precision else selected
+        }
+        preview = if (w0.useGps && location.rate == GpsRate.Adaptive) RollingTrack() else null
         val startGps = w0.useGps && w0.pausedAt == null
         val w = if (startGps && !location.start()) {
             log("workout: GPS not available, distance from the strap's steps")
@@ -1290,9 +1332,7 @@ class WorkoutSession(
         // Not autoConnect: a Disconnect the user chose holds, and the Ready screen offers Connect.
         strap.backgroundConnect()
         // The CPU must keep up with the strap's readings and the flushes while the screen is off.
-        wake = context.getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
-        PowerStats.wake.start(MAX_WAKE_MS)
+        holdRecordingLock()
         watchForCar()
         restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
@@ -1323,14 +1363,8 @@ class WorkoutSession(
                 }
             }
             launch { countKcal(w, maxHr, this) }
-            // Strength rest is timed to the second, not to the flush.
-            if (w.sportType in org.openstrap.app.data.SportTypes.STRENGTH) launch {
-                while (isActive) {
-                    delay(1_000)
-                    _state.waitWhilePaused()
-                    checkRest()
-                }
-            }
+            launch { watchPausePower(w.start) }
+            if (w.sportType in org.openstrap.app.data.SportTypes.STRENGTH) launch { watchRest() }
             // So are a structured workout's rounds, screen on or off.
             if (org.openstrap.app.data.Structure.parse(w.structure) != null) launch {
                 while (isActive) {
@@ -1490,6 +1524,7 @@ class WorkoutSession(
     /** [keepLive]: the live heart rate stays on for the calm down after the end ([watchCalmDown]). */
     private fun stop(keepLive: Boolean = false) {
         KeepRecordingNotice.clear(context)
+        preview = null
         _lastCue.value = null
         location.stop()
         _gps.value = GpsState.Off
@@ -1499,9 +1534,8 @@ class WorkoutSession(
         recordJob = null
         synchronized(buffer) { buffer.clear() }
         if (!keepLive) strap.setWorkoutActive(false)
-        wake?.takeIf { it.isHeld }?.release()
-        PowerStats.wake.stop()
-        wake = null
+        releaseRecordingLock()
+        releasedDuringPause = false
         _recent.value = emptyList()
         minimized.value = false
     }
@@ -1561,6 +1595,26 @@ class WorkoutSession(
                 flushDropping = dropped > 0
                 setSaved(SavePart.HeartRate, failed = true)
             }
+    }
+
+    /** Cancel a pending release on resume. A late callback must never touch another workout. */
+    private suspend fun watchPausePower(start: Long) {
+        kotlinx.coroutines.flow.combine(_state, pausePowerTrial) { state, enabled ->
+            val r = state as? WorkoutState.Recording
+            r?.workout?.pausedAt?.takeIf { enabled && !r.saveFailed && r.workout.start == start }
+        }.distinctUntilChanged().collectLatest { pause ->
+            if (pause != null) delay(pauseCooldownMs)
+            lock.withLock {
+                val r = _state.value as? WorkoutState.Recording ?: return@withLock
+                if (r.workout.start != start || ending) return@withLock
+                if (pause == null && releasedDuringPause) holdRecordingLock()
+                val samePause = pause != null && r.workout.pausedAt == pause
+                if (samePause && pausePowerTrial.value && canSleep(r)) {
+                    releaseRecordingLock()
+                    releasedDuringPause = true
+                }
+            }
+        }
     }
 
     /** Wait for resume only after the lock-protected flush has drained both queues. */
@@ -1640,6 +1694,7 @@ class WorkoutSession(
         const val LEFT_RECORDING_S = 2 * 3600L
         /** How long a workout left recording waits for a sync to bring the strap's history. */
         const val LEFT_WAIT_MS = 10 * 60_000L
+        private const val PAUSE_COOLDOWN_MS = 60_000L
         /** A safety net should end() never come; the strap's battery is long gone by then. */
         const val MAX_WAKE_MS = 12 * 3600_000L
     }

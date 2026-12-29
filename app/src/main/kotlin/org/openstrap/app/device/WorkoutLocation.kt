@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import org.openstrap.app.data.GpsRate
 import org.openstrap.app.data.Route
 
 /**
@@ -27,7 +28,10 @@ import org.openstrap.app.data.Route
 class WorkoutLocation(private val context: Context, private val onFix: (Route.Point) -> Unit) {
     private val manager = context.getSystemService(LocationManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
-    internal var rate = org.openstrap.app.data.GpsRate.Precision
+    internal var rate = GpsRate.Precision
+    internal var walking = false
+    private var adaptive: AdaptiveGps? = null
+    private var interval = rate.intervalMs
     private var listening = false
     private var mockFixes = 0
     private var fixes = 0
@@ -62,7 +66,18 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
             return
         }
         fixes++
-        onFix(point(l))
+        val point = point(l)
+        onFix(point)
+        val next = adaptive?.next(point)?.intervalMs ?: return
+        val provider = source
+        if (listening && provider != null && next != interval) {
+            // Keep the old listener if Android rejects the new request. Discard callbacks queued by the old listener.
+            val old = listener
+            if (request(provider, next)) {
+                old?.let { runCatching { manager?.removeUpdates(it) } }
+                PowerStats.rateChanges.incrementAndGet()
+            }
+        }
     }
 
     /** False without permission or a GPS provider; the workout then measures distance from the strap's steps. */
@@ -71,6 +86,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     fun start(resuming: Boolean = false): Boolean {
         if (listening || !granted(context) || manager?.isProviderEnabled(LocationManager.GPS_PROVIDER) != true) return listening
         if (!resuming) warmUp(manager)
+        adaptive = if (rate == GpsRate.Adaptive) AdaptiveGps(walking) else null
         mockFixes = 0
         fixes = 0
         val fused = runCatching { manager.isProviderEnabled(FUSED) }.getOrDefault(false) && request(FUSED)
@@ -85,7 +101,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
      * at balanced power, which may never turn the GPS chip on.
      */
     @SuppressLint("MissingPermission")
-    private fun request(provider: String): Boolean {
+    private fun request(provider: String, period: Long = rate.intervalMs): Boolean {
         val m = manager ?: return false
         // A queued callback from before a pause must not add a fix to a resumed workout.
         val next = object : LocationListener {
@@ -97,12 +113,13 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         }
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val request = LocationRequest.Builder(rate.intervalMs).setMinUpdateIntervalMillis(rate.intervalMs)
+                val request = LocationRequest.Builder(period).setMinUpdateIntervalMillis(period)
                     .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
                 m.requestLocationUpdates(provider, request, context.mainExecutor, next)
             } else {
-                m.requestLocationUpdates(provider, rate.intervalMs, 0f, next, Looper.getMainLooper())
+                m.requestLocationUpdates(provider, period, 0f, next, Looper.getMainLooper())
             }
+            interval = period
             listener = next
             source = provider
         }.isSuccess

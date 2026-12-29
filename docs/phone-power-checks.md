@@ -1,4 +1,4 @@
-# Phone battery checks for 3.7
+# Phone battery checks
 
 Training → Phone battery counts starts and time while the phone is awake. Refresh takes a snapshot.
 Android can run several components together, so adding those times does not measure the phone’s battery drain.
@@ -9,7 +9,7 @@ The counters reset with the process. They are never saved or exported.
 1. Record the phone model, Android version, strap firmware, app revision and settings. Use the same strap,
    starting phone charge range, display settings, network conditions and route. Keep charging off during the test.
 2. For a baseline use the previous build with one-second GPS. Repeat on this build in Precision mode before
-   trying Balanced and Endurance. Repeat each route both ways. Compare distance, pace, missed turns and time
+   trying Balanced, Endurance and Adaptive. Repeat each route both ways. Compare distance, pace, missed turns and time
    until the first useful point. Lower fix coverage is expected with a longer requested interval.
 3. For each run note elapsed and active time, live and recovered heart coverage, longest gap and battery change
    on each device. Check the phone’s Android battery statistics. Keep the raw records local.
@@ -20,6 +20,24 @@ The counters reset with the process. They are never saved or exported.
    subscription settles, alerts occur once and a later sync backfills missing minutes.
 6. With Health Connect already enabled, compare an unchanged export, a growing hour and a trimmed workout.
    Verify updates and deletions without duplicate records. With export disabled there should be no export work.
+
+## Adaptive GPS and pause checks
+
+Start a regular outdoor walk or run in **Adaptive** with route saving enabled for the comparison.
+Start and resume should request one-second fixes. After 24 seconds of steady movement with good fixes,
+expect three seconds on runs or up to eight on walks. Try a sharp turn, a speed change and poor reception.
+Check that the request returns to one second when the change is detected. Race and structured workouts
+should stay at one second. Actual fix intervals depend on Android. Compare the saved track with Precision
+and check **GPS rate changes**. The live preview may differ slightly from the final full-route calculation.
+
+Repeat a screen-off pause with **Try pause savings** off, then on. Check pauses under and over one minute.
+Only the latter should allow the recording wake lock to release, after pending writes succeed. Resume from
+the strap and from the phone. Check that recording restarts, no samples were lost and the next pause works.
+Restart the process and verify the option is off again.
+
+Record **Status updates** during a steady workout. Check prompt updates on pause, resume, rest, save failure
+and end. For Health Connect, repeat an unchanged sleep export and check **Unchanged records skipped**.
+Edit a sleep period and verify changes still reach Health Connect.
 
 ## Testing a background workout start
 

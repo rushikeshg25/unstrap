@@ -32,6 +32,9 @@ internal class UsageTimer(private val clock: () -> Long = { System.nanoTime() / 
 }
 
 internal object PowerStats {
+    val rateChanges = java.util.concurrent.atomic.AtomicInteger()
+    val reposts = java.util.concurrent.atomic.AtomicInteger()
+    val skipped = java.util.concurrent.atomic.AtomicInteger()
     val connection = UsageTimer()
     val stream = UsageTimer()
     val location = UsageTimer()

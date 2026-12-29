@@ -115,7 +115,7 @@ class WorkoutSessionTest {
         restoreRetryMs: Long = WorkoutSession.RESTORE_RETRY_MS,
     ) = WorkoutSession(
         on, dao, settings, strap, MaxHeartRates(dao, flowOf(profile())), clock = { clock.now }, scope = scope,
-        leftWaitMs = leftWaitMs, restoreRetryMs = restoreRetryMs,
+        leftWaitMs = leftWaitMs, restoreRetryMs = restoreRetryMs, pauseCooldownMs = 40,
     )
 
     private fun <T> StateFlow<T>.await(what: String = "state", predicate: (T) -> Boolean): T = runBlocking {
@@ -149,6 +149,29 @@ class WorkoutSessionTest {
             shadowOf(it).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
             shadowOf(it).setProviderEnabled("fused", false)
         }
+    }
+
+    @Test
+    fun optionalPowerTrialReacquiresOnResumeAndOnOptOut() {
+        val s = session()
+        assertFalse(s.pausePowerTrial.value)
+        s.start(sportType = SportTypes.WALK)
+        s.recording()
+        clock.advance(Duration.ofSeconds(120))
+        s.pausePowerTrial.value = true
+        s.pause()
+        s.recording { it.paused }
+        runBlocking { withTimeout(WAIT_MS) { while (!s.releasedDuringPause) delay(5) } }
+        s.pausePowerTrial.value = false
+        runBlocking { withTimeout(WAIT_MS) { while (s.releasedDuringPause) delay(5) } }
+        s.pausePowerTrial.value = true
+        runBlocking { withTimeout(WAIT_MS) { while (!s.releasedDuringPause) delay(5) } }
+        clock.advance(Duration.ofSeconds(90))
+        s.resume()
+        s.recording { !it.paused }
+        assertFalse(s.releasedDuringPause)
+        s.end()
+        s.state.await { it is WorkoutState.Ended }
     }
 
     @Test

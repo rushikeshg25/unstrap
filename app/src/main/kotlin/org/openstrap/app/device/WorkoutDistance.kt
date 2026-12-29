@@ -30,11 +30,11 @@ internal object WorkoutDistance {
      * Metres over [w]'s shown range (to [now] while it records), and whether any came from steps. Null when nothing
      * says, so the stored figure stands.
      */
-    fun shown(w: AppWorkout, now: Long, track: Track): Pair<Float, Boolean>? {
+    fun shown(w: AppWorkout, now: Long, track: Track, preview: List<Route.Point>? = null): Pair<Float, Boolean>? {
         val from = w.from
         val to = w.end ?: now
         // Smoothing retains the first settled timestamp. Reuse this snapshot for the distance and the step prefix.
-        val course = Route.track(track.route)
+        val course = preview ?: Route.track(track.route)
         val gps = course.isNotEmpty()
         val since = if (gps) track.routeSince else track.stepsSince
         val lo = maxOf(from, since)

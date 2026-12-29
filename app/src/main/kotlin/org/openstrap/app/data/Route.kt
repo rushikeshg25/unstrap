@@ -91,9 +91,12 @@ object Route {
         // A live workout's route is one list per fix, read by the screen, the map, the splits and the glance alike:
         // the last one's track is kept, so a fix is smoothed once, not once for each of them.
         lastTrack?.let { (from, track) -> if (from === points) return track }
-        val smoothed = smooth(clean(points))
+        return moving(smooth(clean(points))).also { lastTrack = points to it }
+    }
+
+    internal fun moving(smoothed: List<Point>): List<Point> {
         val still = still(smoothed)
-        return smoothed.filterIndexed { i, _ -> !still[i] || i == 0 || !still[i - 1] }.also { lastTrack = points to it }
+        return smoothed.filterIndexed { i, _ -> !still[i] || i == 0 || !still[i - 1] }
     }
 
     @Volatile private var lastTrack: Pair<List<Point>, List<Point>>? = null

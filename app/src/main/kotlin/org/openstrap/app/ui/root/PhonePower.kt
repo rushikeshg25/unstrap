@@ -30,6 +30,7 @@ internal fun PhonePower(hooks: PageHooks) {
     Choices {
         GpsRate.entries.forEach { value ->
             val title = when (value) {
+                GpsRate.Adaptive -> R.string.gps_adaptive
                 GpsRate.Precision -> R.string.gps_precision
                 GpsRate.Balanced -> R.string.gps_balance
                 GpsRate.Endurance -> R.string.gps_endurance
@@ -39,12 +40,17 @@ internal fun PhonePower(hooks: PageHooks) {
             }, variant = ChipVariant.Choice, selected = rate == value)
         }
     }
+    if (rate == GpsRate.Adaptive) TrainingNote(stringResource(R.string.gps_adaptive_note))
     if (failed) TrainingNote(stringResource(R.string.training_write_error))
     val trial = hooks.container.backgroundSteps
     val enabled by trial.collectAsStateWithLifecycle()
     TrainingTitle(stringResource(R.string.steps_trial))
     TrainingNote(stringResource(R.string.steps_trial_note))
     HaloChip(stringResource(R.string.steps_trial_option), { trial.value = !enabled }, variant = ChipVariant.Choice, selected = enabled)
+    val pauseTrial = hooks.container.workout.pausePowerTrial
+    val release by pauseTrial.collectAsStateWithLifecycle()
+    TrainingNote(stringResource(R.string.pause_trial_note))
+    HaloChip(stringResource(R.string.pause_trial), { pauseTrial.value = !release }, variant = ChipVariant.Choice, selected = release)
     PowerTimers()
 }
 
@@ -64,5 +70,13 @@ private fun PowerTimers() {
         val time = Units.workoutClock(java.util.concurrent.TimeUnit.MILLISECONDS.toSeconds(value.millis))
         FactRow(stringResource(title), stringResource(R.string.usage_pair, value.starts, time))
     }
-    HaloButton(stringResource(R.string.usage_update), { readings = timers.mapValues { it.value.snapshot() } })
+    fun counts() = listOf(PowerStats.rateChanges.get(), PowerStats.reposts.get(), PowerStats.skipped.get())
+    var counters by remember { mutableStateOf(counts()) }
+    listOf(R.string.gps_changes, R.string.power_posts, R.string.power_skipped).forEachIndexed { index, label ->
+        FactRow(stringResource(label), counters[index].toString())
+    }
+    HaloButton(stringResource(R.string.usage_update), {
+        readings = timers.mapValues { it.value.snapshot() }
+        counters = counts()
+    })
 }

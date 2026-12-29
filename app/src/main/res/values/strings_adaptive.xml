@@ -1,0 +1,9 @@
+<resources>
+    <string name="gps_adaptive">Adaptive</string>
+    <string name="gps_adaptive_note">Starts at 1 second. Steady runs use 3 seconds and walks up to 8. Races and intervals stay at 1 second.</string>
+    <string name="pause_trial">Try pause savings</string>
+    <string name="pause_trial_note">Experimental. Let the phone sleep after a minute paused with all data saved. Test reconnection before relying on it. Resets on app restart.</string>
+    <string name="gps_changes">GPS rate changes</string>
+    <string name="power_posts">Status updates</string>
+    <string name="power_skipped">Unchanged records skipped</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="gps_adaptive">Adaptativo</string>
+    <string name="gps_adaptive_note">Empieza con 1 segundo. En carreras constantes usa 3 y al caminar hasta 8. En competiciones e intervalos mantiene 1 segundo.</string>
+    <string name="pause_trial">Probar ahorro en pausa</string>
+    <string name="pause_trial_note">Experimental. Permite que el teléfono repose tras un minuto en pausa con los datos guardados. Comprueba la reconexión. Se desactiva al reiniciar la app.</string>
+    <string name="gps_changes">Cambios de GPS</string>
+    <string name="power_posts">Avisos de estado</string>
+    <string name="power_skipped">Registros omitidos sin cambios</string>
+</resources>

@@ -6,6 +6,21 @@ import org.openstrap.app.data.GpsRate
 import org.openstrap.app.data.Route
 
 class LiveRouteTest {
+    @Test fun rollingDistanceStaysCloseAndRestartsExactlyOnLatePoints() {
+        val rolling = RollingTrack()
+        var route = LiveRoute.from()
+        for (t in 0L..1200L) {
+            val lon = if (t > 600) (t - 600) / 38000.0 else 0.0
+            route = route.append(Route.Point(t, t.coerceAtMost(600) / 38000.0, lon, 4f))
+            if (t % 10L == 0L) rolling.update(route)
+        }
+        val preview = Route.distanceOnTrack(rolling.update(route), emptyList())
+        assertEquals(Route.distance(route), preview, 0.5)
+        route = route.append(Route.Point(300, 2.0, 3.0, 3f))
+        assertEquals(Route.track(route), rolling.update(route))
+        assertEquals(emptyList<Route.Point>(), rolling.update(LiveRoute.from()))
+    }
+
     @Test fun matchesBatchEvenAfterLateFixesAndJumps() {
         var route = LiveRoute.from()
         val raw = mutableListOf<Route.Point>()
