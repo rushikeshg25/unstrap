@@ -70,6 +70,7 @@ class AutoBackupFolderTest {
     @Before fun setUp() {
         dir = folder.newFolder("Backups")
         FolderProvider.root = dir
+        FolderProvider.allowRename = true
         val info = ProviderInfo().apply {
             authority = AUTHORITY; exported = true; grantUriPermissions = true
             readPermission = android.Manifest.permission.MANAGE_DOCUMENTS
@@ -138,6 +139,15 @@ class AutoBackupFolderTest {
         assertEquals(others.toSet() + dated(0L..10), names())
     }
 
+    @Test fun `failed renames never discard the old archive or the only recovery copy`() = runBlocking {
+        val original = File(dir, BackupFiles.name(today)).apply { writeText("original") }
+        val recovery = File(dir, BackupFiles.asideName(today.minusDays(1))).apply { writeText("recovery") }
+        FolderProvider.allowRename = false
+        backup.run()
+        assertEquals("original", original.readText())
+        assertEquals("recovery", recovery.readText())
+    }
+
     @Test fun `an old backup left moved aside is put back`() = runBlocking {
         val yesterday = today.minusDays(1)
         File(dir, BackupFiles.asideName(yesterday)).writeText("aside")
@@ -183,7 +193,10 @@ class AutoBackupFolderTest {
             val name = extras.getString(Document.COLUMN_DISPLAY_NAME)
             val result = when (method) {
                 "android:createDocument" -> File(at, name!!).also { it.createNewFile() }
-                "android:renameDocument" -> File(at.parentFile, name!!).also { check(!it.exists() && at.renameTo(it)) }
+                "android:renameDocument" -> {
+                    check(allowRename)
+                    File(at.parentFile, name!!).also { check(!it.exists() && at.renameTo(it)) }
+                }
                 "android:deleteDocument" -> null.also { at.deleteRecursively() }
                 else -> error(method)
             }
@@ -201,6 +214,7 @@ class AutoBackupFolderTest {
         companion object {
             const val ROOT = "root"
             lateinit var root: File
+            var allowRename = true
         }
     }
 

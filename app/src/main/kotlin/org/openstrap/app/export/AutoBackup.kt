@@ -141,21 +141,20 @@ class AutoBackup(
         var written = false
         try {
             (resolver.openOutputStream(temp.uri, "w") ?: throw Failed(BackupFailure.CantWrite)).use { backups.writeZip(it) }
-            // A second run on the same day replaces the first, but only once the new one is in place: the old one is
-            // moved aside, and put back if the new one can't be written. A provider that can't rename deletes it first,
-            // as before: the new one is complete by then.
+            // Never sacrifice a previous archive if the provider cannot put it safely out of the way.
             val aside = BackupFiles.asideName(today)
+            if (dir.findFile(aside) != null) throw Failed(BackupFailure.CantWrite)
             val previous = dir.findFile(name)
-            val movedAside = previous != null && previous.renameTo(aside)
-            if (previous != null && !movedAside && !previous.delete()) throw Failed(BackupFailure.CantWrite)
+            if (previous != null && !previous.renameTo(aside)) throw Failed(BackupFailure.CantWrite)
             var installed = false
             try {
                 if (!temp.renameTo(name)) copyAs(dir, temp, name)
+                if (dir.findFile(name)?.isFile != true) throw Failed(BackupFailure.CantWrite)
                 installed = true
             } finally {
-                if (!installed && movedAside) runCatching { dir.findFile(aside)?.renameTo(name) }
+                if (!installed && previous != null) runCatching { dir.findFile(aside)?.renameTo(name) }
             }
-            dir.findFile(aside)?.let(::deleteQuietly)
+            if (previous != null) dir.findFile(aside)?.let(::deleteQuietly)
             written = true
         } finally {
             // Failed or cancelled part way: the temp copy goes, and the failure itself is what's reported.
@@ -246,7 +245,9 @@ class AutoBackup(
 private fun clearLeftovers(dir: DocumentFile) {
     for (left in dir.listFiles().filter { it.isFile && it.name?.let(BackupFiles::isTemp) == true }) {
         val was = left.name?.let(BackupFiles::asideOf)
-        if (was == null || dir.findFile(was) != null || !left.renameTo(was)) left.delete()
+        // A provider can refuse a rename. Preserve the only recoverable copy on failure.
+        if (was == null) left.delete()
+        else if (dir.findFile(was) == null) left.renameTo(was)
     }
 }
 
