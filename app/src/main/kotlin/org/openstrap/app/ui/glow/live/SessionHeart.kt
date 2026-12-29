@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +24,6 @@ import org.openstrap.app.ui.glow.HaloSheet
 import org.openstrap.app.ui.glow.ZonesBlock
 import org.openstrap.app.ui.workout.ZONE_COLORS
 import org.openstrap.app.ui.workout.ZoneSeconds
-
-/** Both lists are frozen snapshots published by the recording, never mutated in place. */
-@Immutable
-internal data class SessionSamples(val history: List<Pair<Long, Int>>, val recent: List<Pair<Long, Int>>)
 
 /** Build only while open. Reuse the recording's periodic history snapshot and append just its new live seconds. */
 @Composable
