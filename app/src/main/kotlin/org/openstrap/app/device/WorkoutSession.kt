@@ -331,7 +331,7 @@ class WorkoutSession(
             _history.value = live
             window = live.filter { it.first >= now - STOP_WINDOW_S }
             // What was stored stands for the time before now, and the distance adds to it.
-            _route.update { RecordingList.from(restored) }
+            _route.update { LiveRoute.from(restored) }
             savedPoints = _route.value.size
             trackFrom(w, routeSince = if (w.keepRoute) w.start else now, stepsSince = now, before = w)
             // A restart mustn't ask at once about a stop it can't see the start of.
@@ -396,7 +396,7 @@ class WorkoutSession(
                     useGps = useGps, keepRoute = useGps && keepRoute,
                     rest = rest?.code, setsTarget = setsTarget, structure = structure,
                 )
-                _route.update { RecordingList.from() }
+                _route.update { LiveRoute.from() }
                 savedPoints = 0
                 trackFrom(w, routeSince = w.start, stepsSince = w.start, before = null)
                 allReadings.value = RecordingList.from()
@@ -1163,7 +1163,7 @@ class WorkoutSession(
     private var coach = org.openstrap.app.data.Coach(null)
 
     /** This workout's GPS fixes, oldest first: for distance, pace and the map; saved only when the route is kept. */
-    private val _route = MutableStateFlow(RecordingList.from<Route.Point>())
+    private val _route = MutableStateFlow(LiveRoute.from())
     val route: StateFlow<List<Route.Point>> = _route
     private var savedPoints = 0
 
@@ -1255,6 +1255,7 @@ class WorkoutSession(
         heightCm = catching { settings.profile.first().heightCm }.onFailure { log("workout: height not read: $it") }.getOrNull()
         // No permission or no GPS provider: the workout says it doesn't use GPS, and measures from the strap's steps.
         _gps.value = GpsState.Off
+        if (w0.useGps) location.rate = catching { settings.gpsRate.first() }.getOrDefault(org.openstrap.app.data.GpsRate.Precision)
         val startGps = w0.useGps && w0.pausedAt == null
         val w = if (startGps && !location.start()) {
             log("workout: GPS not available, distance from the strap's steps")

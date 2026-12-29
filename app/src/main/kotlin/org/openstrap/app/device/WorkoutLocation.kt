@@ -16,7 +16,7 @@ import android.util.Log
 import org.openstrap.app.data.Route
 
 /**
- * Location for an outdoor workout through Android's location service. Fixes go to [onFix] once a second while
+ * Location for an outdoor workout through Android's location service. Fixes go to [onFix] at the chosen interval while
  * [start]ed. Off unless the wearer turned GPS on for this workout.
  *
  * Like Zepp (native 01 §2.1), it starts on the fused provider, which seeds the GPS chip with a Wi-Fi and cell
@@ -27,6 +27,7 @@ import org.openstrap.app.data.Route
 class WorkoutLocation(private val context: Context, private val onFix: (Route.Point) -> Unit) {
     private val manager = context.getSystemService(LocationManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
+    internal var rate = org.openstrap.app.data.GpsRate.Precision
     private var listening = false
     private var mockFixes = 0
     private var fixes = 0
@@ -79,7 +80,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     }
 
     /**
-     * Updates once a second at high accuracy. From API 31 that has to be asked for: the plain overload leaves fused
+     * Updates at high accuracy. From API 31 that has to be asked for: the plain overload leaves fused
      * at balanced power, which may never turn the GPS chip on.
      */
     @SuppressLint("MissingPermission")
@@ -95,10 +96,11 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         }
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val request = LocationRequest.Builder(INTERVAL_MS).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
+                val request = LocationRequest.Builder(rate.intervalMs).setMinUpdateIntervalMillis(rate.intervalMs)
+                    .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
                 m.requestLocationUpdates(provider, request, context.mainExecutor, next)
             } else {
-                m.requestLocationUpdates(provider, INTERVAL_MS, 0f, next, Looper.getMainLooper())
+                m.requestLocationUpdates(provider, rate.intervalMs, 0f, next, Looper.getMainLooper())
             }
             listener = next
             source = provider
@@ -128,7 +130,6 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
     }
 
     companion object {
-        private const val INTERVAL_MS = 1_000L
 
         /** How long fused gets to produce a location before plain GPS takes over, as in Zepp (native 01 §2.1). */
         internal const val FUSED_TIMEOUT_MS = 20_000L

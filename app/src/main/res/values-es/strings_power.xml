@@ -1,0 +1,9 @@
+<resources>
+    <string name="phone_power">Batería del móvil</string>
+    <string name="phone_power_note">Ubicación y energía al entrenar</string>
+    <string name="gps_rate">Intervalo GPS</string>
+    <string name="gps_tradeoff">Se aplica a la próxima grabación con GPS. Menos muestras pueden ahorrar batería, perder giros, retrasar la distancia y afectar el ritmo.</string>
+    <string name="gps_precision">Precisión 1 s</string>
+    <string name="gps_balance">Equilibrio 3 s</string>
+    <string name="gps_endurance">Ahorro 8 s</string>
+</resources>

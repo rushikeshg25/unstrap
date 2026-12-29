@@ -56,6 +56,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Calibration(R.string.compare_title, R.string.compare_title_note),
     Experiments(R.string.trial_title, R.string.trial_title_note),
     Focus(R.string.focus_title, R.string.focus_title_note),
+    Power(R.string.phone_power, R.string.phone_power_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -158,6 +159,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Calibration -> CalibrationPanel(history, requireNotNull(data.recovery))
         Tool.Experiments -> Experiments(hooks, history, data.tags, requireNotNull(data.recovery))
         Tool.Focus -> LoadPanel(hooks, history, data.tags)
+        Tool.Power -> PhonePower(hooks)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
