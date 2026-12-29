@@ -26,6 +26,16 @@ class BatteryHistoryTest {
         assertEquals(8, history.trainingDrop())
     }
 
+    @Test fun legacyHistoryCompactsOnTheNextChange() {
+        val old = (0 until 768).joinToString(";") { "${1800000000L + it},${it % 101},false,true,true" }
+        val history = BatteryHistory.decode(old)
+        val compact = history.encode()
+        assertEquals(768, history.points.size)
+        assertEquals(history, BatteryHistory.decode(compact))
+        org.junit.Assert.assertTrue(compact.length * 2 < old.length)
+        assertEquals(emptyList<BatteryPoint>(), BatteryHistory.decode("1.-2;-.0;99999999.zzz").points)
+    }
+
     @Test fun boundsHistoryAndHandlesDeviceClockChanges() {
         val history = BatteryHistory().append(start).append(start.copy(at = 2, newLink = false))
         assertEquals(1, history.points.size)

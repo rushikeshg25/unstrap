@@ -604,7 +604,9 @@ class SettingsStore private constructor(private val store: DataStore<Preferences
     internal suspend fun recordBattery(point: BatteryPoint) {
         store.edit { prefs ->
             val old = prefs[batteryLog] ?: return@edit
-            prefs[batteryLog] = BatteryHistory.decode(old).append(point).encode()
+            val history = BatteryHistory.decode(old)
+            val next = history.append(point)
+            if (next !== history) prefs[batteryLog] = next.encode()
         }
     }
 
