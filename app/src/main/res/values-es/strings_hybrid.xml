@@ -13,4 +13,7 @@
     <string name="hybrid_time">%1$s, %2$d min</string>
     <string name="hybrid_clash">Días intensos juntos. Considera torso o descanso antes de correr.</string>
     <string name="hybrid_help">Elige días de carrera y una rutina de fuerza. Incluye semanas suaves y descanso antes de competir. Inicio sin GPS.</string>
+    <string name="hybrid_done">Últimos 7 días según el plan actual, carreras %1$d de %2$d, fuerza %3$d de %4$d</string>
+    <string name="hybrid_missed">Si perdiste un día, retoma la próxima sesión sin acumular días intensos.</string>
+    <string name="hybrid_met">Registraste cada día previsto. Conserva los días de recuperación.</string>
 </resources>

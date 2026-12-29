@@ -52,6 +52,19 @@ internal data class HybridPlan(val event: LocalDate, val weeks: Int, val peak: I
         }
     }
 
+    data class Review(val runs: Int, val plannedRuns: Int, val lifts: Int, val plannedLifts: Int) {
+        val missed get() = runs < plannedRuns || lifts < plannedLifts
+        val hasPlan get() = plannedRuns + plannedLifts > 0
+    }
+
+    /** Compare distinct completed dates to the current plan. A double session cannot cover a different date. */
+    fun review(today: LocalDate, runs: Set<DayOfWeek>, ran: Set<LocalDate>, lifted: Set<LocalDate>): Review {
+        val dates = (1L..WEEK.toLong()).map { today.minusDays(it) }.groupBy { day(it, runs).kind }
+        val running = listOf(Kind.Quality, Kind.Easy, Kind.LongRun).flatMap { dates[it].orEmpty() }
+        val gym = dates[Kind.Gym].orEmpty()
+        return Review(running.count { it in ran }, running.size, gym.count { it in lifted }, gym.size)
+    }
+
     fun conflict(yesterday: Day, day: Day) =
         day.kind in setOf(Kind.Quality, Kind.LongRun) && yesterday.kind in setOf(Kind.Gym, Kind.Quality, Kind.LongRun)
 

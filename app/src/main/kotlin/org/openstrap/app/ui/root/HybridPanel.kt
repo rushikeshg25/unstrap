@@ -43,16 +43,22 @@ internal fun HybridPanel(hooks: PageHooks, week: WeekPlan, recovery: RecoveryRes
         }
     }
     val workouts by hooks.workoutsVm.workouts.collectAsStateWithLifecycle()
-    val start = Days.start(today.minusDays(WEEK - 1), zone)
-    val end = Days.end(today, zone)
+    val start = Days.start(today.minusDays(WEEK), zone)
+    val end = Days.start(today, zone)
     val recent = workouts.filter { it.startedByYou && it.activeSeconds > 0 && it.shownStart in start until end }
     val running = recent.filter { it.workout.sportType in SportTypes.RUNS }
     val distance = running.sumOf { it.distanceMeters?.toDouble() ?: 0.0 } / KM
-    val lifting = recent.count { it.workout.sportType in SportTypes.STRENGTH }
-    TrainingNote(stringResource(R.string.hybrid_summary, running.size, distance, lifting))
+    val lifting = recent.filter { it.workout.sportType in SportTypes.STRENGTH }
+    TrainingNote(stringResource(R.string.hybrid_summary, running.size, distance, lifting.size))
     if (week.days.size !in 2..MAX_RUNS) {
         TrainingNote(stringResource(R.string.hybrid_choose))
         return
+    }
+    val report = plan.review(today, week.days, running.map { Days.date(it.shownStart, zone) }.toSet(),
+        lifting.map { Days.date(it.shownStart, zone) }.toSet())
+    if (report.hasPlan) {
+        TrainingNote(stringResource(R.string.hybrid_done, report.runs, report.plannedRuns, report.lifts, report.plannedLifts))
+        TrainingNote(stringResource(if (report.missed) R.string.hybrid_missed else R.string.hybrid_met))
     }
     val number = plan.week(today)
     if (number in 1..plan.weeks) TrainingTitle(stringResource(R.string.hybrid_week, number, plan.weeks))

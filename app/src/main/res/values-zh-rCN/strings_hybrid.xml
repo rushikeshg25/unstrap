@@ -13,4 +13,7 @@
     <string name="hybrid_time">%1$s，%2$d 分钟</string>
     <string name="hybrid_clash">连续高负荷日，跑前可考虑上肢训练或休息。</string>
     <string name="hybrid_help">选择跑步日及已保存的力量计划。包含减量周和赛前休息。此处启动不使用 GPS。</string>
+    <string name="hybrid_done">按当前计划计算，过去七天跑步 %1$d/%2$d 天，力量训练 %3$d/%4$d 天</string>
+    <string name="hybrid_missed">若错过计划，接着完成下一次训练，避免连续高强度训练。</string>
+    <string name="hybrid_met">已完成所有计划日。请保留恢复日。</string>
 </resources>

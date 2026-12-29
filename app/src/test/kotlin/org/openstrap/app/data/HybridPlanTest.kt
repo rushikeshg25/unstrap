@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HybridPlanTest {
+    @Test fun sevenCompletedDatesExcludeTodayAndOutOfPlanSessions() {
+        val today = LocalDate.of(2026, 8, 3)
+        val plan = HybridPlan(today.plusWeeks(2), 8, 65)
+        val days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)
+        val ran = setOf(today, today.minusDays(4), today.minusDays(8))
+        val review = plan.review(today, days, ran, setOf(today.minusDays(6)))
+        assertEquals(HybridPlan.Review(1, 2, 1, 2), review)
+        assertTrue(review.missed)
+        assertFalse(plan.review(today.minusWeeks(8), days, ran, emptySet()).hasPlan)
+    }
+
     @Test fun raceTaperAndRecoveryNeverStartAnUnwantedSession() {
         val event = LocalDate.of(2026, 8, 16)
         val selected = setOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SUNDAY)
