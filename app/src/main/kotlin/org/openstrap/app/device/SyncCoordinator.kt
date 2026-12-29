@@ -158,6 +158,7 @@ internal class SyncCoordinator(
         if (task !is SyncTask.Demand) lastStartMs = clock()
         log("sync: $task")
         running = true
+        PowerStats.sync.start()
         syncRecord.update { it.attempted(clock() / MILLIS_PER_SECOND) }
         // HistorySync writes into [inner]. The app sees its steps, but not how it ended before the work after it is done:
         // until then the coordinator is busy, so the header can't say Synced and offer Disconnect while it still writes.
@@ -191,6 +192,7 @@ internal class SyncCoordinator(
             // Everything a widget shows may have moved (widgets spec 7): they watch for this.
             syncEnded.tryEmit(Unit)
         } finally {
+            PowerStats.sync.stop()
             running = false
             forward.cancel()
             // A cancelled worker must not leave the state Running.

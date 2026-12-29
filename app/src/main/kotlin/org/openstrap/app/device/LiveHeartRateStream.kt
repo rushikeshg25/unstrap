@@ -142,6 +142,7 @@ internal class LiveHeartRateStream(
         if (!wireOpen.value) return
         withContext(NonCancellable) {
             if (connection.value is ConnectionState.Connected) stop(s, client)
+            PowerStats.stream.stop()
             wireOpen.value = false
         }
     }
@@ -155,6 +156,7 @@ internal class LiveHeartRateStream(
         synchronized(sources) { sources.reset() }
         openSession = s
         openClient = client
+        PowerStats.stream.start()
         wireOpen.value = true
         coroutineScope {
             launch { clearWhenStale() }

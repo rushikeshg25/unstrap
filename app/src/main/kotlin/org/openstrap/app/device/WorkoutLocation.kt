@@ -75,6 +75,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         fixes = 0
         val fused = runCatching { manager.isProviderEnabled(FUSED) }.getOrDefault(false) && request(FUSED)
         listening = fused || request(GPS)
+        if (listening) PowerStats.location.start()
         if (fused) handler.postDelayed(fallback, FUSED_TIMEOUT_MS)
         return listening
     }
@@ -125,6 +126,7 @@ class WorkoutLocation(private val context: Context, private val onFix: (Route.Po
         if (!listening) return
         removeListener()
         listening = false
+        PowerStats.location.stop()
         source = null
         if (mockFixes > 0) Log.i(TAG, "gps: dropped $mockFixes mock fixes")
     }

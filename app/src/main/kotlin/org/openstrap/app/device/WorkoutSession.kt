@@ -1284,6 +1284,7 @@ class WorkoutSession(
         // The CPU must keep up with the strap's readings and the flushes while the screen is off.
         wake = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "unstrap:workout").apply { acquire(MAX_WAKE_MS) }
+        PowerStats.wake.start(MAX_WAKE_MS)
         watchForCar()
         restingHr = catching { dao.restingHrIn(now() - RESTING_LOOKBACK_S, now(), java.time.ZoneId.systemDefault()).lastOrNull()?.bpm }
             .onFailure { log("workout: resting heart rate not read: $it") }.getOrNull() ?: DEFAULT_RESTING_HR
@@ -1341,6 +1342,8 @@ class WorkoutSession(
                 // Readings only append within a session. A flush still retries failed writes while paused.
                 _history.value = allReadings.value
                 if (++tick % STOP_CHECK_TICKS == 0) checkStopped()
+                val paused = _state.value as? WorkoutState.Recording
+                if (paused?.paused == true && canSleep(paused)) _state.waitWhilePaused()
             }
         }
     }
@@ -1488,6 +1491,7 @@ class WorkoutSession(
         synchronized(buffer) { buffer.clear() }
         if (!keepLive) strap.setWorkoutActive(false)
         wake?.takeIf { it.isHeld }?.release()
+        PowerStats.wake.stop()
         wake = null
         _recent.value = emptyList()
         minimized.value = false
@@ -1548,6 +1552,12 @@ class WorkoutSession(
                 flushDropping = dropped > 0
                 setSaved(SavePart.HeartRate, failed = true)
             }
+    }
+
+    /** Wait for resume only after the lock-protected flush has drained both queues. */
+    private fun canSleep(r: WorkoutState.Recording): Boolean {
+        val routePending = r.workout.keepRoute && savedPoints < _route.value.size
+        return !routePending && !r.saveFailed && synchronized(buffer) { buffer.isEmpty() }
     }
 
     /** Whether the last flush failed, and whether it had to drop readings, so a spell of failures is logged once. */

@@ -13,6 +13,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import org.openstrap.app.data.GpsRate
+import org.openstrap.app.device.PowerStats
+import org.openstrap.app.presentation.Units
+import org.openstrap.app.ui.glow.FactRow
+import org.openstrap.app.ui.glow.HaloButton
 import org.openstrap.app.data.catching
 
 @Composable
@@ -36,4 +40,24 @@ internal fun PhonePower(hooks: PageHooks) {
         }
     }
     if (failed) TrainingNote(stringResource(R.string.training_write_error))
+    PowerTimers()
+}
+
+@Composable
+private fun PowerTimers() {
+    val timers = remember {
+        mapOf(
+            R.string.usage_ble to PowerStats.connection, R.string.usage_stream to PowerStats.stream,
+            R.string.usage_location to PowerStats.location, R.string.usage_lock to PowerStats.wake,
+            R.string.usage_sync to PowerStats.sync, R.string.usage_export to PowerStats.export,
+        )
+    }
+    var readings by remember { mutableStateOf(timers.mapValues { it.value.snapshot() }) }
+    TrainingTitle(stringResource(R.string.usage_title))
+    TrainingNote(stringResource(R.string.usage_note))
+    readings.forEach { (title, value) ->
+        val time = Units.workoutClock(java.util.concurrent.TimeUnit.MILLISECONDS.toSeconds(value.millis))
+        FactRow(stringResource(title), stringResource(R.string.usage_pair, value.starts, time))
+    }
+    HaloButton(stringResource(R.string.usage_update), { readings = timers.mapValues { it.value.snapshot() } })
 }
