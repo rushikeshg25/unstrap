@@ -7,7 +7,8 @@ import org.openstrap.app.data.db.DayTagRow
 import org.openstrap.app.i18n.Strings
 
 enum class SetKind(val label: Int) {
-    Work(R.string.kind_work), Warm(R.string.kind_warm), Super(R.string.kind_super), Drop(R.string.kind_drop), Failure(R.string.kind_failure),
+    Work(R.string.kind_work), Warm(R.string.kind_warm), Super(R.string.kind_super),
+    Drop(R.string.kind_drop), Failure(R.string.kind_failure),
 }
 
 data class SetPlan(val kind: SetKind = SetKind.Work, val seconds: Long = Strength.Rest.DEFAULT.seconds) {
