@@ -48,7 +48,7 @@ class DayViewModelClockTest {
     private val clock = FixedClock(Instant.parse("2026-01-15T23:59:30Z"))
     private val jan15 = LocalDate.of(2026, 1, 15)
     private lateinit var db: OpenStrapDatabase
-    private val collectors = mutableListOf<Job>()
+    private val jobs = mutableListOf<Job>()
 
     @Before fun open() {
         Dispatchers.setMain(UnconfinedTestDispatcher(scheduler))
@@ -56,12 +56,13 @@ class DayViewModelClockTest {
     }
 
     @After fun close() {
-        endMain(collectors)
+        endMain(jobs)
         db.close()
     }
 
     private fun DayViewModel.watched(): DayViewModel = also { vm ->
-        collectors += CoroutineScope(Dispatchers.Main).launch { vm.state.collect {} }
+        jobs += CoroutineScope(Dispatchers.Main).launch { vm.state.collect {} }
+        jobs += checkNotNull(vm.viewModelScope.coroutineContext[Job])
     }
 
     private fun DayViewModel.awaitDay(date: LocalDate): DayUiState = runBlocking {
@@ -85,7 +86,6 @@ class DayViewModelClockTest {
         val vm = DayViewModel(RoomDayRepository(HealthRepository(db.healthDao()), LiveSteps(), steps), clock = { clock.clock }).watched()
         vm.awaitDay(jan15)
         assertTrue("read on $threads", threads.isNotEmpty() && threads.all { it.startsWith("DefaultDispatcher") })
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a screen left open on today moves to the new day at midnight`() {
@@ -94,7 +94,6 @@ class DayViewModelClockTest {
         nextMinute()
         val s = vm.awaitDay(jan15.plusDays(1))
         assertEquals(clock.today, s.date)
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     @Test fun `a day picked in the past stays put at midnight, and next day stops at the new today`() {
@@ -109,7 +108,6 @@ class DayViewModelClockTest {
         vm.awaitDay(jan15.plusDays(1))
         vm.nextDay()
         assertEquals(jan15.plusDays(1), vm.awaitDay(jan15.plusDays(1)).date)
-        vm.viewModelScope.coroutineContext[Job]?.cancel()
     }
 
     private companion object {

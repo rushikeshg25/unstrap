@@ -53,6 +53,7 @@ class HistorySync internal constructor(
     private val log: (String) -> Unit,
     /** Called for a newly synced workout the strap auto-detected, to notify about it (codemap 05 §8). */
     private val onAutoDetected: (Workout) -> Unit = {},
+    private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
 ) {
     constructor(
         session: ChannelSession,
@@ -154,11 +155,11 @@ class HistorySync internal constructor(
         // A session the strap ran alongside a phone workout has just come in: its figures replace the model's.
         catching {
             org.openstrap.app.data.WorkoutEffectEngine(dao)
-                .takeStrapEffects(System.currentTimeMillis() / 1000 - WORKOUT_LOOKBACK, WorkoutSession.LOCK)
+                .takeStrapEffects(nowSeconds() - WORKOUT_LOOKBACK, WorkoutSession.LOCK)
         }
             .onFailure { log("strap effect: $it") }
         // Sleep deleted over a week ago goes for good, and a copy the strap just sent again with it.
-        catching { org.openstrap.app.data.SleepSource(dao).purgeExpired(System.currentTimeMillis() / 1000) }
+        catching { org.openstrap.app.data.SleepSource(dao).purgeExpired(nowSeconds()) }
             .onSuccess { if (it > 0) log("history: removed $it sleep sessions deleted over a week ago") }
             .onFailure { log("deleted sleep: $it") }
         state.value = when {
@@ -167,7 +168,7 @@ class HistorySync internal constructor(
                 log("history: ${failedTypes.size} types failed: ${failedTypes.joinToString()}")
                 SyncState.Failed(Strings.app.get(R.string.system_sync_failed))
             }
-            else -> SyncState.Done(System.currentTimeMillis() / 1000)
+            else -> SyncState.Done(nowSeconds())
         }
     }
 
@@ -225,7 +226,7 @@ class HistorySync internal constructor(
                     }
                 }.onFailure { log("dump $code: $it") }
             }
-            state.value = SyncState.Done(System.currentTimeMillis() / 1000)
+            state.value = SyncState.Done(nowSeconds())
             log("dump: done")
         } finally {
             listeners.cancel()
@@ -247,7 +248,7 @@ class HistorySync internal constructor(
      * lost that day's activity.
      */
     private suspend fun repairEarlierSyncs() {
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val padding = dao.deletePaddingActivity()
         val outside = dao.deleteActivityOutside(MIN_VALID_EPOCH, Long.MAX_VALUE)
         if (padding + outside > 0) log("history: removed $padding padding and $outside misdated activity rows")
@@ -271,7 +272,7 @@ class HistorySync internal constructor(
         listOfNotNull(cursors.get(keyOf(HistoryDataType.SEC_HR)), cursors.get(keyOf(HistoryDataType.SEC_HR_V2))).maxOrNull()
             ?.let { cursors.set(keyOf(HistoryDataType.SEC_HR), it) }
         cursors.get(keyOf(HistoryDataType.SPORT_SUMMARY))?.let { cursors.set(keyOf(HistoryDataType.SPORT_DETAIL), it) }
-        cursors.set(CURSORS_ZEPP_KEY, System.currentTimeMillis() / 1000)
+        cursors.set(CURSORS_ZEPP_KEY, nowSeconds())
         log("history: cursors moved to Zepp's rules")
     }
 
@@ -319,7 +320,7 @@ class HistorySync internal constructor(
     // Each break ends the type for a reason of its own.
     @Suppress("CyclomaticComplexMethod", "LongMethod", "LoopWithTooManyJumpStatements")
     private suspend fun syncType(spec: HistoryTypeSpec): Boolean {
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val start = startOf(spec.type, now)
         var cursor = start
         // Zepp's `l59.f`: up to 3 failed exchanges per type in a sync (1 for 79 and 96), each repeating the same cursor,
@@ -389,7 +390,7 @@ class HistorySync internal constructor(
      * HR writes it first). Records with impossible times are not stored, as before.
      */
     private suspend fun dataOut(type: HistoryDataType, received: List<HistoryRecord>, next: Long?, start: Long) {
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val records = if (type == HistoryDataType.ACTIVITY) ZeppCursors.activityKept(received, now) else received
         val saved = ZeppCursors.saved(type, records, next)
         if (saved != null && type == HistoryDataType.RECOVERY_HEART_RATE) save(type, saved, now)
@@ -408,7 +409,7 @@ class HistorySync internal constructor(
     /** Device statistics (44) run at most once a day. */
     private suspend fun statisticsDue(): Boolean {
         val last = cursors.get(keyOf(HistoryDataType.DEVICE_STATISTIC)) ?: return true
-        return Days.start(last, zone) < Days.start(System.currentTimeMillis() / 1000, zone)
+        return Days.start(last, zone) < Days.start(nowSeconds(), zone)
     }
 
     /** A job as the log names it: the GDSP type, or the channel endpoint and opcode. */
@@ -435,7 +436,7 @@ class HistorySync internal constructor(
     // Each return or break ends the loop for a reason of its own.
     @Suppress("ReturnCount", "LoopWithTooManyJumpStatements")
     private suspend fun syncWorkouts(spec: HistoryTypeSpec): Boolean {
-        var cursor = startOf(spec.type, System.currentTimeMillis() / 1000)
+        var cursor = startOf(spec.type, nowSeconds())
         val pairs = mutableListOf<WorkoutFetch.Workout>()
         var unreadable = 0
         while (true) {
@@ -464,7 +465,7 @@ class HistorySync internal constructor(
         }
         if (pairs.isEmpty()) return unreadable == 0
         for (w in pairs) storeWorkout(w)
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val last = pairs.maxOf { it.summary.trackId } + 1
         val saved = if (last > now) now else last
         save(HistoryDataType.SPORT_SUMMARY, saved, now)
@@ -473,7 +474,7 @@ class HistorySync internal constructor(
     }
 
     private suspend fun storeWorkout(w: WorkoutFetch.Workout) {
-        val now = System.currentTimeMillis() / 1000
+        val now = nowSeconds()
         val deleted = dao.deletedWorkoutsAll().any { it.start == w.summary.trackId }
         val discarded = !deleted && discardedPhoneWorkout(workoutRow(w.summary))
         if (deleted) {
