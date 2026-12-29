@@ -29,6 +29,7 @@ import org.openstrap.app.data.JOURNAL_DAYS
 import org.openstrap.app.data.RaceTrack
 import org.openstrap.app.data.RecoveryResult
 import org.openstrap.app.data.SleepHistory
+import org.openstrap.app.data.RunReview
 import org.openstrap.app.data.SleepSource
 import org.openstrap.app.data.TrainingHistory
 import org.openstrap.app.data.catching
@@ -60,6 +61,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Stress(R.string.balance_title, R.string.balance_title_note),
     Breathe(R.string.breathe_title, R.string.breathe_title_note),
     Lifts(R.string.lift_title, R.string.lift_title_note),
+    Running(R.string.run_title, R.string.run_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -78,6 +80,7 @@ private data class Snapshot(
     val sets: TrainingRows<AppWorkoutSet>,
     val courses: TrainingRows<RaceTrack>,
     val female: Boolean,
+    val runs: TrainingRows<RunReview>,
 )
 
 private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapshot {
@@ -106,6 +109,9 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
             RaceTrack.from(w, dao.routeOnce(w.start).map { it.point })
         }
     } else emptyList()
+    val runs = if (tool == Tool.Running) {
+        RunReview.recent(dao, Days.start(since.plusDays(1), zone), Days.end(today, zone))
+    } else emptyList()
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
         TrainingRows(
@@ -115,6 +121,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         ),
         recovery,
         TrainingRows(sets), TrainingRows(courses), profile.sex == org.openstrap.app.data.settings.UserProfile.Sex.Female,
+        TrainingRows(runs),
     )
 }
 
@@ -171,6 +178,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
         Tool.Breathe -> BreathingPanel(hooks, data.tags, requireNotNull(data.recovery))
         Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
+        Tool.Running -> RunPanel(history, data.runs)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }
