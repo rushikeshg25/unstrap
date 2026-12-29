@@ -65,8 +65,6 @@
     <string name="training_pull">Tracción</string>
     <string name="training_legs">Piernas</string>
     <string name="training_name">Nombre de rutina</string>
-    <string name="training_order">Elige un ejercicio por serie, hasta diez series. Repite un ejercicio para añadir otra serie.</string>
-    <string name="training_undo">Deshacer</string>
     <string name="training_clear">Limpiar</string>
     <string name="training_replace">Actualizar rutina</string>
     <string name="training_remove">Eliminar rutina</string>

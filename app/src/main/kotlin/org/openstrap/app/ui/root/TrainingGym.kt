@@ -58,37 +58,29 @@ internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle:
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
-    var order by rememberSaveable { mutableStateOf(intArrayOf()) }
+    var order by rememberSaveable { mutableStateOf("") }
     val names = listOf(R.string.training_push, R.string.training_pull, R.string.training_legs).map { stringResource(it) }
-    val lifts = Strength.COMMON_LIFTS
     val routines = names.mapIndexed { i, title -> Routine(title, Gym.templates[i]) } + saved
     Choices {
         routines.forEach { routine ->
-            HaloChip(routine.name, { order = routine.lifts.toIntArray(); name = routine.name })
+            HaloChip(routine.name, { order = routine.encode().substringAfterLast('|'); name = routine.name })
         }
     }
     HaloCard {
         PageField(
             name, { name = it.lineSequence().first().take(Routine.NAME_LIMIT) }, null, placeholder = stringResource(R.string.training_name),
         )
-        TrainingNote(stringResource(R.string.training_order))
-        if (order.isNotEmpty()) TrainingTitle(order.joinToString(" → ") { lifts[it] })
-        Choices {
-            HaloChip(stringResource(R.string.training_undo), { order = order.dropLast(1).toIntArray() }, enabled = order.isNotEmpty())
-            HaloChip(stringResource(R.string.training_clear), { order = intArrayOf(); name = "" })
-        }
-        Choices {
-            lifts.forEachIndexed { index, lift ->
-                HaloChip(lift, { order += index }, enabled = order.size < Routine.MAX_SETS)
-            }
-        }
-        val routine = Routine(name.trim().ifEmpty { stringResource(R.string.training_gym) }, order.toList())
+        TrainingNote(stringResource(R.string.set_help))
+        SetBuilder(order) { order = it }
+        HaloChip(stringResource(R.string.training_clear), { order = ""; name = "" })
+        val title = name.trim().ifEmpty { stringResource(R.string.training_gym) }
+        val routine = Routine.parse("$title|$order") ?: Routine(title, emptyList())
         val exists = saved.any { it.name.equals(name.trim(), ignoreCase = true) }
         Choices {
             HaloChip(
                 stringResource(if (exists) R.string.training_replace else R.string.glow_save),
                 { scope.launch { error = catching { settings.saveRoutine(routine.name, routine) }.isFailure } },
-                enabled = name.isNotBlank() && order.isNotEmpty(),
+                enabled = name.isNotBlank() && routine.lifts.isNotEmpty(),
             )
             if (exists) HaloChip(stringResource(R.string.training_remove), {
                 scope.launch { error = catching { settings.saveRoutine(routine.name, null) }.isFailure }
@@ -99,11 +91,11 @@ internal fun Routines(hooks: PageHooks, sets: TrainingRows<AppWorkoutSet>, idle:
             stringResource(R.string.training_start), {
                 hooks.startTraining(
                     WorkoutPlan(
-                        SportTypes.STRENGTH_TRAINING, rest = Strength.Rest.DEFAULT, setsTarget = order.size,
+                        SportTypes.STRENGTH_TRAINING, rest = Strength.Rest.DEFAULT, setsTarget = routine.lifts.size,
                         logSets = true, routine = routine,
                     ),
                 )
-            }, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, enabled = idle && order.isNotEmpty(),
+            }, Modifier.fillMaxWidth(), variant = HaloButtonVariant.Primary, enabled = idle && routine.lifts.isNotEmpty(),
         )
     }
     MuscleMap(sets)

@@ -40,6 +40,9 @@ object Strength {
         R.string.core_strength_leg_press, R.string.core_strength_lunge, R.string.core_strength_dumbbell_curl,
         R.string.core_strength_triceps_extension, R.string.core_strength_push_up, R.string.core_strength_dips,
         R.string.core_strength_plank,
+        R.string.lift_incline, R.string.lift_front, R.string.lift_cable, R.string.lift_lateral,
+        R.string.lift_hammer, R.string.lift_crunch, R.string.lift_bridge, R.string.lift_calf,
+        R.string.lift_chin, R.string.lift_split, R.string.lift_face, R.string.lift_pushdown,
     )
 
     /** The exercise list: yours, last used first ([used]), then the built in lifts you haven't used. */

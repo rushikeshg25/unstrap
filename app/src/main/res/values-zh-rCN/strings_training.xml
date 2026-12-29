@@ -65,8 +65,6 @@
     <string name="training_pull">拉</string>
     <string name="training_legs">腿</string>
     <string name="training_name">计划名称</string>
-    <string name="training_order">按顺序为每组选择动作，最多十组。重复选择可增加一组。</string>
-    <string name="training_undo">撤销</string>
     <string name="training_clear">清空</string>
     <string name="training_replace">更新计划</string>
     <string name="training_remove">删除计划</string>
