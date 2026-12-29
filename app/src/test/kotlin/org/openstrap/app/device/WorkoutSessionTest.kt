@@ -152,6 +152,21 @@ class WorkoutSessionTest {
     }
 
     @Test
+    fun renamingFreeTrainingOnlyChangesItsLabel() = runBlocking {
+        val s = session()
+        val start = clock.now
+        val saved = AppWorkout(start, start + 600, 5, totalKcal = 50f)
+        dao.upsertAppWorkout(saved)
+        s.rename(start, "  Circuit  ")
+        assertEquals(saved.copy(name = "Circuit"), storedOnce(start) { it?.name == "Circuit" })
+        s.rename(start, " ")
+        assertEquals(saved, storedOnce(start) { it?.name == null })
+        dao.discardAppWorkout(start, start + 700)
+        dao.nameWorkout(start, saved.sportType, "Late edit")
+        assertNull(stored(start))
+    }
+
+    @Test
     fun treadmillEditIsBoundToTheSavedRangeAndScalesOnTrim() = runBlocking {
         val s = session()
         val start = clock.now
