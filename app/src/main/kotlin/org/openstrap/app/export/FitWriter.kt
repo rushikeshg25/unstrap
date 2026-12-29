@@ -14,7 +14,7 @@ import kotlin.math.roundToLong
 /** FIT Activity profile field and enum numbers. No user profile, device identifiers or synthetic heart readings. */
 @Suppress("MagicNumber") // Field numbers and scale factors are fixed by the FIT profile.
 internal object FitWriter {
-    data class Options(val route: Boolean = false, val heart: Boolean = false, val sets: Boolean = false)
+    data class Options(val route: Boolean = false, val heart: Boolean = false, val sets: Boolean = false, val hideEnds: Boolean = false)
 
     private const val FIT_EPOCH = 631065600L
     private const val SEMICIRCLES = 2147483648.0 / 180.0
@@ -60,6 +60,11 @@ internal object FitWriter {
         return file.bytes()
     }
 
+    /** Apply after smoothing. A loop may pass either endpoint more than once. */
+    internal fun crop(points: List<Route.Point>): List<Route.Point> = points.filter {
+        Route.meters(it, points.first()) > 200 && Route.meters(it, points.last()) > 200
+    }
+
     private fun FitFile.samples(s: WorkoutSummaryData, options: Options, pauses: List<LongRange>) {
         val start = s.analysis.shownStart
         val end = s.analysis.end
@@ -67,7 +72,7 @@ internal object FitWriter {
         val record = Message(2, 20, 253 to LongWord, 0 to Signed, 1 to Signed, 2 to Short, 3 to Byte)
         val points = if (options.route && s.keptRoute && s.usedGps) {
             Route.track(s.route.filter { it.t in start..end && it.lat in -90.0..90.0 && it.lon in -180.0..180.0 })
-                .associateBy { it.t }
+                .let { if (options.hideEnds) crop(it) else it }.associateBy { it.t }
         } else emptyMap()
         val hr = if (options.heart) s.history.filter {
             it.first in start until end && WorkoutRecorder.isValid(it.second)

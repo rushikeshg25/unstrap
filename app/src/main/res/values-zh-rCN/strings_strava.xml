@@ -1,0 +1,26 @@
+<resources>
+    <string name="strava_title">Strava</string>
+    <string name="strava_details">向 Strava 发送包含运动、时间、圈数、距离和热量的 FIT 文件。请求仅自己可见。请在 Strava 中确认。</string>
+    <string name="strava_failed">操作失败。请检查网络和授权。</string>
+    <string name="strava_busy">处理中</string>
+    <string name="strava_athlete">Strava 运动员 ID，%1$s</string>
+    <string name="strava_auto_note">自动分享开启后会在保存时发送新的手机训练，不含路线、心率或组详情。可在此查看状态。不会自动重试。</string>
+    <string name="strava_auto">自动分享新训练</string>
+    <string name="strava_disconnect">撤销授权并断开</string>
+    <string name="strava_forget">在此手机上忘记</string>
+    <string name="strava_forget_note">清除本机凭据和发送记录。请另行在 Strava 撤销授权。已上传的活动会保留。</string>
+    <string name="strava_confirm">确认清除</string>
+    <string name="strava_config">请使用自己的 Strava API 应用，回调域名为 localhost。输入应用凭据并授予写入活动权限。请勿输入账号密码。</string>
+    <string name="strava_client">客户端 ID</string>
+    <string name="strava_secret">客户端密钥</string>
+    <string name="strava_connect">在 Strava 授权</string>
+    <string name="strava_sent">已上传至 Strava</string>
+    <string name="strava_wait">Strava 正在处理训练。</string>
+    <string name="strava_check">查看状态</string>
+    <string name="strava_rejected">Strava 报告错误或重复。请先查看活动。</string>
+    <string name="strava_unknown">上传结果未知。重试前请查看 Strava。</string>
+    <string name="strava_unlock">已确认，允许重试</string>
+    <string name="strava_gps">附加裁剪后的 GPS</string>
+    <string name="strava_route_note">省略过滤后路线起终点周围 200 米内的点。其他点仍可能暴露你的位置。</string>
+    <string name="strava_upload">发送本次训练</string>
+</resources>

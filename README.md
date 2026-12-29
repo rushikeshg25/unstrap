@@ -71,18 +71,18 @@ Can't add an email? Get the key on a computer with the [Gadgetbridge guide](http
 
 ## Privacy
 
-Bluetooth sync and route previews work offline after pairing. The app contacts Zepp when you sign in and loads map data when you choose a street map or Roads. Pairing does not save your Zepp session. The fork removes GitHub update requests, APK installation, phone monitoring and notification access. [Privacy and permissions](docs/privacy.md) explains what each optional feature shares.
+Bluetooth sync and route previews work offline after pairing. The app contacts Zepp when you sign in and loads map data when you choose a street map or Roads. Connecting Strava and sending workouts is optional. Pairing does not save your Zepp session. The fork removes GitHub update requests, APK installation, phone monitoring and notification access. [Privacy and permissions](docs/privacy.md) explains what each optional feature shares.
 
 FIT files are unencrypted. The folder you select may sync to a cloud service. If you include GPS, the file contains the full saved route, including the endpoints hidden on the heatmap.
 
-Open a finished phone workout and choose **Export FIT → Save file**. Sport, timing, laps and available totals are included. Full route, live heart rate and lifting details are separate choices, all initially off. To try it with Strava, choose the saved file on [Strava’s file upload page](https://www.strava.com/upload/select). Check the activity and its visibility before sharing. Unstrap never signs into Strava or uploads the file. Other apps may omit details such as individual sets.
+Open a finished phone workout and choose **Export FIT → Save file**. Sport, timing, laps and available totals are included. Full route, live heart rate and lifting details are separate choices, all initially off. To try it with Strava, choose the saved file on [Strava’s file upload page](https://www.strava.com/upload/select). Check the activity and its visibility before sharing. Saving a file does not upload it. The separate **Strava** button supports optional [private workout uploads](docs/strava.md). Other apps may omit details such as individual sets.
 
 ## Good to know
 
 - **Strap battery.** Enable [history](docs/36-history.md) on the Strap page for a local chart, estimated time left and optional reminders before bed or a workout. Turning it off clears the history and reminder times.
 - **Recording quality.** Check connection details on the Strap page. Saved workouts show a [heart rate timeline](docs/36-timeline.md) and a [coverage report](docs/36-report.md) that separates missing minutes from pauses.
 - **Samsung workout Live Updates.** On Android 16 or later, start a run or an indoor cardio workout and tap the notification to return to the live screen. If the timer is missing, check **Settings → Lock screen and AOD → Now bar → Live notifications** for Unstrap Personal. [One UI controls which apps appear there](https://www.samsung.com/uk/support/mobile-devices/how-to-use-the-now-bar-on-the-lock-screen-of-your-samsung-galaxy-device/). If Android disables Live Updates or rejects both formats, the workout keeps its black notification card.
-- **The first pairing still needs Zepp.** The strap only accepts a first pairing Zepp's server has signed. After that, everything is local.
+- **The first pairing still needs Zepp.** The strap only accepts a first pairing Zepp's server has signed. After that, Bluetooth sync works offline.
 - **Scores won't match Zepp's.** unstrap uses its own model, written out in plain words in [calculations.md](docs/algorithms/calculations.md), with the research behind it in [evidence-review.md](docs/algorithms/evidence-review.md). Recovery needs about a week of nights before it shows a score, and settles over four weeks.
 - **Android only.**
 - **Not a medical device.** The scores are estimates for personal insight, not medical advice. If you're worried about a reading, talk to a health professional.
