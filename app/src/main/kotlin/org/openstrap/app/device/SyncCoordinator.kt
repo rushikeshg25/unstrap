@@ -93,10 +93,14 @@ internal class SyncCoordinator(
 
     /** Recheck queued catch-ups after a foreground switch, reconnect or workout start. */
     private suspend fun canStart(task: SyncTask, session: ChannelSession, client: GattClient): Boolean {
-        if (task !is SyncTask.Full || task.trigger != SyncTask.Trigger.CATCH_UP) return true
-        if (!idleInBackground() || !catchUpDue()) return false
-        val claimed = catching { settings.setLastSync(CATCH_UP_ATTEMPT, nowSeconds()) }.isSuccess
-        return claimed && sameConnection(session, client) && idleInBackground()
+        return when {
+            task !is SyncTask.Full || task.trigger != SyncTask.Trigger.CATCH_UP -> true
+            !idleInBackground() || !catchUpDue() -> false
+            else -> {
+                val claimed = catching { settings.setLastSync(CATCH_UP_ATTEMPT, nowSeconds()) }.isSuccess
+                claimed && sameConnection(session, client) && idleInBackground()
+            }
+        }
     }
 
     private fun idleInBackground() = !appVisible && !workoutActive() && !firmwareUpdating.value
