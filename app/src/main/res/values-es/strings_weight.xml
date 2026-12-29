@@ -42,8 +42,6 @@
     <string name="weight_card_down">%1$s menos desde el %2$s</string>
     <string name="weight_card_up">%1$s más desde el %2$s</string>
     <string name="weight_card_same">Sin cambios desde el %1$s</string>
-    <string name="weight_card_first">Tu primer pesaje</string>
-    <string name="weight_card_none">Registra el primero</string>
     <string name="weight_info_what">Tu última medición fija el peso de tu perfil. El registro se guarda en la aplicación y en tus copias de seguridad.</string>
     <string name="weight_info_uses_title">Para qué se usa</string>
     <string name="weight_info_uses">Las calorías, el VO2 max y la pulsera. Cada día usa el peso que tenías entonces, así que registrar hoy no cambia los días anteriores.</string>

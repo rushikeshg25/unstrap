@@ -42,8 +42,6 @@
     <string name="weight_card_down">自%2$s下降 %1$s</string>
     <string name="weight_card_up">自%2$s上升 %1$s</string>
     <string name="weight_card_same">自%1$s无变化</string>
-    <string name="weight_card_first">你的第一次称重</string>
-    <string name="weight_card_none">记录第一次称重</string>
     <string name="weight_info_what">最近一次称重会更新个人资料中的体重。记录仅保存在应用及你选择的备份中。</string>
     <string name="weight_info_uses_title">用途</string>
     <string name="weight_info_uses">卡路里、最大摄氧量和手环。每天使用你当时的体重，所以今天的记录不会改变之前的日子。</string>

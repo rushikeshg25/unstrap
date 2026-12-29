@@ -90,10 +90,6 @@
     <string name="weight_card_up">Up <xliff:g id="weight" example="1.2 kg">%1$s</xliff:g> since <xliff:g id="day" example="16 Oct">%2$s</xliff:g></string>
     <!-- Under the number on Today's Weight card. About 26 characters. -->
     <string name="weight_card_same">No change since <xliff:g id="day" example="16 Oct">%1$s</xliff:g></string>
-    <!-- Under the number on Today's Weight card, with a single weigh-in. -->
-    <string name="weight_card_first">Your first weigh-in</string>
-    <!-- On Today's Weight card with no weigh-in, under No weight yet. -->
-    <string name="weight_card_none">Log your first</string>
     <!-- The info sheet: what the number is. -->
     <string name="weight_info_what">Your most recent measurement sets your profile weight. Your log stays in the app and your chosen backups.</string>
     <!-- The info sheet: a section's title. -->
