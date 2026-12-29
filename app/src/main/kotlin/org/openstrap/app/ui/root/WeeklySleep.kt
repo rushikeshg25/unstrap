@@ -21,6 +21,7 @@ import org.openstrap.app.presentation.Units
 
 @Composable
 internal fun WeeklySleep(hooks: PageHooks, history: TrainingHistory, recovery: RecoveryResult) {
+    SleepDashboard(hooks, history)
     val settings = hooks.container.settings
     val plan by settings.sleepWeek.collectAsStateWithLifecycle(SleepWeek())
     val scope = rememberCoroutineScope()

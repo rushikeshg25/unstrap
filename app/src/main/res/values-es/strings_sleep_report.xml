@@ -1,0 +1,22 @@
+<resources>
+    <string name="night_title">Calendario y tendencias del sueño</string>
+    <string name="night_month">Mes · noches %1$d · media %2$s · siestas %3$s</string>
+    <string name="night_year">Año · noches %1$d · media %2$s · siestas %3$s</string>
+    <string name="night_asleep">Tiempo dormido</string>
+    <string name="night_nap">Siestas</string>
+    <string name="night_edited">Editado a mano. Se excluye de las comparaciones.</string>
+    <string name="night_dip">Menos sueño del habitual. Posible bajón entre %1$s y %2$s según la hora de despertar. No sirve para decisiones de seguridad.</string>
+    <string name="night_eff">Dormiste el %1$d%% del periodo registrado</string>
+    <string name="night_long">Sueño continuo más largo</string>
+    <string name="night_breaks">Despertares</string>
+    <string name="night_conf">Cobertura de pulso · %1$d%% de los minutos</string>
+    <string name="night_low">Confianza limitada. Revisa etapas, pulso y horas editadas.</string>
+    <string name="night_hr">Primera → segunda mitad · lpm</string>
+    <string name="night_hrv">VFC por mitad · ms</string>
+    <string name="night_effect">Sueño tras entrenar</string>
+    <string name="night_sample">Año seleccionado. Mínimo cinco noches por grupo. Los días mixtos pueden repetirse. Solo asociaciones.</string>
+    <string name="night_average">%1$s (%2$d)</string>
+    <string name="night_split">Rendimiento al día siguiente tras dormir menos de la mediana o al menos la mediana. Días entre paréntesis.</string>
+    <string name="night_run">Carreras de unos 5 km · %1$.0f s/km (%2$d) frente a %3$.0f s/km (%4$d)</string>
+    <string name="night_lift">Máximo estimado de %1$s · %2$.1f kg (%3$d) frente a %4$.1f kg (%5$d)</string>
+</resources>
