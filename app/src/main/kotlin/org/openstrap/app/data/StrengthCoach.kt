@@ -28,6 +28,13 @@ internal object StrengthCoach {
         Muscle.Arms, Muscle.Glutes, Muscle.Back, null,
     )
 
+    private fun contribution(id: Int?, muscle: Muscle, age: Long) = when {
+        id == null || age !in 0 until WEEK -> 0.0
+        Gym.groups[id] == muscle -> 1.0
+        secondary[id] == muscle -> HALF
+        else -> 0.0
+    }
+
     fun volume(
         muscle: Muscle, history: TrainingHistory, rows: List<AppWorkoutSet>, tags: List<DayTagRow>, library: Map<String, Int>,
     ): Volume {
@@ -37,12 +44,7 @@ internal object StrengthCoach {
         for (row in rows) {
             val age = history.today.toEpochDay() - Days.date(row.start, history.zone).toEpochDay()
             val id = library[row.exercise?.trim()?.lowercase()]
-            val share = when {
-                id == null || age !in 0 until WEEK -> 0.0
-                Gym.groups[id] == muscle -> 1.0
-                secondary[id] == muscle -> HALF
-                else -> 0.0
-            }
+            val share = contribution(id, muscle, age)
             if (share == 0.0 || row.end == null) continue
             val kind = SetPlan.kind(row, tags)
             if (kind != SetKind.Warm) {

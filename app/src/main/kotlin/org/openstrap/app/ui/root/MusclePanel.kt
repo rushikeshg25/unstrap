@@ -94,8 +94,9 @@ internal fun PlateCalculator() {
     var bar by rememberSaveable { mutableStateOf("20") }
     PageField(total, { total = it }, stringResource(R.string.plate_total))
     PageField(bar, { bar = it }, stringResource(R.string.plate_bar))
-    val target = total.replace(',', '.').toDoubleOrNull() ?: return
-    val empty = bar.replace(',', '.').toDoubleOrNull() ?: return
+    val target = total.replace(',', '.').toDoubleOrNull()
+    val empty = bar.replace(',', '.').toDoubleOrNull()
+    if (target == null || empty == null) return
     val plates = StrengthCoach.perSide(target, empty)
     if (plates == null) TrainingNote(stringResource(R.string.plate_invalid))
     else {
