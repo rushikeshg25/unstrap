@@ -99,7 +99,7 @@ fun GlowWorkoutLiveScreen(
     var showHeart by remember(r.workout.start) { androidx.compose.runtime.mutableStateOf(false) }
     if (showHeart) {
         val measured = liveHeartRate.takeIf { !r.paused && connection is ConnectionState.Connected }
-        SessionHeart(r.workout.start, r.maxHeartRate, measured, zoneSeconds, history, recent) {
+        SessionHeart(r.workout.start, r.maxHeartRate, measured, zoneSeconds, SessionSamples(history, recent)) {
             showHeart = false
         }
     }
