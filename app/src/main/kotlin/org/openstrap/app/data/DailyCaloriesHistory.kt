@@ -198,9 +198,8 @@ class DailyCaloriesHistory(private val dao: HealthDao) {
         fun profileKeyWithWeight(p: UserProfile): Long =
             "${p.weightKg}|${p.heightCm}|${p.age()}|${p.sex?.name}|${p.maxHeartRate}".hashCode().toLong()
 
-        /** Settings keys: the [profileKey] the rows were last written with, and the [profileKeyWithWeight] before it. */
-        const val PROFILE_KEY = "daily_calories_profile"
-        const val PROFILE_KEY_WITH_WEIGHT = "daily_energy_profile"
+        /** Stored under the original key, so existing users avoid a full rewrite on upgrade. */
+        const val PROFILE_KEY = "daily_energy_profile"
 
         /** The days [rewriteOwed] does before it stores how far it got. */
         private const val CHUNK_DAYS = 14

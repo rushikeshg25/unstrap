@@ -101,6 +101,8 @@
     <string name="you_profile_units_covers">Distances, pace, weight and height.</string>
     <string name="you_profile_weight">Weight</string>
     <string name="you_profile_unit_lb">lb</string>
+    <string name="you_profile_weight_whole">Whole number</string>
+    <string name="you_profile_weight_tenths">Tenths</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">Height</string>
     <string name="you_profile_unit_cm">cm</string>
@@ -216,6 +218,4 @@
     <string name="you_profile_activity_short_high">High aerobic</string>
     <string name="you_stamp_yesterday">Yesterday %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
-    <string name="you_profile_weight_whole">Whole number</string>
-    <string name="you_profile_weight_tenths">Tenths</string>
 </resources>

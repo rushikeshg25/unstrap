@@ -60,6 +60,8 @@
     <string name="you_profile_units_covers">距离、配速、体重和身高。</string>
     <string name="you_profile_weight">体重</string>
     <string name="you_profile_unit_lb">lb</string>
+    <string name="you_profile_weight_whole">整数</string>
+    <string name="you_profile_weight_tenths">小数</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">身高</string>
     <string name="you_profile_unit_cm">cm</string>
@@ -143,6 +145,4 @@
     <string name="you_profile_activity_short_high">高强度有氧</string>
     <string name="you_stamp_yesterday">昨天 %1$s</string>
     <string name="you_stamp_dated">%1$s %2$s</string>
-    <string name="you_profile_weight_whole">整数</string>
-    <string name="you_profile_weight_tenths">小数</string>
 </resources>

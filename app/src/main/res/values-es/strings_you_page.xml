@@ -65,6 +65,8 @@
     <string name="you_profile_units_covers">Distancias, ritmo, peso y estatura.</string>
     <string name="you_profile_weight">Peso</string>
     <string name="you_profile_unit_lb">lb</string>
+    <string name="you_profile_weight_whole">Número entero</string>
+    <string name="you_profile_weight_tenths">Décimas</string>
     <string name="you_profile_unit_kg">kg</string>
     <string name="you_profile_height">Altura</string>
     <string name="you_profile_unit_cm">cm</string>
@@ -152,6 +154,4 @@
     <string name="you_profile_activity_short_high">Aeróbica alta</string>
     <string name="you_stamp_yesterday">Ayer %1$s</string>
     <string name="you_stamp_dated">%1$s, %2$s</string>
-    <string name="you_profile_weight_whole">Número entero</string>
-    <string name="you_profile_weight_tenths">Décimas</string>
 </resources>

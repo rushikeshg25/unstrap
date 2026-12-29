@@ -161,9 +161,9 @@ class WeightLog(
          */
         suspend fun begin(dao: HealthDao, settings: SettingsStore, nowMs: Long = System.currentTimeMillis()) = lock.withLock {
             val profile = settings.profile.first()
-            if (settings.lastSync(DailyCaloriesHistory.PROFILE_KEY) == null &&
-                settings.lastSync(DailyCaloriesHistory.PROFILE_KEY_WITH_WEIGHT) == DailyCaloriesHistory.profileKeyWithWeight(profile)
-            ) settings.setLastSync(DailyCaloriesHistory.PROFILE_KEY, DailyCaloriesHistory.profileKey(profile))
+            if (settings.lastSync(DailyCaloriesHistory.PROFILE_KEY) == DailyCaloriesHistory.profileKeyWithWeight(profile)) {
+                settings.setLastSync(DailyCaloriesHistory.PROFILE_KEY, DailyCaloriesHistory.profileKey(profile))
+            }
             val kg = profile.weightKg ?: return@withLock
             if (dao.hasWeightLog()) return@withLock
             val time = profile.bodyMeasuredAt ?: (nowMs / MILLIS_PER_SECOND)
