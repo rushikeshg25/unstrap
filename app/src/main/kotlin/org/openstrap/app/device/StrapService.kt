@@ -161,7 +161,7 @@ class StrapService : LifecycleService() {
         lifecycleScope.launch {
             // Live HR changes about once a second, and every post wakes the CPU and redraws the system UI.
             // Connection, battery, charging and workout changes post at once; a bpm-only change waits for the refresh.
-            var status: String? = null
+            var status: Any? = null
             var lastPost = 0L
             val more = combine(strap.sync, figures, hidden, confirmEnd, ending) { sync, f, h, end, asked -> More(sync, f, h, end, asked) }
             // Until the session has checked for a workout left recording (a restart after the process died), stay up.
@@ -178,7 +178,9 @@ class StrapService : LifecycleService() {
                 val n: Notification
                 if (w is WorkoutState.Recording) {
                     if (m.hidden != null) hidden.value = null
-                    val key = "${c::class.simpleName}${(c as? ConnectionState.Connected)?.batteryPercent}|${hr != null}|$w|$confirming"
+                    // Avoid serializing the full workout, all lifts and race history every second.
+                    val key = RecordingNotice(w.workout.start, w.paused, w.saveFailed, w.endPrompt, w.sets.size, w.inSet,
+                        w.restUntil, c is ConnectionState.Connected, hr != null, confirming)
                     if (key == status && now - lastPost < WORKOUT_REFRESH_MS) return@collect
                     status = key
                     n = workoutNotification(w, hr.takeIf { c is ConnectionState.Connected }, c is ConnectionState.Connected, confirming, workout)
@@ -189,12 +191,13 @@ class StrapService : LifecycleService() {
                         if (idle.problem == null || idle.problem == m.hidden.problem) { status = null; return@collect }
                         hidden.value = null
                     }
-                    val key = "$idle"
+                    val key = idle
                     if (key == status) return@collect
                     status = key
                     idleShown = idle
                     n = idleNotification(idle)
                 }
+                PowerStats.reposts.incrementAndGet()
                 lastPost = now
                 shown = n
                 getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, n)
@@ -298,6 +301,11 @@ class StrapService : LifecycleService() {
         .setOngoing(true)
         .setContentIntent(openApp())
         .build()
+
+    private data class RecordingNotice(
+        val start: Long, val paused: Boolean, val failed: Boolean, val endPrompt: Long?, val sets: Int,
+        val lifting: Boolean, val restUntil: Long?, val connected: Boolean, val hasHeart: Boolean, val confirming: Boolean,
+    )
 
     /** What the everyday notification says; equal content isn't posted again. */
     private data class IdleContent(

@@ -698,7 +698,11 @@ internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pai
     val old = replaced.map { (type, range) -> Triple(type, range, ownRecords(type, range)) }
     for ((type, range, own) in old) if (own == null) deleteRange(type, range)
     val previous = old.flatMap { it.third.orEmpty() }.associateBy { it.metadata.clientRecordId }
-    val pending = records.filterNot { it.matchesCalories(previous[it.metadata.clientRecordId]) }
+    val pending = records.filterNot {
+        val saved = previous[it.metadata.clientRecordId]
+        it.matchesCalories(saved) || it.matchesExportedSleep(saved)
+    }
+    org.openstrap.app.device.PowerStats.skipped.addAndGet(records.size - pending.size)
     // Bound dense series as well as record count. A single hour can contain 3,600 samples.
     var start = 0
     var samples = 0
@@ -718,6 +722,16 @@ internal suspend fun RecordStore.write(records: List<Record>, replaced: List<Pai
         stale.chunked(HC_BATCH).forEach { deleteIds(type, it) }
     }
     return pending.size
+}
+
+/** Only timestamp-versioned sleep exports. Compare the complete payload including edits, stages and zone. */
+internal fun Record.matchesExportedSleep(old: Record?): Boolean {
+    if (this !is SleepSessionRecord || old !is SleepSessionRecord || metadata.clientRecordId == null) return false
+    val sameSource = metadata.clientRecordId == old.metadata.clientRecordId && metadata.device == old.metadata.device &&
+        metadata.recordingMethod == old.metadata.recordingMethod && old.metadata.clientRecordVersion in 1..metadata.clientRecordVersion
+    return sameSource && startTime == old.startTime && endTime == old.endTime &&
+        startZoneOffset == old.startZoneOffset && endZoneOffset == old.endZoneOffset &&
+        title == old.title && notes == old.notes && stages == old.stages
 }
 
 /** What one [writeSerially] writes: [write]'s arguments, then [after], more work on the same store (taking out moved records). */

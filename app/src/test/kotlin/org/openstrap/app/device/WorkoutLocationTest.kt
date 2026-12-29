@@ -65,6 +65,24 @@ class WorkoutLocationTest {
 
     @Test
     @Config(sdk = [35])
+    fun enduranceBacksOffEvenWithoutSettledFixesAndRestartsAtPrecision() {
+        val gps = started(fused = false)
+        gps.stop()
+        gps.rate = org.openstrap.app.data.GpsRate.Endurance
+        gps.start()
+        assertEquals(1000L, gps.interval)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(31))
+        assertEquals(8000L, gps.interval)
+        gps.stop()
+        gps.start(resuming = true)
+        assertEquals(1000L, gps.interval)
+        repeat(5) { second -> gps.receive(fix(mock = false).apply { time += second * 1000L }) }
+        assertEquals(8000L, gps.interval)
+        gps.stop()
+    }
+
+    @Test
+    @Config(sdk = [35])
     fun startsOnFusedAndFallsBackToGpsWhenItStaysSilent() {
         val gps = started(fused = true)
         assertEquals("fused", gps.source)

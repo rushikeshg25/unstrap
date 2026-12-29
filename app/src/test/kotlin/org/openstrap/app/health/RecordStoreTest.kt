@@ -84,6 +84,24 @@ class RecordStoreTest {
         }
     }
 
+    @Test fun identicalVersionedSleepIsSkippedButChangedStagesAreWritten() = runTest {
+        val id = "openstrap:sleep:1000"
+        fun night(version: Long, stages: List<SleepSessionRecord.Stage> = emptyList()) = SleepSessionRecord(
+            startTime = Instant.ofEpochSecond(1000), startZoneOffset = ZoneOffset.UTC,
+            endTime = Instant.ofEpochSecond(4600), endZoneOffset = ZoneOffset.UTC,
+            metadata = Metadata.autoRecorded(device = androidx.health.connect.client.records.metadata.Device(type = 0),
+                clientRecordId = id, clientRecordVersion = version),
+            stages = stages,
+        )
+        val store = FakeStore(listOf(night(100).withId("a")))
+        val ranges = listOf(SleepSessionRecord::class to range)
+        assertEquals(0, store.write(listOf(night(200)), ranges))
+        assertTrue(store.calls.isEmpty())
+        val stage = SleepSessionRecord.Stage(Instant.ofEpochSecond(1300), Instant.ofEpochSecond(1400), SleepSessionRecord.STAGE_TYPE_REM)
+        assertEquals(1, store.write(listOf(night(201, listOf(stage))), ranges))
+        assertEquals(listOf("insert"), store.calls)
+    }
+
     @Test fun unchangedCaloriesStayWhileMovedEndpointsStillWrite() = runTest {
         val kind = androidx.health.connect.client.records.ActiveCaloriesBurnedRecord::class
         fun record(end: Long) = androidx.health.connect.client.records.ActiveCaloriesBurnedRecord(
