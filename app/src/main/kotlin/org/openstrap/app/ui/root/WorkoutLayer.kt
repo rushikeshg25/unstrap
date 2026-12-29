@@ -329,6 +329,7 @@ private fun WorkoutSummary(
         onDone = session::dismissSummary, onDelete = { session.discard(state.start) },
         onTreadmill = session::treadmillDistance,
         onTrim = { from, to -> session.trim(state.start, from, to) }, onUndoTrim = { session.undoTrim(state.start) },
+        onName = { session.rename(state.start, it) },
         rewards = rewards.takeIf { !state.preview },
         celebrations = Celebrations(
             celebrations.goalMoment, celebrations.weeklyRecap, celebrations.momentWeek,
