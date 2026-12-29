@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import org.openstrap.app.R
+import org.openstrap.app.presentation.TimeOfDay
 import org.openstrap.app.device.ConnectionState
 import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.glow.BannerKind
@@ -33,7 +34,8 @@ import org.openstrap.protocol.services.MoveReminder
 
 /** The Strap page's value for the move reminder: "Off", or "On, 08:00 to 21:00". */
 internal fun moveReminderSummary(r: MoveReminder, strings: Strings = Strings.app): String =
-    if (r.on) strings.format(R.string.you_move_summary, quietClock(r.from), quietClock(r.to)) else strings.get(R.string.you_value_off)
+    if (r.on) strings.format(R.string.you_move_summary, TimeOfDay.minutes(r.from), TimeOfDay.minutes(r.to))
+    else strings.get(R.string.you_value_off)
 
 /** The four times of the reminder, each with its sheet's title and note, and how a new one goes in. */
 private enum class MoveTime(val title: Int, val note: Int) {
@@ -107,11 +109,11 @@ internal fun MoveReminderScreen(
                 )
                 if (reminder.on) {
                     NavRow(
-                        stringResource(R.string.you_move_from), quietClock(reminder.from), { picking = MoveTime.From },
+                        stringResource(R.string.you_move_from), TimeOfDay.minutes(reminder.from), { picking = MoveTime.From },
                         enabled = enabled,
                     )
                     NavRow(
-                        stringResource(R.string.you_move_to), quietClock(reminder.to), { picking = MoveTime.To },
+                        stringResource(R.string.you_move_to), TimeOfDay.minutes(reminder.to), { picking = MoveTime.To },
                         enabled = enabled,
                     )
                 }
@@ -126,11 +128,11 @@ internal fun MoveReminderScreen(
                 )
                 if (midday.on) {
                     NavRow(
-                        stringResource(R.string.you_move_from), quietClock(midday.from), { picking = MoveTime.BreakFrom },
+                        stringResource(R.string.you_move_from), TimeOfDay.minutes(midday.from), { picking = MoveTime.BreakFrom },
                         enabled = enabled,
                     )
                     NavRow(
-                        stringResource(R.string.you_move_to), quietClock(midday.to), { picking = MoveTime.BreakTo },
+                        stringResource(R.string.you_move_to), TimeOfDay.minutes(midday.to), { picking = MoveTime.BreakTo },
                         enabled = enabled,
                     )
                 }

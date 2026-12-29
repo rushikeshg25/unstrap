@@ -196,7 +196,7 @@ private fun StrapPage(
     when (shown) {
         Page.Strap -> alarmsVm?.let { StrapPageHost(hooks, it, requestBluetooth, padding, lastSeen, preview, rowOpens, selected, back) }
         Page.Alarms, Page.HealthAlerts -> alarmsVm?.let { AlarmsPage(it, health = shown == Page.HealthAlerts, padding, close) }
-        Page.MoveReminder -> alarmsVm?.let { MoveReminderPage(it, container.strap.connection, padding, close) }
+        Page.MoveReminder -> alarmsVm?.let { MoveReminderPage(it, hooks.container.strap.connection, padding, close) }
         Page.Firmware -> FirmwareScreen(hooks.firmwareVm, padding, onBack = close, onZeppAccount = { open(Page.ZeppAccount) })
         Page.ZeppAccount -> ZeppAccountScreen(hooks.firmwareVm, padding, onBack = close)
         else -> Unit
