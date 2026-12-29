@@ -240,6 +240,7 @@ private fun PastSummary(
                     SummaryHeroCard(hero, sportFamilyColor(w.sportType, family), family = family, note = Ranges.times(a.shownStart, a.end))
                     FamilySection(family, summary, emptyList(), others, weekStarts, heartLine = false, figures = hero.figures)
                     // Always there, even before any heart rate, since it holds Trim.
+                    FitExport(summary)
                     HeartRateCard(a, trim)
                     HeartTimelineButton(a, summary)
                     WorkoutQualityButton(a, summary)

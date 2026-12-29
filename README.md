@@ -73,6 +73,10 @@ Can't add an email? Get the key on a computer with the [Gadgetbridge guide](http
 
 Bluetooth sync and route previews work offline after pairing. The app contacts Zepp when you sign in and loads map data when you choose a street map or Roads. Pairing does not save your Zepp session. The fork removes GitHub update requests, APK installation, phone monitoring and notification access. [Privacy and permissions](docs/privacy.md) explains what each optional feature shares.
 
+FIT files are unencrypted. The folder you select may sync to a cloud service. If you include GPS, the file contains the full saved route, including the endpoints hidden on the heatmap.
+
+Open a finished phone workout and choose **Export FIT → Save file**. Sport, timing, laps and available totals are included. Full route, live heart rate and lifting details are separate choices, all initially off. To try it with Strava, choose the saved file on [Strava’s file upload page](https://www.strava.com/upload/select). Check the activity and its visibility before sharing. Unstrap never signs into Strava or uploads the file. Other apps may omit details such as individual sets.
+
 ## Good to know
 
 - **Strap battery.** Enable [history](docs/36-history.md) on the Strap page for a local chart, estimated time left and optional reminders before bed or a workout. Turning it off clears the history and reminder times.

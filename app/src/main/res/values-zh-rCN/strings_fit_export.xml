@@ -1,0 +1,10 @@
+<resources>
+    <string name="fit_export">导出 FIT</string>
+    <string name="fit_details">保存运动类型、时间、计圈和已有汇总数据。可选择其他数据。路线含精确位置。</string>
+    <string name="fit_gps">完整的已保存路线</string>
+    <string name="fit_hr">实时心率</string>
+    <string name="fit_sets">组数、次数和重量</string>
+    <string name="fit_save">保存文件</string>
+    <string name="fit_failed">无法保存 FIT 文件。</string>
+    <string name="fit_saved">FIT 文件已保存。</string>
+</resources>

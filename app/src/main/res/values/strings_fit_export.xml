@@ -1,0 +1,10 @@
+<resources>
+    <string name="fit_export">Export FIT</string>
+    <string name="fit_details">Save the sport, time, laps and available totals. Choose any extras to share. A route includes precise locations.</string>
+    <string name="fit_gps">Full saved route</string>
+    <string name="fit_hr">Live heart rate</string>
+    <string name="fit_sets">Sets, reps and weights</string>
+    <string name="fit_save">Save file</string>
+    <string name="fit_failed">Could not save the FIT file.</string>
+    <string name="fit_saved">FIT file saved.</string>
+</resources>
