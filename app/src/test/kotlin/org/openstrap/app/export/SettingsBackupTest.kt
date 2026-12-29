@@ -36,6 +36,7 @@ class SettingsBackupTest {
 
     @Test fun `the strap's key, the Zepp sign-in and the backup folder never go in`() {
         val secrets = mapOf(
+            "weight_owed_from" to 1L, "weight_owed_to" to 2L,
             "device_address" to "C8:0F:10:AB:CD:EF", "device_auth_key" to "00112233445566778899aabbccddeeff",
             "zepp_app_token" to "token", "zepp_login_token" to "login", "zepp_user_id" to "123",
             "companion_association_id" to 4, "last_sync_hr" to 1L, "strap_last_sync_done" to 1L,
@@ -71,6 +72,7 @@ class SettingsBackupTest {
         // Left out: the strap and Zepp sign-in, what needs a permission on this phone, the backup folder, and what the
         // app keeps for itself rather than what the user chose.
         val leftOut = setOf(
+            "weight_owed_from", "weight_owed_to", // Pending local work, never part of a restored profile.
             "device_address", "device_auth_key", "device_name",
             "zepp_app_token", "zepp_user_id", "zepp_api_base", "zepp_china", "zepp_login_token", "zepp_app_token_at", "zepp_app_ttl",
             "companion_association_id", "companion_declined", "held_disconnected",
