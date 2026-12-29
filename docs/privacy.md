@@ -14,6 +14,7 @@ The personal fork uses the Android app ID `io.github.rushikeshg25.unstrap`. It h
 | You enable Health Connect or import from it | Android Health Connect receives the records you authorize, including detailed workout heart rate. Other apps can read those records if you grant them access. Automatic sync is optional. |
 | You save a backup or enable automatic backup | Android writes a ZIP containing health and settings data to the folder you select. A cloud-backed folder can sync it. The ZIP is unencrypted. It excludes pairing keys, Zepp credentials and automatic sync permissions. |
 | You share a workout card or GPX | The selected app receives the shared image or route file. A GPX may identify places you visit. |
+| You save a FIT workout | The chosen document provider gets an unencrypted file with the sport, timing, laps and available totals. A cloud folder can sync it. Full GPS including endpoints, live heart rate, and sets with reps and weights are optional. Heatmap masking does not apply. Recognized lifts may include a category. Custom exercise names and pairing details are excluded. |
 | You open an external help or store link | The browser or store handles the link. |
 
 The app does not poll GitHub or download or install app updates. It includes no author reporting endpoint, advertising SDK or analytics service in the reviewed source. The personal release disables the raw strap diagnostics buffer and removes Android log calls through R8. Debug builds can contain sensitive logs. Do not post them publicly.

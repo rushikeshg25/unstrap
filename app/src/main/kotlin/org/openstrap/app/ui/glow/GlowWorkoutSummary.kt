@@ -233,6 +233,7 @@ fun GlowWorkoutSummaryScreen(
         FamilySection(family, summary, liveRoute, others, weekStarts, week = shownRewards?.week, figures = shownHero.figures)
         TreadmillDistance(summary, onTreadmill)
         EarnedChips(earned)
+        FitExport(summary)
         // The drop only with heart rate to show: recorded in the workout, or arriving live after it.
         val live = calmDown?.takeIf { it.start == w.start }
         val dropShown = summary.recorded.isNotEmpty() || !live?.readings.isNullOrEmpty()

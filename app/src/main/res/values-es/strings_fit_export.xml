@@ -1,0 +1,10 @@
+<resources>
+    <string name="fit_export">Exportar FIT</string>
+    <string name="fit_details">Guarda el deporte, las horas, las vueltas y los totales disponibles. Elige los datos extra. La ruta incluye ubicaciones precisas.</string>
+    <string name="fit_gps">Ruta completa guardada</string>
+    <string name="fit_hr">Frecuencia cardíaca en vivo</string>
+    <string name="fit_sets">Series, repeticiones y pesos</string>
+    <string name="fit_save">Guardar archivo</string>
+    <string name="fit_failed">No se pudo guardar el archivo FIT.</string>
+    <string name="fit_saved">Archivo FIT guardado.</string>
+</resources>
