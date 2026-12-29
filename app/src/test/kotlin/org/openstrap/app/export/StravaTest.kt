@@ -67,6 +67,24 @@ class StravaTest {
         override fun clear() { value = "{}" }
     }
 
+    @Test fun offlineDisconnectStopsAutomaticUploadsBeforeRevocationAndAcrossRestart() = runBlocking {
+        val memory = Memory()
+        memory.save(JSONObject().put("athlete", 27).put("since", 12).put("access", "example").put("expires", Long.MAX_VALUE))
+        var duringRequest: Long? = null
+        val api = StravaApi { _, _, _, _ ->
+            duringRequest = memory.load().optLong("since")
+            throw java.io.IOException("offline")
+        }
+        val link = StravaLink(memory, this, api, Dispatchers.Unconfined)
+        link.forget(revoke = true)
+        assertTrue(link.state.value.failed)
+        val reopened = StravaLink(memory, this, api, Dispatchers.Unconfined)
+        reopened.open()
+        assertEquals(27L, reopened.state.value.athlete)
+        assertFalse(reopened.state.value.automatic(13L))
+        assertEquals(0L, duringRequest)
+    }
+
     @Test fun repeatedCallbackAndDroppedResponseCannotRepeatAnUpload() = runBlocking {
         val start = 1700000000L
         val workout = Workout(start, start + 600, SportTypes.OUTDOOR_RUN, 95, 50, null, null, null, null, null, null, null, null)

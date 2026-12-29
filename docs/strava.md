@@ -19,7 +19,7 @@ Live heart rate and lifting sets are separate choices. Weights, reps and known e
 
 Open **Strava** from the same workout. Use **Check status** for pending uploads. The app stores the attempt before transmitting it. If a request times out, check Strava for the activity before unlocking another attempt. There is no automatic retry. Duplicate protection is local to the connected account on this phone. Disconnecting or clearing application data also clears the receipts.
 
-**Revoke access and disconnect** asks Strava to invalidate access and then clears the link on this phone. If offline, **Forget on this phone** drops local credentials and receipts. Revoke access separately in [Strava settings](https://www.strava.com/settings/apps). Removing a workout from Unstrap does not remove it from Strava.
+**Revoke access and disconnect** switches off automatic sharing on this phone first. It then asks Strava to invalidate access. On success it clears the local link. If the request fails, retry to revoke access. If offline, **Forget on this phone** drops local credentials and receipts. Revoke access separately in [Strava settings](https://www.strava.com/settings/apps). Removing a workout from Unstrap does not remove it from Strava.
 
 ## Implementation and checks
 

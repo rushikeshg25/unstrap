@@ -109,7 +109,12 @@ internal class StravaLink(
     fun forget(revoke: Boolean) {
         cancel()
         run(clear = !revoke) {
-            if (revoke) api.revoke(token(api, vault))
+            if (revoke) {
+                // Keep automatic sharing off even if token refresh or revocation fails.
+                put("since", 0L)
+                vault.save(this)
+                api.revoke(token(api, vault))
+            }
             vault.clear()
         }
     }
