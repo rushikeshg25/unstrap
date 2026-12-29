@@ -86,6 +86,7 @@ import org.openstrap.app.i18n.Strings
 import org.openstrap.app.ui.alarms.AlarmsUiState
 import org.openstrap.app.ui.alarms.alarmsSummary
 import org.openstrap.app.ui.alarms.healthAlertsSummary
+import org.openstrap.app.ui.alarms.moveReminderSummary
 import org.openstrap.app.ui.dashboard.DATA_ON_STRAP
 import org.openstrap.app.ui.dashboard.StrapView
 import org.openstrap.app.ui.dashboard.agoText
@@ -112,6 +113,8 @@ import org.openstrap.app.ui.theme.AppIcons
 import org.openstrap.app.ui.theme.Ink
 import org.openstrap.app.ui.theme.MetricColors
 import org.openstrap.app.ui.zepp.ZeppSignInDialog
+import org.openstrap.protocol.services.MoveReminder
+import org.openstrap.protocol.services.SettingsCodec
 
 /**
  * The line under the strap's name on the Strap page: what it's doing and when it was last heard from ("Connected.
@@ -167,6 +170,8 @@ fun DeviceScreen(
     lastSeen: Long?,
     onAlarms: () -> Unit,
     onHealthAlerts: () -> Unit,
+    onMoveReminder: () -> Unit,
+    onShareHeartRate: (Boolean) -> Unit,
     onFirmware: () -> Unit,
     onZeppAccount: () -> Unit,
     onBack: () -> Unit,
@@ -273,10 +278,17 @@ fun DeviceScreen(
         // "As last read" only says something where a row has a value read from the strap.
         val anyRead = alarmsSummary(alarms) != null || healthAlertsSummary(alarms) != null
         val firmware = info?.firmware ?: (connection as? ConnectionState.Connected)?.firmware
+        // Both show only when the strap lists them, as it reports them (#91, #83).
+        val move = alarms.health?.let(MoveReminder::of)
+        val share = alarms.health?.get(SettingsCodec.KEY_HR_PUSH)?.bool
         if (!keyRejected) item {
+            val footnotes = listOfNotNull(
+                share?.let { stringResource(R.string.you_strap_share_footnote) },
+                if (connected || !anyRead) null else stringResource(R.string.you_strap_last_read),
+            )
             PageGroup(
                 heading = stringResource(R.string.you_strap_group_on_strap),
-                footnote = if (connected || !anyRead) null else stringResource(R.string.you_strap_last_read),
+                footnote = footnotes.joinToString("\n").ifEmpty { null },
             ) {
                 NavRow(
                     stringResource(R.string.you_strap_row_alarms), alarmsSummary(alarms) ?: waiting, onClick = onAlarms, divider = false,
@@ -286,13 +298,24 @@ fun DeviceScreen(
                     stringResource(R.string.you_strap_row_health_alerts), healthAlertsSummary(alarms) ?: waiting, onClick = onHealthAlerts,
                     below = true, icon = AppIcons.Heartbeat, selected = selected == PageRowKeys.HEALTH_ALERTS,
                 )
+                if (move != null) NavRow(
+                    stringResource(R.string.you_strap_row_move), moveReminderSummary(move), onClick = onMoveReminder,
+                    below = true, icon = AppIcons.Walking, selected = selected == PageRowKeys.MOVE_REMINDER,
+                )
+                KeepConnectedRow(vm, keepConnected, device.address)
+                // The rows that open a page come first, the switches last.
                 SwitchRow(
                     stringResource(R.string.you_strap_row_off_body), stringResource(R.string.you_strap_row_off_body_note),
                     wearReminder, vm::setWearReminder,
                 )
-                KeepConnectedRow(vm, keepConnected, device.address)
+                if (share != null) SwitchRow(
+                    stringResource(R.string.you_strap_row_share), stringResource(R.string.you_strap_row_share_note),
+                    share, onShareHeartRate, enabled = connected && !alarms.busy,
+                )
             }
         }
+        val notTaken = alarms.error?.takeIf { it == Strings.app.get(R.string.you_strap_setting_not_taken) }
+        if (notTaken != null) item { HaloNote(notTaken, color = MetricColors.warn) }
         item {
             PageGroup(heading = stringResource(R.string.you_strap_group_software)) {
                 val hasFirmware = FirmwareViewModel.UPDATES_ENABLED || firmware != null

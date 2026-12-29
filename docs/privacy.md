@@ -39,3 +39,7 @@ Racing a saved effort uses live GPS to calculate the time gap. It keeps a refere
 - **Companion device**, **wake locks**, **battery optimization** and **boot** support Bluetooth reconnection and scheduled work. **Alarms and reminders** allows precise home-screen widget refreshes.
 
 Android cloud backup is disabled. Android device-to-device migration can still transfer app data. The local health database and settings rely on Android app storage protections. Use a device screen lock and keep exported copies private.
+
+## Strap sharing and reminders
+
+On supported straps, **Your strap → Share heart rate** controls the strap’s own Bluetooth broadcast. Nearby compatible devices can read your pulse while sharing is on. Turn it off after training. Opening the page reads the existing setting. The app never enables sharing automatically. Movement reminders run on the strap.
