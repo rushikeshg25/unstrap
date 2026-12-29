@@ -83,13 +83,13 @@ class WeightLog(
 
     /** Adds a weigh-in of [kg] taken at [time]. */
     suspend fun add(time: Long, kg: Float) {
-        require(kg in Weights.RANGE_KG && time in 0..clock() / 1000)
+        require(kg in Weights.RANGE_KG && time in 0..clock() / MILLIS_PER_SECOND)
         change { now -> upsertWeighIns(listOf(WeighIn(UUID.randomUUID().toString(), time, kg, updatedAt = now))) }
     }
 
     /** Gives the typed weigh-in [id] another time or weight. One from Health Connect stays as its app wrote it. */
     suspend fun edit(id: String, time: Long, kg: Float) {
-        require(kg in Weights.RANGE_KG && time in 0..clock() / 1000)
+        require(kg in Weights.RANGE_KG && time in 0..clock() / MILLIS_PER_SECOND)
         change { now ->
             val old = weighInOnce(id)?.takeIf { it.typed && !it.deleted } ?: return@change
             upsertWeighIns(listOf(old.copy(time = time, kg = kg, updatedAt = later(old, now))))

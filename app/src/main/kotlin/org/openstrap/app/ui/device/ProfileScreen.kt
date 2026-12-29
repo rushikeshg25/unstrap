@@ -262,11 +262,6 @@ fun ProfileScreen(profile: UserProfile, contentPadding: PaddingValues, onSave: (
 // Where a stepper starts when the field is empty.
 private const val DEFAULT_AGE = 30
 private val AGE_RANGE = 10..100
-private const val DEFAULT_WEIGHT_KG = 70
-/** The weights to pick from, both ends inside the 25 to 300 kg a profile takes (55 lb is just under). */
-private val WEIGHT_KG = 25..300
-private val WEIGHT_LB = 56..660
-private const val DEFAULT_WEIGHT_LB = 155
 private const val DEFAULT_HEIGHT_CM = 170
 private const val DEFAULT_HEIGHT_IN = 67
 private const val DEFAULT_SLEEP_HALF_HOURS = 16

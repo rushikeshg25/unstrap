@@ -11,7 +11,7 @@ import java.time.LocalDate
 // A DAO is its queries, one function each: splitting it by count would only scatter them.
 @Suppress("TooManyFunctions")
 @Dao
-interface HealthDao : RangedReads {
+interface HealthDao : RangedReads, WeightQueries {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHeartRate(samples: List<HeartRateSample>)
 
@@ -535,42 +535,6 @@ interface HealthDao : RangedReads {
 
     @Query("DELETE FROM sleep_edit WHERE strapStart = :strapStart")
     suspend fun deleteSleepEdit(strapStart: Long)
-
-    /** The weigh-ins, newest first, the removed ones left out. Two at one time go by which was changed last. */
-    @Query("SELECT * FROM weigh_in WHERE deleted = 0 ORDER BY time DESC, updatedAt DESC, id")
-    fun weighIns(): Flow<List<WeighIn>>
-
-    /** [weighIns], read once. */
-    @Query("SELECT * FROM weigh_in WHERE deleted = 0 ORDER BY time DESC, updatedAt DESC, id")
-    suspend fun weighInsOnce(): List<WeighIn>
-
-    /** Read only the day's effective measurement, even with years of history. */
-    @Query("SELECT * FROM weigh_in WHERE deleted = 0 AND time < :end ORDER BY time DESC, updatedAt DESC, id LIMIT 1")
-    suspend fun weightBefore(end: Long): WeighIn?
-
-    @Query("SELECT * FROM weigh_in WHERE deleted = 0 ORDER BY time, updatedAt, id DESC LIMIT 1")
-    suspend fun earliestWeight(): WeighIn?
-
-    @Query("SELECT EXISTS(SELECT 1 FROM weigh_in)")
-    suspend fun hasWeightLog(): Boolean
-
-    /** Invalidate the displayed day after any edit, without materialising the entire history. */
-    @Query("SELECT EXISTS(SELECT 1 FROM weigh_in)")
-    fun weightChanges(): Flow<Boolean>
-
-    /** Every weigh-in and removal marker, oldest first, for backup. */
-    @Query("SELECT * FROM weigh_in ORDER BY time, id")
-    suspend fun weighInsAll(): List<WeighIn>
-
-    @Query("SELECT * FROM weigh_in WHERE id = :id")
-    suspend fun weighInOnce(id: String): WeighIn?
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertWeighIns(entries: List<WeighIn>)
-
-    /** Takes [ids] out for good, for weigh-ins their own app removed. The user's removals keep their row ([WeighIn.deleted]). */
-    @Query("DELETE FROM weigh_in WHERE id IN (:ids)")
-    suspend fun purgeWeighIns(ids: List<String>)
 
     /** Sessions the strap started in [from, to], for finding the one a delete removes for good. */
     @Query("SELECT * FROM sleep_session WHERE start BETWEEN :from AND :to ORDER BY start")

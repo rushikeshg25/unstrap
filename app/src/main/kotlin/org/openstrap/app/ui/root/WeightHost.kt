@@ -16,7 +16,7 @@ import java.time.LocalDate
 
 /** Observe the log only while the page is in use. Saves survive leaving the page. */
 @Composable
-internal fun WeightHost(container: AppContainer, imperial: Boolean, padding: PaddingValues, close: () -> Unit) {
+internal fun WeightHost(container: AppContainer, imperial: Boolean, today: LocalDate, padding: PaddingValues, close: () -> Unit) {
     val log = container.weightLog
     val scope = container.appScope
     LaunchedEffect(log) { WeightLog.begin(container.database.healthDao(), container.settings) }
@@ -28,5 +28,5 @@ internal fun WeightHost(container: AppContainer, imperial: Boolean, padding: Pad
             onDelete = { id -> scope.launch { log.delete(id) } },
         )
     }
-    WeightPage(entries?.let { WeighIns(it, imperial, LocalDate.now()) }, padding, actions, appName = { null }, onBack = close)
+    WeightPage(entries?.let { WeighIns(it, imperial, today) }, padding, actions, appName = { null }, onBack = close)
 }
