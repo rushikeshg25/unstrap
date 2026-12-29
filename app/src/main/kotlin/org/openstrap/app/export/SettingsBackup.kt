@@ -51,6 +51,7 @@ object SettingsBackup {
             GPS_RATE to Type.STRING,
             SLEEP_WEEK to Type.STRING,
             WEEK_PLAN to Type.STRING,
+            WORKOUT_REMINDERS to Type.STRING,
             GYM_ROUTINES to Type.STRING,
             ASK_END_ON to Type.BOOLEAN,
             ASK_END_MOST_MINUTES to Type.INT,

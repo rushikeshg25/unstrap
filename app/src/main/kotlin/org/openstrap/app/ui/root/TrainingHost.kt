@@ -63,6 +63,7 @@ private enum class Tool(val title: Int, val note: Int) {
     Lifts(R.string.lift_title, R.string.lift_title_note),
     Running(R.string.run_title, R.string.run_title_note),
     Calendar(R.string.week_title, R.string.week_title_note),
+    Reminders(R.string.remind_title, R.string.remind_title_note),
     Routes(R.string.training_routes, R.string.training_routes_note),
 }
 
@@ -117,7 +118,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
         TrainingRows(
-            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts)) {
+            if (tool in setOf(Tool.Journal, Tool.Experiments, Tool.Focus, Tool.Breathe, Tool.Lifts, Tool.Reminders)) {
                 dao.dayTagsOnce(since, today)
             } else emptyList(),
         ),
@@ -182,6 +183,7 @@ private fun TrainingTool(hooks: PageHooks, tool: Tool) {
         Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
         Tool.Running -> RunPanel(history, data.runs)
         Tool.Calendar -> CalendarPanel(hooks, requireNotNull(data.recovery), idle)
+        Tool.Reminders -> ReminderPanel(hooks, today, data.tags)
         Tool.Routes -> Courses(data.courses, idle, hooks.startTraining, hooks.container.appScope.coroutineContext.minusKey(Job))
     }
 }

@@ -1,0 +1,10 @@
+<resources>
+    <string name="remind_title">补水与补给</string>
+    <string name="remind_title_note">训练提醒与饮水记录</string>
+    <string name="remind_note">下次训练按活动分钟数提醒。开启声音时手机会响铃。</string>
+    <string name="remind_drink">补水提醒</string>
+    <string name="remind_fuel">补给提醒</string>
+    <string name="remind_off">关闭</string>
+    <string name="remind_log">今天已记录 %1$d 毫升</string>
+    <string name="remind_step">%1$+d 毫升</string>
+</resources>
