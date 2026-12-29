@@ -1,0 +1,13 @@
+<resources>
+    <string name="breathe_title">节律呼吸</string>
+    <string name="breathe_title_note">引导休息和压力读数</string>
+    <string name="breathe_info">保持舒适呼吸。离开此页将停止练习。</string>
+    <string name="breathe_touch">手机振动</string>
+    <string name="breathe_begin">开始呼吸</string>
+    <string name="breathe_stop">停止</string>
+    <string name="breathe_window">上次练习前后各 30 分钟的同步平均压力，受多种因素影响。</string>
+    <string name="breathe_pending">同步后查看。每段需三次静息采样。</string>
+    <string name="breathe_change">之前 %1$d，之后 %2$d。</string>
+    <string name="breathe_in">吸气 %1$d</string>
+    <string name="breathe_out">呼气 %1$d</string>
+</resources>

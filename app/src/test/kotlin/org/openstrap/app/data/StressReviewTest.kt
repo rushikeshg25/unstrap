@@ -16,6 +16,13 @@ class StressReviewTest {
         assertEquals(StressReview.Slice(5, 2), StressReview.hours(points, ZoneOffset.UTC, 1320)[0])
     }
 
+    @Test fun aPartialSampleCrossingAnHourGoesIntoBothHours() {
+        val points = listOf(Recovery.ChargePoint(3540, 0f, Recovery.State.Stress))
+        val hours = StressReview.hours(points, ZoneOffset.UTC, 3840)
+        assertEquals(StressReview.Slice(0, 1), hours[0])
+        assertEquals(StressReview.Slice(0, 4), hours[1])
+    }
+
     @Test fun bedtimeWindowWrapsMidnight() {
         val readings = listOf(83000L to 30, 84000L to 36, 85000L to 42)
         assertEquals(36, StressReview.byPeriod(readings, ZoneOffset.UTC, LocalTime.MIDNIGHT).last().mean)
