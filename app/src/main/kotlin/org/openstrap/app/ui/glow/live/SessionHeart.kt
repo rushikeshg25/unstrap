@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +33,7 @@ internal fun SessionHeart(
 ) {
     val trace = remember(start, history) { HeartTrace().apply { append(history) } }
     var line by remember(trace) { mutableStateOf(trace.points()) }
-    LaunchedEffect(trace, recent) {
+    SideEffect(trace, recent) {
         trace.append(recent)
         line = trace.points()
     }
