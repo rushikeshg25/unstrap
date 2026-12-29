@@ -1,0 +1,12 @@
+<resources>
+    <string name="stride_active">Se usan %1$d cm por paso a unas %2$d pisadas por minuto en carreras sin GPS.</string>
+    <string name="stride_suggest">Esta carrera promedió %1$d cm por paso y %2$d pasos por minuto. ¿Usar esta medida en futuras carreras con cadencia similar sin GPS?</string>
+    <string name="stride_accept">Usar esta longitud de paso</string>
+    <string name="stride_clear">Restablecer longitud de paso</string>
+    <string name="treadmill_edit">Distancia en cinta</string>
+    <string name="treadmill_note">Introduce la distancia de la cinta solo para esta sesión. Al recortar se ajusta según el tiempo activo.</string>
+    <string name="treadmill_save">Guardar distancia</string>
+    <string name="signal_spikes">Los saltos de pulso aislados (%1$d) pueden afectar al máximo.</string>
+    <string name="signal_route">Las interrupciones de GPS fuera de las pausas (%1$d) reducen la precisión del ritmo.</string>
+    <string name="signal_low">Pocas lecturas en vivo. Pueden faltar esfuerzos breves y picos de pulso.</string>
+</resources>

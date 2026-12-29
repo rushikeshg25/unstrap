@@ -94,6 +94,16 @@ internal class SavedWorkoutEditor(
         )
     }
 
+    /** Reject stale edits after a concurrent trim. Change only the distance of the selected treadmill session. */
+    suspend fun treadmillDistance(start: Long, from: Long, end: Long, metres: Float): Boolean = lock.withLock {
+        val old = dao.appWorkoutOnce(start) ?: return@withLock false
+        if (old.from != from || old.end != end) return@withLock false
+        if (old.sportType != org.openstrap.app.data.SportTypes.TREADMILL || metres !in TREADMILL_METRES) return@withLock false
+        dao.upsertAppWorkout(old.copy(distanceMeters = metres, distanceFromSteps = false))
+        onSaved(start)
+        true
+    }
+
     private fun editSaved(start: Long, change: (AppWorkout) -> AppWorkout) {
         scope.launch {
             lock.withLock {
@@ -124,23 +134,12 @@ internal class SavedWorkoutEditor(
      * [old]'s by the share of moving time kept.
      */
     private fun withDistance(old: AppWorkout, new: AppWorkout, track: WorkoutDistance.Track?): AppWorkout {
+        if (old.sportType == org.openstrap.app.data.SportTypes.TREADMILL && !old.distanceFromSteps && old.distanceMeters != null) {
+            return new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
+        }
         val shown = track?.let { WorkoutDistance.shown(new, clock(), it) }
         return if (shown != null) new.copy(distanceMeters = shown.first, distanceFromSteps = shown.second)
         else new.copy(distanceMeters = WorkoutDistance.scaledTo(old, new))
-    }
-
-    /**
-     * [w] with its fastest stretches worked out again over the range it shows, as when it was saved: a trim can leave a
-     * stretch that started outside it, and an undo needs ones never worked out. Left as they are without the whole route.
-     */
-    private fun withStretches(w: AppWorkout, track: WorkoutDistance.Track?): AppWorkout {
-        val end = w.end
-        // Only a route from the start: one picked up after a restart would lose the stretches before it.
-        val whole = track?.takeIf { it.routeSince <= w.start && it.route.isNotEmpty() }
-        if (end == null || whole == null) return w
-        val stretches = org.openstrap.app.data.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
-            .let(org.openstrap.app.data.Rewards.Stretch::format)
-        return w.copy(stretches = stretches)
     }
 
     /** Writes the daily calories rows from [from] to [to] again ([org.openstrap.app.data.DailyCaloriesHistory.updateDays]). */
@@ -160,7 +159,22 @@ internal class SavedWorkoutEditor(
     }
 
     companion object {
+        val TREADMILL_METRES = 1f..500_000f
         /** A saved workout, or what a trim leaves of one, is at least a minute long. */
         const val MIN_LENGTH_S = 60L
     }
+}
+
+/**
+ * [w] with its fastest stretches worked out again over the range it shows, as when it was saved: a trim can leave a
+ * stretch that started outside it, and an undo needs ones never worked out. Left as they are without the whole route.
+ */
+private fun withStretches(w: AppWorkout, track: WorkoutDistance.Track?): AppWorkout {
+    val end = w.end
+    // Only a route from the start: one picked up after a restart would lose the stretches before it.
+    val whole = track?.takeIf { it.routeSince <= w.start && it.route.isNotEmpty() }
+    if (end == null || whole == null) return w
+    val stretches = org.openstrap.app.data.Rewards.stretches(whole.route.filter { it.t in w.from..end }, w.pauseRanges)
+        .let(org.openstrap.app.data.Rewards.Stretch::format)
+    return w.copy(stretches = stretches)
 }

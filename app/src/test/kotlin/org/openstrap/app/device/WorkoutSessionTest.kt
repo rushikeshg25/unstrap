@@ -152,6 +152,26 @@ class WorkoutSessionTest {
     }
 
     @Test
+    fun treadmillEditIsBoundToTheSavedRangeAndScalesOnTrim() = runBlocking {
+        val s = session()
+        val start = clock.now
+        val w = AppWorkout(start, start + 600, SportTypes.TREADMILL, distanceMeters = 2000f, distanceFromSteps = true)
+        dao.upsertAppWorkout(w)
+        assertFalse(s.treadmillDistance(start, start, start + 500, 1800f))
+        assertFalse(s.treadmillDistance(start, start, start + 600, Float.NaN))
+        assertTrue(s.treadmillDistance(start, start, start + 600, 1800f))
+        assertEquals(1800f, stored(start)!!.distanceMeters)
+        s.trim(start, start, start + 300)
+        val trimmed = storedOnce(start) { it?.end == start + 300 }!!
+        assertEquals(900f, trimmed.distanceMeters)
+        assertFalse(trimmed.distanceFromSteps)
+        s.undoTrim(start)
+        assertEquals(1800f, storedOnce(start) { it?.end == start + 600 }!!.distanceMeters)
+        dao.upsertAppWorkout(w.copy(sportType = SportTypes.WALK))
+        assertFalse(s.treadmillDistance(start, start, start + 600, 1000f))
+    }
+
+    @Test
     fun optionalPowerTrialReacquiresOnResumeAndOnOptOut() {
         val s = session()
         assertFalse(s.pausePowerTrial.value)

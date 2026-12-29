@@ -114,7 +114,7 @@ private suspend fun PageHooks.readTraining(tool: Tool, today: LocalDate): Snapsh
         }
     } else emptyList()
     val runs = if (tool == Tool.Running) {
-        RunReview.recent(dao, Days.start(since.plusDays(1), zone), Days.end(today, zone))
+        container.runs.recent(Days.start(since.plusDays(1), zone), Days.end(today, zone))
     } else emptyList()
     return Snapshot(
         TrainingHistory(today, SleepHistory.mainSleeps(nights, zone), scores, workoutsVm.workouts.value, zone),
@@ -186,7 +186,7 @@ private fun TrainingContent(hooks: PageHooks, tool: Tool, history: TrainingHisto
         Tool.Stress -> StressPanel(history, requireNotNull(data.recovery), trainingMinute(hooks))
         Tool.Breathe -> BreathingPanel(hooks, data.tags, requireNotNull(data.recovery))
         Tool.Lifts -> LiftPanel(hooks, history, data.sets, data.tags)
-        Tool.Running -> RunPanel(history, data.runs)
+        Tool.Running -> RunPanel(hooks, history, data.runs)
         Tool.Calendar -> CalendarPanel(hooks, requireNotNull(data.recovery), idle)
         Tool.Reminders -> ReminderPanel(hooks, history.today, data.tags)
         Tool.Answers -> TrainingAnswers(history, requireNotNull(data.recovery), data.tags)

@@ -1,14 +1,16 @@
 <resources>
     <string name="run_title">Eficiencia al correr</string>
     <string name="run_title_note">Deriva, parciales y mejores tramos</string>
-    <string name="run_require">Carreras continuas con GPS guardado en 90 días. Se excluyen pausas y huecos mayores de 12 segundos.</string>
+    <string name="run_require">Carreras con GPS de 90 días. Las mejores marcas solo usan tramos continuos.</string>
     <string name="run_best">Mejor %1$d km</string>
     <string name="run_predict">Tiempo estimado en 10 km según tu mejor 5 km, %1$s. El terreno y las condiciones influyen.</string>
-    <string name="run_reference">Ritmo a unas 140 ppm</string>
+    <string name="run_reference">Ritmo a unas %1$d ppm</string>
     <string name="run_days">%1$d días (%2$d)</string>
-    <string name="run_rule">Carreras estables de al menos 20 minutos, media de 140 ± 3 ppm para el ritmo. Deriva positiva significa menos distancia por latido en la segunda mitad.</string>
+    <string name="run_rule">A 3 ppm o menos de tu ritmo cardíaco habitual en carreras estables de 90 días. La deriva positiva indica menos distancia por latido en la segunda mitad.</string>
     <string name="run_split">Segunda mitad frente a la primera %1$+d s. Negativo indica mayor rapidez.</string>
     <string name="run_efficiency">%1$.2f metros por latido.</string>
     <string name="run_drift">Deriva cardíaca %1$+.1f%%.</string>
     <string name="run_no_drift">La deriva necesita ritmo estable y pulso en directo durante el 85 por ciento de cada mitad.</string>
+    <string name="run_learn">Para comparar el ritmo se necesitan tres carreras estables de 20 minutos con buena cobertura de pulso en vivo.</string>
+    <string name="run_partial">Ruta parcial. Solo se comparan tramos sin pausas ni interrupciones.</string>
 </resources>

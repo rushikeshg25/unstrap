@@ -1,0 +1,12 @@
+<resources>
+    <string name="stride_active">When GPS is unavailable, runs use %1$d cm per step at a cadence near %2$d/min.</string>
+    <string name="stride_suggest">This run averaged %1$d cm per step at a cadence of %2$d/min. Use it for future runs at a similar cadence when GPS is unavailable?</string>
+    <string name="stride_accept">Use this step length</string>
+    <string name="stride_clear">Reset step length</string>
+    <string name="treadmill_edit">Treadmill distance</string>
+    <string name="treadmill_note">Enter the distance on the treadmill for this workout only. Trimming scales the distance by active time.</string>
+    <string name="treadmill_save">Save distance</string>
+    <string name="signal_spikes">Isolated heart rate jumps (%1$d) may affect your peak.</string>
+    <string name="signal_route">GPS gaps outside pauses (%1$d) make pace less reliable.</string>
+    <string name="signal_low">Limited live readings. Short efforts and peak heart rate may be incomplete.</string>
+</resources>

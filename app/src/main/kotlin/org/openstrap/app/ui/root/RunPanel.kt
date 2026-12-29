@@ -17,7 +17,8 @@ import org.openstrap.app.presentation.Pace
 import org.openstrap.app.presentation.Units
 
 @Composable
-internal fun RunPanel(history: TrainingHistory, runs: TrainingRows<RunReview>) {
+internal fun RunPanel(hooks: PageHooks, history: TrainingHistory, runs: TrainingRows<RunReview>) {
+    StepSetting(hooks)
     TrainingNote(stringResource(R.string.run_require))
     if (runs.isEmpty()) {
         TrainingNote(stringResource(R.string.training_empty))
@@ -30,14 +31,26 @@ internal fun RunPanel(history: TrainingHistory, runs: TrainingRows<RunReview>) {
     best[FIVE_K]?.let {
         TrainingNote(stringResource(R.string.run_predict, Units.workoutClock(RunReview.prediction(it))))
     }
-    TrainingTitle(stringResource(R.string.run_reference))
+    val reference = RunReview.reference(runs)
+    if (reference == null) TrainingNote(stringResource(R.string.run_learn))
+    else PaceReference(history, runs, reference)
+    RunDetails(hooks, history, runs)
+}
+
+@Composable
+private fun PaceReference(history: TrainingHistory, runs: TrainingRows<RunReview>, reference: Int) {
+    TrainingTitle(stringResource(R.string.run_reference, reference))
     for (days in referenceWindows) {
         val from = Days.start(history.today.minusDays(days - 1L), history.zone)
-        val sample = runs.filter { it.start >= from }.mapNotNull { it.pace }
+        val sample = runs.filter { it.start >= from && it.near(reference) }.mapNotNull { it.pace }
         val average = if (sample.isEmpty()) null else Pace.text(sample.average())
         FactRow(stringResource(R.string.run_days, days, sample.size), average ?: stringResource(R.string.training_none))
     }
     TrainingNote(stringResource(R.string.run_rule))
+}
+
+@Composable
+private fun RunDetails(hooks: PageHooks, history: TrainingHistory, runs: TrainingRows<RunReview>) {
     var i by rememberSaveable { mutableIntStateOf(0) }
     val selected = i.coerceIn(runs.indices)
     val row = runs[selected]
@@ -46,6 +59,12 @@ internal fun RunPanel(history: TrainingHistory, runs: TrainingRows<RunReview>) {
         HaloChip(stringResource(R.string.training_earlier), { i = selected + 1 }, enabled = selected < runs.lastIndex)
         HaloChip(stringResource(R.string.training_later), { i = selected - 1 }, enabled = selected > 0)
     }
+    if (row.partial) {
+        TrainingNote(stringResource(R.string.run_partial))
+        row.best.forEach { (km, time) -> FactRow(stringResource(R.string.run_best, km), Units.workoutClock(time)) }
+        return
+    }
+    if (row.meanBpm != null) LearnStep(hooks, row.start)
     row.split?.let { TrainingNote(stringResource(R.string.run_split, it)) }
     row.efficiency?.let { TrainingNote(stringResource(R.string.run_efficiency, it)) }
     if (row.drift == null) TrainingNote(stringResource(R.string.run_no_drift))

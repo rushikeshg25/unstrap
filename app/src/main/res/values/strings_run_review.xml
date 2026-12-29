@@ -1,14 +1,16 @@
 <resources>
     <string name="run_title">Running efficiency</string>
     <string name="run_title_note">Drift, splits and fastest stretches</string>
-    <string name="run_require">Continuous saved GPS runs over 90 days. Runs with pauses or gaps over 12 seconds are excluded.</string>
+    <string name="run_require">Saved GPS runs over 90 days. Best efforts stay within continuous sections.</string>
     <string name="run_best">Best %1$d km</string>
     <string name="run_predict">Estimated 10 km from your best 5 km, %1$s. Terrain and conditions can change the result.</string>
-    <string name="run_reference">Pace near 140 bpm</string>
+    <string name="run_reference">Pace near %1$d bpm</string>
     <string name="run_days">Past %1$d d (%2$d)</string>
-    <string name="run_rule">Steady runs of 20 minutes or longer, average within 3 bpm of 140 for pace. Positive drift means less distance per beat in the second half.</string>
+    <string name="run_rule">Within 3 bpm of your typical steady run over 90 days. Positive drift means less distance per beat in the second half.</string>
     <string name="run_split">Second half vs first %1$+d s. Negative means faster.</string>
     <string name="run_efficiency">%1$.2f metres per beat.</string>
     <string name="run_drift">Heart rate drift %1$+.1f%%.</string>
     <string name="run_no_drift">Drift needs steady pace and live heart rate for 85 percent of each half.</string>
+    <string name="run_learn">Pace comparison needs three steady runs of at least 20 minutes with good live heart rate coverage.</string>
+    <string name="run_partial">Partial route. A gap or pause limits comparisons to uninterrupted sections.</string>
 </resources>
